@@ -1,0 +1,68 @@
+# Scientific PDF Evidence
+
+A reusable Agent Skill for evidence-preserving scientific PDF parsing and downstream extraction, translation, question answering, verification, and knowledge structuring. The deterministic program handles document structure; the Agent completes the case-specific `output_contract` from traceable evidence.
+
+## Requirements and provenance
+
+- Python 3.10 or newer; all contract handling and validation use the standard library.
+- Preferred extractor: PyMuPDF 1.24 or newer. This working copy was exercised with PyMuPDF 1.28.2. It supplies text spans, images, font geometry, rendering, and table detection.
+- Fallback: Poppler `pdftotext` with `-bbox-layout`; `pdftoppm` can render when PyMuPDF is unavailable.
+- Optional OCR: Tesseract with `eng` and, when installed, `chi_sim`; alternatively, the platform's declared OCR tool writes the documented JSON handoff.
+- No network access, API token, personal file, or undisclosed service is used by the scripts.
+
+Inspect the actual `environment/resources.yaml` when supplied. Tool availability and versions are measured at runtime in `run_manifest.json`, not assumed from this document. If dependency installation is permitted outside a scored run, the preferred extra is installed with `python -m pip install "pymupdf>=1.24"`; the Poppler-only path needs no Python package installation.
+
+## Invocation
+
+Set `SKILL_DIR` to the directory containing `SKILL.md`; supporting files are resolved relative to it, never relative to the caller's working directory.
+
+```bash
+python "$SKILL_DIR/scripts/pdf_evidence.py" \
+  --case /input/case.json \
+  --task /input/task.md \
+  --input-root /input \
+  --output /app/output \
+  --work /app/work
+python "$SKILL_DIR/scripts/validate_result.py" \
+  --case /input/case.json --result /app/output/result.json
+```
+
+All arguments are explicit paths. The defaults match the competition runtime; the internal extraction deadline defaults to 840 seconds and can be changed with `--budget-seconds`. Explicit PDF references in `case.json` take precedence; if they do not resolve, the input directory is scanned as a fallback. Multiple explicitly referenced PDFs are processed separately, with a hash suffix when sanitized filenames would collide.
+
+## Outputs
+
+- `result.json`: `case_id`, every original `output_contract` field, status and reason, document result, sources, uncertainty, conflicts, change records, and measured runtime metrics.
+- `document_<name>.json`: title and role candidates, abstract, sections, ordered blocks, tables, formula candidates, figures and captions, references, running matter, footnotes, continuation candidates, diagnostics, and preview locations.
+- `document_<name>.md`: readable ordered extraction with page and block markers.
+- `document_<name>_evidence.jsonl`: one located record per block and table.
+- `run_manifest.json`: actual environment, tool versions, per-document status and elapsed time, overall timing, and failures.
+- `previews/` and `rendered/`: genuine page renders for visual verification and OCR.
+
+Runtime artifacts are not Skill resources and may include binary images. The submitted Skill itself contains UTF-8 text only.
+
+## Method
+
+1. **Early contract materialization.** The parser writes a valid partial result before PDF processing and checkpoints every extracted page. Contract lists, field dictionaries, and JSON-schema `properties` are supported.
+2. **Line-aware block recovery.** PyMuPDF blocks that contain horizontally disjoint lines are split before layout ordering, preventing a source block from mixing a heading or one column with another column. Each piece retains `split_from`.
+3. **Recursive XY ordering.** Horizontal bands and vertical gutters are selected only where no block crosses the proposed cut. Full-width elements therefore separate bands, while overlapping column regions are read left to right and top to bottom within each band.
+4. **Running-matter separation.** Repetition across pages plus margin position identifies headers and footers; page-number-only margin blocks are also separated. Footnote candidates require small bottom text plus a separator or explicit marker.
+5. **Structure recovery.** Numbered and common headings, abstract, keywords, references, captions, image regions, and formula candidates are indexed. Cross-page continuation candidates are recorded but not automatically merged.
+6. **Table representation.** Ruled tables are extracted as matrices, cell bounding boxes, grid-inferred span candidates, Markdown, and HTML. Text-alignment table inference is attempted only on pages with an explicit table caption and is marked for visual verification.
+7. **Formula fidelity.** Raw Unicode, equation-number candidates, font names, flags, sizes, span boxes, and superscript markers are retained. A right-aligned number-only block is attached before column ordering when geometry supports it. LaTeX is not hallucinated.
+8. **OCR degradation.** Pages with negligible text, or dominant image content plus a short text layer, are rendered. Tesseract or external OCR blocks receive page coordinates and confidence records. Missing OCR remains an explicit limitation; a blank page with no image is not sent to OCR.
+9. **Measured diagnostics.** Character/block/table counts, elapsed time, reordered blocks, separated running matter, cell counts, and evidence-locator coverage describe what the pipeline did; they are not accuracy claims.
+
+## Failure handling and limits
+
+- Password-protected input is refused when no password is supplied. Credentials must not be invented or embedded.
+- The Poppler fallback retains text and coordinates but has no equivalent font/table model; review those structures manually or with the declared tools.
+- Borderless tables, irregular merged cells, floating side notes, unusual section numbering, and aggressively typeset formulas can require visual correction. Uncertain headers and spans remain explicitly uncertain.
+- OCR confidence is not scientific correctness. Verify numbers, signs, Greek letters, subscripts, and superscripts against the rendered page.
+- Figure images and formulas are structurally indexed, not semantically interpreted. No scientific fact is supplied from filename or domain labels.
+- A `partial` extraction is not a completed answer. The Agent must populate the actual case contract or explain precisely why that is impossible.
+
+## Self-check
+
+Run the validator, then inspect every page used for a key answer. Confirm exact source quotes, column order, table cell membership, equation numbers, and running-matter separation. Repeat the command on the same input to check that artifact structure is stable; timestamps and elapsed time are expected to differ. Use a nearby non-trigger—editing an already supplied paragraph with no PDF—to confirm that this Skill is not selected unnecessarily.
+
+See `examples/minimal.md` for a synthetic interface example and `references/evidence-schema.md` for fields and the OCR handoff.

@@ -1,0 +1,90 @@
+---
+name: scientific-pdf-evidence
+description: Parse real scientific PDFs into evidence-indexed structured results, recover multi-column reading order, separate running matter, reconstruct table grids, preserve formula characters and span geometry, and degrade to OCR for scanned pages. Use for PDF-based literature extraction, evidence-grounded question answering, translation, verification, or knowledge structuring that must cite pages and source blocks. Do not trigger for prose-only editing or summarization when no source PDF or document evidence is involved.
+---
+
+# Scientific PDF evidence workflow
+
+Produce the requested case result, not a generic full-text dump. Use deterministic extraction first, then answer the actual task from located evidence.
+
+## Non-negotiable rules
+
+- Read the real `/input/case.json`, the actual `task.md`, the referenced PDF, and `environment/resources.yaml` when present. Labels and filenames are not evidence.
+- Preserve `case_id` and every original `output_contract` field. Never discard a field because the generic schema differs.
+- Write an honest partial `/app/output/result.json` before expensive work; improve it incrementally.
+- Distinguish `success`, `partial`, `cannot_determine`, and `refused`. Record actual actions in `change_records` and specific limitations in `uncertainty`.
+- Never guess unreadable text, formula LaTeX, missing values, table headers, or scientific meaning. Use `cannot_determine` or a located uncertainty entry.
+- Do not claim a benchmark score or measured improvement. Pipeline diagnostics describe observed behavior only.
+
+## 1. Establish paths and contract
+
+Set `SKILL_DIR` to the directory containing this file (the competition installs it as `/skills/weekly-skill`). Set `CASE`, `TASK_MD`, `INPUT_ROOT`, `OUTPUT`, and `WORK` from the actual environment; competition defaults are `/input/case.json`, the supplied `task.md`, `/input`, `/app/output`, and `/app/work`.
+
+Read the case and task before parsing. Identify requested fields, languages, page constraints, and whether the task is parsing, extraction, translation, question answering, verification, or knowledge structuring. If `output_contract` is a JSON schema, preserve all its `properties`; if it is a field list, preserve every named field.
+
+## 2. Run deterministic extraction immediately
+
+```bash
+python "$SKILL_DIR/scripts/pdf_evidence.py" \
+  --case "$CASE" --task "$TASK_MD" --input-root "$INPUT_ROOT" \
+  --output "$OUTPUT" --work "$WORK"
+```
+
+The command writes a minimal result before parsing, then checkpoints each extracted page to `result.json` and `document_<name>.partial.json`, and creates `run_manifest.json`, per-document JSON and Markdown, an evidence JSONL index, and real PNG previews for the first page and detected table pages. Its internal default budget is 840 seconds, reserving 60 seconds of the 900-second contract; `--budget-seconds` can lower it. It returns nonzero only for a fatal interruption; per-document failures remain represented in the partial result and manifest.
+
+If PyMuPDF is unavailable, the script uses `pdftotext -bbox-layout`. In that fallback, table and font-level structure require agent review. Do not install packages during a scored run unless the environment explicitly permits it.
+
+## 3. Complete OCR only when needed
+
+Inspect `run_manifest.json`, `result.json`, and `uncertainty`. A scanned page already rendered under `OUTPUT/rendered/<document>/page_NNNN.png` needs OCR when its uncertainty says so.
+
+Prefer the platform-declared OCR tool. Save each page as `WORK/ocr/<document>/page_NNNN.json` using the schema in `references/evidence-schema.md`: an object with a `blocks` array; each block contains exact OCR `text` and optional pixel `bbox` and `confidence`. The PNG pixel origin is top-left. Rerun the same extraction command with:
+
+```bash
+python "$SKILL_DIR/scripts/pdf_evidence.py" \
+  --case "$CASE" --task "$TASK_MD" --input-root "$INPUT_ROOT" \
+  --output "$OUTPUT" --work "$WORK" --ocr-dir "$WORK/ocr"
+```
+
+If neither the declared OCR tool nor Tesseract is available, keep the rendered image, mark the page incomplete, and state the manual takeover location. Do not transcribe an unread page by imagination.
+
+## 4. Verify structure before using it
+
+- Open the rendered preview for pages involved in the answer, especially multi-column pages, tables, formulas, and low-confidence OCR.
+- In the per-document JSON, follow `ordered_block_ids`; do not use raw content-stream order as reading order. Blocks with `split_from` were separated from a mixed-column source block.
+- Check that headers and footers are in `headers_footers`, not body prose. Treat `continuations` as candidates: they are deliberately not auto-merged.
+- For tables, use `matrix`, `cells`, and `spans`; Markdown and HTML are presentations. The first Markdown row is not proof of a semantic header. Verify borderless table candidates and grid-inferred spans visually.
+- For formulas, use raw Unicode `text` and `spans` with font, flags, script, and bbox. `number_block_id` links an adjacent equation number when present. `latex: null` means no reliable LaTeX conversion was made.
+- Check `conflicts`, unreadable-character entries, and low OCR confidence. Record disagreements rather than silently choosing a convenient reading.
+
+## 5. Complete the case-specific result
+
+Use the per-document JSON and evidence JSONL as the source of truth. For parsing tasks, map the requested structures into the original contract. For extraction, translation, or question answering, answer only the requested scope; a translation may be new text, but its source quote and location must remain unchanged.
+
+Each key claim or extracted value needs a source object with `page`, `block_id` or table/figure locator, `bbox` when available, `source_tool`, and an exact `quote` where practical. Cite the smallest sufficient block. For an unsupported item, write the contract's explicit not-reported representation and add a located uncertainty; do not infer it from domain priors.
+
+Update `status`, `status_reason`, `sources`, `uncertainty`, and `change_records` to reflect the actual completed work. Do not leave the script's initialization message as the final explanation. Add no Office or slide artifact unless the case requests one; requested editable artifacts must also receive genuine PDF/PNG rendering through the available renderer.
+
+The field and evidence schemas are specified in `references/evidence-schema.md`. A complete interface example, explicitly marked illustrative, is in `examples/minimal.md`.
+
+## 6. Validate and preserve partial work
+
+```bash
+python "$SKILL_DIR/scripts/validate_result.py" --case "$CASE" --result "$OUTPUT/result.json"
+```
+
+A successful result with an empty contract field or no sources fails validation. Fix errors, or downgrade status and explain the exact remaining limitation. Warnings require review, not concealment.
+
+If the time or model budget is nearly exhausted, stop optional refinements. Ensure `result.json`, the best available structured document, evidence index, run manifest, and rendered previews remain on disk. A located partial result is preferable to an unverifiable polished answer.
+
+## Failure handling
+
+| Condition | Required action |
+|---|---|
+| Encrypted PDF | Refuse unless the case legitimately supplies credentials; record that no password was available. |
+| No text layer | Render and use declared OCR or Tesseract; otherwise retain preview and mark incomplete. |
+| Image-only table | Preserve the image region and caption, identify manual/OCR takeover, and do not invent cells. |
+| Broken fonts or replacement characters | Preserve raw output, flag affected blocks, and verify against the page image. |
+| Ambiguous page or column order | Report the affected pages/blocks and inspect previews; do not silently merge. |
+| Tool missing | Record actual availability in `run_manifest.json` and use the documented fallback. |
+| Contract unclear | Preserve all discoverable fields, use `partial`, and identify the ambiguity in `status_reason`. |
