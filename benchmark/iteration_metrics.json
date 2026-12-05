@@ -1,0 +1,141 @@
+{
+  "purpose": "Actual development iteration evidence; not formal test output.",
+  "comparability_warning": "v1/v2 used a three-page derivative PDF; later runs used pages 1-6 of the full source. Runtime and counts across scopes are not comparable. The current parser was directly smoke-tested after the final Agent comparison; no new Agent quality/runtime measurement is claimed for the last deterministic fixes.",
+  "records": {
+    "v1_original_parser": {
+      "source_file": "result.json",
+      "status": "partial",
+      "title": "arXiv:1706.03762v7  [cs.CL]  2 Aug 2023",
+      "selected_pages": null,
+      "empty_contract_fields": [
+        "title",
+        "authors",
+        "abstract",
+        "sections",
+        "tables",
+        "formulas",
+        "references",
+        "headers_footers"
+      ],
+      "authors_count": 0,
+      "formula_count": 9,
+      "table_shapes": [],
+      "margin_notes": 0,
+      "elapsed_s": 0.516
+    },
+    "v2_title_formula_contract_fix": {
+      "source_file": "result.json",
+      "status": "partial",
+      "title": "Attention Is All You Need",
+      "selected_pages": [
+        1,
+        2,
+        3
+      ],
+      "empty_contract_fields": [
+        "tables",
+        "formulas",
+        "references"
+      ],
+      "authors_count": 10,
+      "formula_count": 0,
+      "table_shapes": [],
+      "margin_notes": 1,
+      "elapsed_s": 0.547
+    },
+    "v3_caption_bounded_parser": {
+      "source_file": "result.json",
+      "status": "partial",
+      "title": "Attention Is All You Need",
+      "selected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "empty_contract_fields": [
+        "references"
+      ],
+      "authors_count": 11,
+      "formula_count": 13,
+      "table_shapes": [
+        [
+          6,
+          5
+        ]
+      ],
+      "margin_notes": 1,
+      "elapsed_s": 1.031
+    },
+    "reviewed_skill_agent": {
+      "source_file": "skill_result.json",
+      "status": "success",
+      "title": "Attention Is All You Need",
+      "selected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "empty_contract_fields": [
+        "references"
+      ],
+      "authors_count": 8,
+      "formula_count": 6,
+      "table_shapes": [
+        [
+          5,
+          4
+        ]
+      ],
+      "margin_notes": 1,
+      "elapsed_s": 1.047
+    },
+    "current_parser_after_review": {
+      "source_file": "result.json",
+      "status": "partial",
+      "title": "Attention Is All You Need",
+      "selected_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "empty_contract_fields": [
+        "references"
+      ],
+      "authors_count": 11,
+      "formula_count": 13,
+      "table_shapes": [
+        [
+          6,
+          5
+        ]
+      ],
+      "margin_notes": 1,
+      "elapsed_s": 1.0
+    }
+  },
+  "agent_runtime_iterations": {
+    "skill_v1": {
+      "session_id": "ac424891-749a-46e0-b3b9-83d81bb4e792",
+      "session_elapsed_s": 903.478,
+      "model_call_end_events": 32,
+      "within_900_s": false
+    },
+    "skill_final": {
+      "session_id": "6845bc81-8435-4b40-94fa-ebf43973ce91",
+      "session_elapsed_s": 832.466,
+      "model_call_end_events": 24,
+      "within_900_s": true,
+      "agent_finalized_at_s": 769.389
+    },
+    "change": "The final Skill prohibits development self-tests during scored cases and requires finalization by 780 seconds. One run per version; this is not a variance estimate."
+  }
+}

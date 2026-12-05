@@ -1,0 +1,28 @@
+{
+  "example_notice": "示意输出，非正式案例结果；所有文字和定位均为合成接口示例。",
+  "case_id": "synthetic-interface-example",
+  "status": "partial",
+  "status_reason": "示例：自动解析已落盘，表格列归属仍需视觉复核。",
+  "title": "示例标题，不对应任何真实论文",
+  "abstract": "示例摘要，不得作为真实文献内容使用。",
+  "tables": [],
+  "field_notes": {
+    "tables": "示例：所选页未检出表格，需复核空值是否真实。"
+  },
+  "sources": [
+    {
+      "claim": "title",
+      "page": 1,
+      "block_id": "p1_b001",
+      "bbox": [50.0, 60.0, 300.0, 80.0],
+      "source_tool": "pymupdf",
+      "quote": "示例标题，不对应任何真实论文"
+    }
+  ],
+  "uncertainty": [
+    {"what": "示例表格", "why": "未检出不等于原文不存在。", "page": 1}
+  ],
+  "change_records": [
+    {"step": "agent_review", "detail": "示例：核对标题与第一页渲染图。", "time": "<实际运行时填入 UTC 时间>"}
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "baseline_result.json": {
+    "sha256": "434f252b3f244c8ae57a64212f6fe67bd6b21a912dcbe3d627c6f0ffd344d5ac",
+    "bytes": 122933,
+    "transformation": "Exact byte-for-byte copy of the actual baseline output."
+  },
+  "baseline_block_inventory.json": {
+    "sha256": "9a03d19e9a2827918b7ffecabb06fd56c4ddd164bc5f9e085e5197101d575d7e",
+    "bytes": 67303,
+    "transformation": "Exact byte-for-byte copy of the actual baseline evidence inventory."
+  },
+  "final_skill_original_output": {
+    "sha256": "1cb6bf887a8c635d30722d87ca625a24b502f5b0543f10ae17b1b3deea6f27cf",
+    "bytes": 1692728,
+    "transformation": "The original external result was parsed and whitespace-minified without changing JSON values. The 629989-byte minified representation was then losslessly split to meet the 500 KB single-file limit."
+  },
+  "skill_result.json": {
+    "sha256": "5860bf0a0a3534a1aa6caaf4c0d81116e35852aa9fe59112dd8f4b2f3c68f17e",
+    "bytes": 68518,
+    "content": "Every original top-level value except document."
+  },
+  "skill_document.json": {
+    "sha256": "6450b73c846fd06ea3587bc0dd6f6dcf5238648876c0a9e8905d0c7827572791",
+    "bytes": 42120,
+    "content": "The original document object except pages."
+  },
+  "skill_pages_1_3.json": {
+    "sha256": "79b9be4d3625375edd8393bb4300650d3d7e411425954243ca863c454759a0dc",
+    "bytes": 221131,
+    "content": "Original document.pages[0:3]."
+  },
+  "skill_pages_4_6.json": {
+    "sha256": "e711758ba2abccee1dd0d705f9e24411838d071f365d63a4a064f6e878121d08",
+    "bytes": 298203,
+    "content": "Original document.pages[3:6]."
+  },
+  "skill_validation_report.json": {
+    "sha256": "5ab1c7d9646ae30bd73b30ed63faaa85efdfc82ed60b3335cf68153a65225681",
+    "bytes": 283,
+    "transformation": "Regenerated from the preserved final Skill output with the current validator; paths are relative and UTF-8."
+  },
+  "reconstruction": "Parse skill_result.json, assign document from skill_document.json, then assign document.pages as the concatenation of the two page arrays. Recursive value-equality assertions passed during both split steps. evaluate_benchmark.py performs the same assembly."
+}

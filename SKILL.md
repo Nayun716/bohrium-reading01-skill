@@ -30,7 +30,7 @@ python "$SKILL_DIR/scripts/pdf_evidence.py" \
   --output "$OUTPUT" --work "$WORK"
 ```
 
-The command writes a minimal result before parsing, then checkpoints each extracted page to `result.json` and `document_<name>.partial.json`, and creates `run_manifest.json`, per-document JSON and Markdown, an evidence JSONL index, and real PNG previews for the first page and detected table pages. Its internal default budget is 840 seconds, reserving 60 seconds of the 900-second contract; `--budget-seconds` can lower it. It returns nonzero only for a fatal interruption; per-document failures remain represented in the partial result and manifest.
+The command writes a minimal result before parsing, then checkpoints each extracted page to `result.json` and `document_<name>.partial.json`, and creates `run_manifest.json`, per-document JSON and Markdown, an evidence JSONL index, and real PNG previews for the first selected page and detected table pages. Its internal default budget is 600 seconds, reserving 300 seconds of the 900-second contract for evidence review and case-specific completion; `--budget-seconds` can lower it. Use `--pages 1-3,5` when the case explicitly limits pages; explicit `pages`, `page_numbers`, or `page_range` fields in `case.json` are also honored. It returns nonzero only for a fatal interruption; per-document failures remain represented in the partial result and manifest.
 
 If PyMuPDF is unavailable, the script uses `pdftotext -bbox-layout`. In that fallback, table and font-level structure require agent review. Do not install packages during a scored run unless the environment explicitly permits it.
 
@@ -52,18 +52,18 @@ If neither the declared OCR tool nor Tesseract is available, keep the rendered i
 
 - Open the rendered preview for pages involved in the answer, especially multi-column pages, tables, formulas, and low-confidence OCR.
 - In the per-document JSON, follow `ordered_block_ids`; do not use raw content-stream order as reading order. Blocks with `split_from` were separated from a mixed-column source block.
-- Check that headers and footers are in `headers_footers`, not body prose. Treat `continuations` as candidates: they are deliberately not auto-merged.
-- For tables, use `matrix`, `cells`, and `spans`; Markdown and HTML are presentations. The first Markdown row is not proof of a semantic header. Verify borderless table candidates and grid-inferred spans visually.
+- Check that headers and footers are in `headers_footers`, not body prose. Vertical identifiers outside the central body are retained in `margin_notes`, not the reading order. Treat `continuations` as candidates: they are deliberately not auto-merged.
+- For tables, use `matrix`, `cells`, and `spans`; Markdown and HTML are presentations. The first Markdown row is not proof of a semantic header. Borderless detection is bounded by the caption and next structural heading, but split/merged columns still require visual correction. Verify grid-inferred spans visually.
 - For formulas, use raw Unicode `text` and `spans` with font, flags, script, and bbox. `number_block_id` links an adjacent equation number when present. `latex: null` means no reliable LaTeX conversion was made.
 - Check `conflicts`, unreadable-character entries, and low OCR confidence. Record disagreements rather than silently choosing a convenient reading.
 
 ## 5. Complete the case-specific result
 
-Use the per-document JSON and evidence JSONL as the source of truth. For parsing tasks, map the requested structures into the original contract. For extraction, translation, or question answering, answer only the requested scope; a translation may be new text, but its source quote and location must remain unchanged.
+Use the per-document JSON and evidence JSONL as the source of truth. The parser conservatively auto-fills unambiguous fields such as `title`, `abstract`, `sections`, `tables`, `formulas`, `references`, and `reading_order`; review those values rather than assuming they are complete. It never auto-fills `answer`, translations, or scientific conclusions. For extraction, translation, or question answering, answer only the requested scope; a translation may be new text, but its source quote and location must remain unchanged.
 
 Each key claim or extracted value needs a source object with `page`, `block_id` or table/figure locator, `bbox` when available, `source_tool`, and an exact `quote` where practical. Cite the smallest sufficient block. For an unsupported item, write the contract's explicit not-reported representation and add a located uncertainty; do not infer it from domain priors.
 
-Update `status`, `status_reason`, `sources`, `uncertainty`, and `change_records` to reflect the actual completed work. Do not leave the script's initialization message as the final explanation. Add no Office or slide artifact unless the case requests one; requested editable artifacts must also receive genuine PDF/PNG rendering through the available renderer.
+Update `status`, `status_reason`, `sources`, `uncertainty`, and `change_records` to reflect the actual completed work. Do not leave the script's initialization or deterministic-extraction message as the final explanation. For a pure parsing task, set `status=success` after every requested field has been reviewed and located, even when a legitimate category is empty; explain every empty field in `field_notes`. Keep `partial` when requested content or visual verification remains unresolved. Add no Office or slide artifact unless the case requests one; requested editable artifacts must also receive genuine PDF/PNG rendering through the available renderer.
 
 The field and evidence schemas are specified in `references/evidence-schema.md`. A complete interface example, explicitly marked illustrative, is in `examples/minimal.md`.
 
@@ -73,9 +73,11 @@ The field and evidence schemas are specified in `references/evidence-schema.md`.
 python "$SKILL_DIR/scripts/validate_result.py" --case "$CASE" --result "$OUTPUT/result.json"
 ```
 
-A successful result with an empty contract field or no sources fails validation. Fix errors, or downgrade status and explain the exact remaining limitation. Warnings require review, not concealment.
+A successful result with an unexplained empty contract field or no sources fails validation. A genuinely empty category requires a specific `field_notes` entry and produces a review warning. Fix errors, or downgrade status and explain the exact remaining limitation. Warnings require review, not concealment.
 
-If the time or model budget is nearly exhausted, stop optional refinements. Ensure `result.json`, the best available structured document, evidence index, run manifest, and rendered previews remain on disk. A located partial result is preferable to an unverifiable polished answer.
+During development only, run `python "$SKILL_DIR/scripts/self_test.py"` for synthetic regression tests. Do not run self-tests or Benchmark scripts during a scored case. The public-paper development comparison and its adverse results are documented in `docs/benchmark.md`; it is not a formal case or a substitute for current-case review.
+
+At 720 seconds elapsed, stop optional refinements and complete only requested fields. By 780 seconds, run validation and leave the best honest result on disk; unresolved review remains `partial` rather than crossing the 900-second hard limit. Ensure `result.json`, the best available structured document, evidence index, run manifest, and rendered previews remain on disk. A located partial result is preferable to an unverifiable polished answer.
 
 ## Failure handling
 

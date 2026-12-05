@@ -1,0 +1,31 @@
+{
+  "annotation_basis": "Manual inspection of the six rendered public-paper pages; not an official answer key.",
+  "title": "Attention Is All You Need",
+  "authors": ["Ashish Vaswani", "Noam Shazeer", "Niki Parmar", "Jakob Uszkoreit", "Llion Jones", "Aidan N. Gomez", "Łukasz Kaiser", "Illia Polosukhin"],
+  "reading_order_pairs": [
+    {"page": 1, "before": "Attention Is All You Need", "after": "The dominant sequence transduction"},
+    {"page": 1, "before": "The dominant sequence transduction", "after": "Equal contribution"},
+    {"page": 2, "before": "1 Introduction", "after": "2 Background"},
+    {"page": 2, "before": "2 Background", "after": "3 Model Architecture"},
+    {"page": 3, "before": "Figure 1: The Transformer", "after": "The Transformer follows"},
+    {"page": 3, "before": "Encoder:", "after": "Decoder:"},
+    {"page": 4, "before": "Scaled Dot-Product Attention", "after": "Attention(Q"},
+    {"page": 4, "before": "Attention(Q", "after": "3.2.2 Multi-Head Attention"},
+    {"page": 5, "before": "Applications of Attention", "after": "Position-wise Feed-Forward"},
+    {"page": 6, "before": "Table 1: Maximum path", "after": "Positional Encoding"},
+    {"page": 6, "before": "Positional Encoding", "after": "Why Self-Attention"}
+  ],
+  "table_1": [
+    ["Layer Type", "Complexity per Layer", "Sequential Operations", "Maximum Path Length"],
+    ["Self-Attention", "O(n2 · d)", "O(1)", "O(1)"],
+    ["Recurrent", "O(n · d2)", "O(n)", "O(n)"],
+    ["Convolutional", "O(k · n · d2)", "O(1)", "O(logk(n))"],
+    ["Self-Attention (restricted)", "O(r · n · d)", "O(1)", "O(n/r)"]
+  ],
+  "formula_texts": {
+    "(1)": "Attention(Q, K, V ) = softmax(QKT√dk)V",
+    "(2)": "FFN(x) = max(0, xW1 + b1)W2 + b2",
+    "PE_even": "PE(pos,2i) = sin(pos/100002i/dmodel)",
+    "PE_odd": "PE(pos,2i+1) = cos(pos/100002i/dmodel)"
+  }
+}

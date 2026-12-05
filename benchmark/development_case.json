@@ -1,0 +1,17 @@
+{
+  "case_id": "public-attention-pages-1-6-development-only",
+  "pdf_path": "1706.03762.pdf",
+  "pages": [1, 2, 3, 4, 5, 6],
+  "output_contract": {
+    "title": {"type": "string"},
+    "authors": {"type": "array"},
+    "abstract": {"type": "string"},
+    "sections": {"type": "array"},
+    "tables": {"type": "array"},
+    "formulas": {"type": "array"},
+    "references": {"type": "array"},
+    "headers_footers": {"type": "array"},
+    "margin_notes": {"type": "array"},
+    "reading_order": {"type": "array"}
+  }
+}

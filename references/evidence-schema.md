@@ -14,12 +14,13 @@ The actual `output_contract` in `case.json` always takes precedence. The fields 
   "sources": [],
   "uncertainty": [],
   "conflicts": [],
+  "field_notes": {},
   "change_records": [],
   "metrics": {}
 }
 ```
 
-All original contract fields appear alongside these keys. Use `partial` when deterministic extraction exists but requested fields or flagged evidence remain unresolved. Use `cannot_determine` when available material cannot support the requested result; use `refused` for a concrete barrier such as missing encryption credentials.
+All original contract fields appear alongside these keys. Use `partial` when deterministic extraction exists but requested fields or flagged evidence remain unresolved. Use `cannot_determine` when available material cannot support the requested result; use `refused` for a concrete barrier such as missing encryption credentials. A legitimate empty category needs a specific `field_notes` entry; an unexplained empty field cannot be marked successful. Explicitly named parsing fields may be auto-filled for review, but answers, translations, and scientific conclusions are never auto-filled.
 
 ## Block evidence
 
@@ -38,7 +39,7 @@ Each text, table, or image block has this basic identity:
 }
 ```
 
-Coordinates are PDF points with a top-left origin. `column_path` records recursive layout branches, not a semantic section. `split_from` identifies the original mixed-column block. `original_block_index` identifies content-stream order where available. OCR blocks additionally retain `bbox_pixels` and optional `confidence`. If an OCR block has no bbox, it is appended in source order with an explicit `order_warning` and an uncertainty entry; no coordinate is invented.
+Coordinates are PDF points with a top-left origin. `column_path` records recursive layout branches, not a semantic section. `split_from` identifies the original mixed-column block. `orientation` preserves horizontal/vertical line direction; vertical margin identifiers are excluded from body order but retained in `margin_notes`. Source locators accept `source_path`, `path`, or `path_pattern` in addition to page/block/artifact fields. `original_block_index` identifies content-stream order where available. OCR blocks additionally retain `bbox_pixels` and optional `confidence`. If an OCR block has no bbox, it is appended in source order with an explicit `order_warning` and an uncertainty entry; no coordinate is invented.
 
 A claim-level source should be narrower than a whole page whenever possible:
 
@@ -61,7 +62,7 @@ Each table contains `table_id`, `page`, `bbox`, `n_rows`, `n_cols`, `header_rows
 
 ## Formulas
 
-Formula candidates contain `formula_id`, optional `number` and `number_block_id`, `page`, `block_id`, `bbox`, raw `text`, `spans`, `source_tool`, and `latex`. A `formula_number` block remains separately indexed with `attached_to` but does not act as a separate column during ordering. Span `script` records an available superscript flag; ordinary baseline spans are marked `baseline`. `latex: null` is intentional unless a reliable conversion has been independently verified.
+Formula candidates contain `formula_id`, optional `number` and `number_block_id`, `page`, `block_id`, `bbox`, raw `text`, `spans`, `source_tool`, and `latex`. A `formula_number` block remains separately indexed with `attached_to` but does not act as a separate column during ordering. Span `script` records an available superscript flag; ordinary baseline spans are marked `baseline`. Multi-block displays may additionally use `display_group_id`, `display_group_block_ids`, and `fragment_index` after visual review. `latex: null` is intentional unless a reliable conversion has been independently verified.
 
 ## External OCR handoff
 

@@ -20,7 +20,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from case_io import add_change, add_uncertainty, initial_result, load_json, utc_now, write_json
+from case_io import add_change, add_uncertainty, contract_document, contract_specs, initial_result, load_json, utc_now, value_spec_errors, write_json
 
 try:
     import pymupdf as fitz
@@ -147,8 +147,61 @@ def discover_pdfs(case: Any, input_root: Path) -> list[Path]:
     return []
 
 
+def parse_page_list(value: Any) -> list[int] | None:
+    """Parse explicit one-based page selections; None means the full document."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, int) and not isinstance(value, bool):
+        value = [value]
+    if isinstance(value, list):
+        if any(not isinstance(item, int) or isinstance(item, bool) for item in value):
+            raise ValueError("Page lists must contain integers only; fractional and Boolean entries are invalid.")
+        pages = sorted(set(value))
+    elif isinstance(value, str):
+        pages = []
+        for part in value.split(","):
+            match = re.fullmatch(r"\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*", part)
+            if not match:
+                raise ValueError(f"Invalid page selection component: {part!r}")
+            start = int(match.group(1)); end = int(match.group(2) or start)
+            if end < start:
+                raise ValueError(f"Descending page range: {part!r}")
+            pages.extend(range(start, end + 1))
+        pages = sorted(set(pages))
+    else:
+        raise ValueError("Page selection must be a page number, list, or range string.")
+    if not pages or pages[0] < 1:
+        raise ValueError("Page numbers are one-based and the selection cannot be empty.")
+    return pages
+
+
+def requested_pages(case: Any, override: str | None = None) -> list[int] | None:
+    if override:
+        return parse_page_list(override)
+    if not isinstance(case, dict):
+        return None
+    for container in (case, case.get("input", {})):
+        if not isinstance(container, dict):
+            continue
+        for key in ("pages", "page_numbers"):
+            if key in container:
+                return parse_page_list(container[key])
+        for key in ("page_range", "pageRange"):
+            if key in container:
+                value = container[key]
+                if isinstance(value, list) and len(value) == 2:
+                    return parse_page_list(f"{value[0]}-{value[1]}")
+                return parse_page_list(value)
+    return None
+
+
 def safe_pdf_stem(pdf_path: Path) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", pdf_path.stem) or "document"
+
+
+def artifact_file(prefix: Path, extension: str) -> Path:
+    """Append an artifact extension without truncating dotted document stems."""
+    return prefix.with_name(prefix.name + extension)
 
 
 def unique_pdf_stems(pdf_paths: list[Path]) -> dict[Path, str]:
@@ -216,15 +269,57 @@ def infer_spans(rows: list[Any], matrix: list[list[str]]) -> tuple[list[dict[str
     return cells, spans
 
 
+def table_caption_clips(page: Any) -> list[tuple[list[float], str, bool]]:
+    """Bound borderless detection by a caption and the next structural boundary."""
+    items = []
+    for block in page.get_text("dict", sort=False).get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        text = normalized(" ".join("".join(span.get("text", "") for span in line.get("spans", []))
+                                   for line in block.get("lines", [])))
+        if text and block.get("bbox"):
+            items.append({"text": text, "bbox": block["bbox"]})
+    captions = [item for item in items if re.match(r"^(?:table|表)\s*[A-Za-z]?\d+", item["text"], re.I)]
+    clips = []
+    for caption in captions:
+        cb = caption["bbox"]
+        caption_width = max(1.0, float(cb[2]) - float(cb[0]))
+        def same_table_column(item: dict[str, Any]) -> bool:
+            bbox = item["bbox"]
+            overlap = max(0.0, min(float(cb[2]), float(bbox[2])) - max(float(cb[0]), float(bbox[0])))
+            return overlap >= 0.25 * min(caption_width, max(1.0, float(bbox[2]) - float(bbox[0])))
+        y0 = float(cb[3]) + 1
+        boundaries = [item["bbox"][1] for item in items
+                      if item is not caption and same_table_column(item) and item["bbox"][1] >= cb[3] - 1
+                      and (HEADING_RE.match(item["text"]) or
+                           re.match(r"^(?:table|表)\s*[A-Za-z]?\d+", item["text"], re.I))]
+        bounded = bool(boundaries)
+        y1 = min(boundaries) - 1 if bounded else min(float(page.rect.height), y0 + float(page.rect.height) * 0.35)
+        width = float(page.rect.width); midpoint = width / 2
+        if cb[0] < midpoint < cb[2]:
+            x0, x1 = 0.0, width
+        elif (cb[0] + cb[2]) / 2 < midpoint:
+            x0, x1 = 0.0, midpoint + 5
+        else:
+            x0, x1 = midpoint - 5, width
+        if y1 - y0 >= 18:
+            clips.append(([x0, y0, x1, y1], caption["text"], bounded))
+    return clips
+
+
 def extract_tables(page: Any, page_number: int, deadline: float | None = None) -> tuple[list[dict[str, Any]], list[str]]:
     warnings: list[str] = []
     strategies = [({"strategy": "lines"}, "pymupdf-lines")]
-    # Text-only alignment can mistake ordinary multi-column prose for a table.
-    # Attempt it only where the page itself contains an explicit table caption.
-    page_text = page.get_text("text", sort=False)
-    caption_count = len(re.findall(r"(?:^|\n)\s*(?:table|表)\s*[A-Za-z]?\d+", page_text, re.I))
-    if caption_count:
-        strategies.append(({"strategy": "text", "min_words_vertical": 3, "min_words_horizontal": 2}, "pymupdf-text-candidate"))
+    # Text-only alignment is attempted only below an explicit table caption.
+    # The next numbered heading or caption prevents the candidate from consuming
+    # the rest of the page; an unbounded fallback remains explicitly uncertain.
+    clips = table_caption_clips(page)
+    caption_count = len(clips)
+    for clip, caption, bounded in clips:
+        strategies.append(({"strategy": "text", "clip": clip,
+                            "min_words_vertical": 3, "min_words_horizontal": 2}, "pymupdf-text-candidate"))
+        if not bounded:
+            warnings.append(f"Borderless table region after {caption[:80]!r} has no following structural boundary; verify its bottom edge.")
     found: list[tuple[Any, str]] = []
     for kwargs, source in strategies:
         check_deadline(deadline)
@@ -236,6 +331,9 @@ def extract_tables(page: Any, page_number: int, deadline: float | None = None) -
             candidates = list(page.find_tables(**kwargs).tables)
             for table in candidates:
                 bbox = table.bbox
+                if source.endswith("candidate") and table.row_count > 30 and bbox[3] - bbox[1] > page.rect.height * 0.5:
+                    warnings.append(f"Rejected a {table.row_count}-row text-alignment candidate covering most of page {page_number}; likely prose, verify visually.")
+                    continue
                 duplicate = False
                 for previous, _ in found:
                     old = previous.bbox
@@ -378,15 +476,19 @@ def extract_fitz_page(page: Any, page_number: int, deadline: float | None = None
                 if span.get("font"):
                     fonts.add(str(span["font"]))
             line_records.append({"text": line_text, "bbox": clean_bbox(line.get("bbox")),
+                                 "dir": list(line.get("dir", (1.0, 0.0))),
                                  "spans": spans_out[line_span_start:]})
         value = "\n".join(lines)
         if not value.strip():
             continue
         text_index += 1
+        vertical_lines = sum(1 for line in line_records
+                             if abs(float(line["dir"][1])) > abs(float(line["dir"][0])))
+        orientation = "vertical" if vertical_lines > len(line_records) / 2 else "horizontal"
         text_block = {
             "kind": TEXT, "page": page_number, "block_id": f"p{page_number}_b{text_index:03d}",
             "original_block_index": original_index, "bbox": bbox, "text": value,
-            "lines": lines, "line_records": line_records,
+            "lines": lines, "line_records": line_records, "orientation": orientation,
             "font_size": round(statistics.median(sizes), 3) if sizes else None,
             "bold_ratio": round(bold_chars / max(total_chars, 1), 3), "fonts": sorted(fonts),
             "spans": spans_out, "source_tool": "pymupdf", "column_path": ""
@@ -482,6 +584,8 @@ def mark_running_matter(pages: list[dict[str, Any]]) -> None:
     threshold = max(2, math.ceil(len(pages) * 0.5))
     for block, region, key in candidates:
         page_number_only = bool(re.fullmatch(r"(?:page\s*)?[-–—]?\s*\d+\s*[-–—]?", normalized(block["text"]), re.I))
+        if page_number_only and region == "footer" and block["bbox"][1] <= page["height"] * 0.92:
+            page_number_only = False  # Avoid numeric footnote markers above the page-number band.
         if len(occurrences[key]) >= threshold or page_number_only:
             block["kind"] = region
             block["detection"] = "repeated margin text" if len(occurrences[key]) >= threshold else "page number in margin"
@@ -540,6 +644,12 @@ def order_pages(pages: list[dict[str, Any]]) -> None:
             if block["kind"] != TEXT or not block.get("bbox"):
                 continue
             text = normalized(block["text"])
+            vertical_margin = block.get("orientation") == "vertical" and (
+                block["bbox"][2] < page["width"] * 0.15 or block["bbox"][0] > page["width"] * 0.85)
+            if vertical_margin:
+                block["kind"] = "margin_note"
+                block["detection"] = "vertical text outside the central body region"
+                continue
             small = median_size and block.get("font_size") and block["font_size"] < median_size * 0.88
             marker = bool(re.match(r"^(?:\d+|[*†‡§]|\[\d+\])", text))
             above_separator = any(0 <= block["bbox"][1] - y <= 120 for y in page.get("footnote_separators", []))
@@ -601,11 +711,15 @@ def formula_record(block: dict[str, Any]) -> dict[str, Any] | None:
     number_text = number.group(0) if number else block.get("formula_number")
     number_only = bool(FORMULA_NO_RE.fullmatch(text))
     math_font = any(re.search(r"math|cmmi|cmsy|cmex|symbol|mtmi", str(font), re.I) for font in block.get("fonts", []))
-    equation_like = math_chars >= 1 or math_font or bool(re.search(r"[=≈≤≥<>±×÷∑∫√]", text))
+    # A math font often supplies only author markers such as ∗ or †. It is
+    # insufficient by itself for an unnumbered formula candidate.
+    equation_like = math_chars >= 1 or bool(re.search(r"[=≈≤≥<>±×÷∑∫√]", text))
+    if number_only:
+        return None  # Numbers attach only through the geometry-gated page pass.
     if not number:
         if not equation_like or len(text) > 300:
             return None
-    if number and not number_only and not equation_like:
+    if number and not (equation_like or math_font):
         return None
     if not number and len(text.split()) > 35:
         return None
@@ -620,34 +734,10 @@ def formula_record(block: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def consolidate_formula_numbers(formulas: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Attach a spatially adjacent number-only block without changing raw text."""
-    result = list(formulas)
-    for candidate in list(result):
-        if not FORMULA_NO_RE.fullmatch(normalized(candidate["text"])) or not candidate.get("bbox"):
-            continue
-        best = None
-        for target in result:
-            if target is candidate or target.get("number") or not target.get("bbox") or target["page"] != candidate["page"]:
-                continue
-            a = candidate["bbox"]; b = target["bbox"]
-            if a[0] < b[2] - 2:
-                continue
-            # The candidate is a number-only block that was not attached during
-            # page ordering; retain the same conservative right-side rule.
-            overlap = max(0, min(a[3], b[3]) - max(a[1], b[1]))
-            if overlap < min(a[3] - a[1], b[3] - b[1]) * 0.45:
-                continue
-            distance = max(0, a[0] - b[2], b[0] - a[2])
-            if distance > 180:
-                continue
-            if best is None or distance < best[0]:
-                best = (distance, target)
-        if best:
-            best[1]["number"] = candidate["number"]
-            best[1]["number_block_id"] = candidate["block_id"]
-            best[1]["note"] += " Equation number linked from adjacent number-only block; verify visually."
-            result.remove(candidate)
-    return result
+    """Return candidates unchanged; attachment is exclusively geometry-gated per page."""
+    # A second document-level pass lacks page width and intervening-block context,
+    # and can attach a number from the opposite column. Do not reintroduce it.
+    return list(formulas)
 
 
 def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
@@ -656,14 +746,17 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
     title_candidates = []
     for block in pages[0]["blocks"] if pages else []:
         if block["kind"] == TEXT and block.get("bbox") and block["bbox"][1] < pages[0]["height"] * 0.42:
-            if 3 <= len(normalized(block["text"])) <= 400:
+            text = normalized(block["text"])
+            vertical = block.get("orientation") == "vertical" or (
+                not block.get("orientation") and block["bbox"][3] - block["bbox"][1] > 2 * (block["bbox"][2] - block["bbox"][0]))
+            if not vertical and not re.match(r"^arxiv\s*:", text, re.I) and 3 <= len(text) <= 400:
                 title_candidates.append(block)
     title_block = max(title_candidates, key=lambda b: (b.get("font_size") or 0, -(b["bbox"][1])), default=None)
     document: dict[str, Any] = {"title": title_block["text"] if title_block else None,
                                 "title_evidence": title_block["block_id"] if title_block else None,
                                 "authors": [], "affiliations": [], "abstract": "", "keywords": "",
                                 "sections": [], "figures": [], "tables": [], "formulas": [],
-                                "references": [], "headers_footers": [], "footnotes": [],
+                                "references": [], "headers_footers": [], "footnotes": [], "margin_notes": [],
                                 "continuations": [], "pages": pages}
     section = None
     in_abstract = False
@@ -675,6 +768,10 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                 document["headers_footers"].append({"page": page["page"], "region": block["kind"],
                     "block_id": block["block_id"], "text": block["text"], "bbox": block["bbox"],
                     "detection": block.get("detection")})
+        for block in page["blocks"]:
+            if block["kind"] == "margin_note":
+                document["margin_notes"].append({"page": page["page"], "block_id": block["block_id"],
+                    "text": block["text"], "bbox": block["bbox"], "detection": block.get("detection")})
     abstract_parts = []
     keyword_parts = []
     previous_body = None
@@ -687,6 +784,10 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                 document["headers_footers"].append({"page": page["page"], "region": kind,
                     "block_id": block_id, "text": block["text"], "bbox": block["bbox"],
                     "detection": block.get("detection")})
+                continue
+            if kind == "margin_note":
+                document["margin_notes"].append({"page": page["page"], "block_id": block_id,
+                    "text": block["text"], "bbox": block["bbox"], "detection": block.get("detection")})
                 continue
             if kind == "footnote":
                 document["footnotes"].append({"page": page["page"], "block_id": block_id,
@@ -783,11 +884,15 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                 document["formulas"].append(formula)
                 block["element_type"] = "formula_candidate"
             if page["page"] == 1 and not in_abstract and not in_references and block is not title_block:
-                if re.search(r"university|institute|department|laboratory|college|academy|大学|学院|研究所|实验室", text, re.I):
+                affiliation_like = bool(re.search(
+                    r"university|institute|department|laboratory|college|academy|research|centre|center|school|hospital|大学|学院|研究所|实验室|研究院",
+                    text, re.I))
+                if affiliation_like:
                     document["affiliations"].append({"text": block["text"], "page": 1, "block_id": block_id})
-                elif title_block and block["bbox"] and title_block["bbox"] and block["bbox"][1] >= title_block["bbox"][3] - 2 and block["bbox"][1] < page["height"] * 0.45:
+                if title_block and block["bbox"] and title_block["bbox"] and block["bbox"][1] >= title_block["bbox"][3] - 2 and block["bbox"][1] < page["height"] * 0.45:
                     document["authors"].append({"text": block["text"], "page": 1, "block_id": block_id,
-                                                "note": "Geometric candidate; verify author/affiliation roles."})
+                                                "contains_affiliation": affiliation_like,
+                                                "note": "Geometric block candidate; mixed author/affiliation roles require verification."})
             if previous_body and previous_body["page"] != page["page"]:
                 left = normalized(previous_body["text"]); right = text
                 same_column = previous_body.get("column_path") == block.get("column_path")
@@ -832,7 +937,7 @@ def document_diagnostics(document: dict[str, Any]) -> dict[str, Any]:
 
 
 def write_document_artifacts(document: dict[str, Any], prefix: Path) -> None:
-    write_json(prefix.with_suffix(".json"), document)
+    write_json(artifact_file(prefix, ".json"), document)
     evidence_path = prefix.with_name(prefix.name + "_evidence.jsonl")
     markdown_path = prefix.with_name(prefix.name + ".md")
     with evidence_path.open("w", encoding="utf-8", newline="\n") as evidence:
@@ -841,12 +946,12 @@ def write_document_artifacts(document: dict[str, Any], prefix: Path) -> None:
                 if block["kind"] == "table":
                     continue
                 record = {key: block.get(key) for key in ("page", "block_id", "kind", "bbox", "text", "source_tool", "reading_order", "column_path")}
-                record["artifact"] = prefix.with_suffix(".json").name
+                record["artifact"] = artifact_file(prefix, ".json").name
                 evidence.write(json.dumps(record, ensure_ascii=False) + "\n")
             for table in page["tables"]:
                 evidence.write(json.dumps({"page": page["page"], "block_id": table["table_id"], "kind": "table",
                                            "bbox": table["bbox"], "source_tool": table["source_tool"],
-                                           "artifact": prefix.with_suffix(".json").name}, ensure_ascii=False) + "\n")
+                                           "artifact": artifact_file(prefix, ".json").name}, ensure_ascii=False) + "\n")
     with markdown_path.open("w", encoding="utf-8", newline="\n") as output:
         output.write("# Evidence-preserving extraction\n\n")
         output.write("Each block identifier links to the JSON evidence index. Line breaks inside blocks are retained.\n\n")
@@ -975,17 +1080,44 @@ def add_ocr_blocks(page: dict[str, Any], blocks: list[dict[str, Any]], source: s
             "confidence": item.get("confidence"), "source_tool": source, "column_path": ""})
 
 
-def extract_pdftotext(pdf_path: Path, deadline: float | None = None) -> list[dict[str, Any]]:
+def poppler_page_count(pdf_path: Path, deadline: float | None = None) -> int | None:
+    command = shutil.which("pdfinfo")
+    if not command:
+        if fitz is not None:
+            try:
+                with fitz.open(pdf_path) as document:
+                    return len(document)
+            except Exception:
+                pass
+        return None
+    try:
+        proc = subprocess.run([command, str(pdf_path)], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=remaining_seconds(deadline, 60))
+        match = re.search(r"^Pages:\s+(\d+)\s*$", proc.stdout, re.M) if proc.returncode == 0 else None
+        return int(match.group(1)) if match else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def extract_pdftotext(pdf_path: Path, deadline: float | None = None,
+                      selected_pages: list[int] | None = None) -> list[dict[str, Any]]:
     command = shutil.which("pdftotext")
     if not command:
         raise RuntimeError("Neither PyMuPDF nor pdftotext is available.")
-    proc = subprocess.run([command, "-bbox-layout", str(pdf_path), "-"], capture_output=True,
+    arguments = [command, "-bbox-layout"]
+    page_offset = 0
+    if selected_pages:
+        first, last = min(selected_pages), max(selected_pages)
+        arguments.extend(["-f", str(first), "-l", str(last)])
+        page_offset = first - 1
+    arguments.extend([str(pdf_path), "-"])
+    proc = subprocess.run(arguments, capture_output=True,
                           text=True, encoding="utf-8", errors="replace", timeout=remaining_seconds(deadline, 240))
     if proc.returncode != 0:
         raise RuntimeError(normalized(proc.stderr) or "pdftotext -bbox-layout failed")
     root = ET.fromstring(proc.stdout)
     pages = []
-    for page_number, element in enumerate((e for e in root.iter() if e.tag.split("}")[-1] == "page"), 1):
+    for page_number, element in enumerate((e for e in root.iter() if e.tag.split("}")[-1] == "page"), page_offset + 1):
         width = float(element.attrib.get("width", 0)); height = float(element.attrib.get("height", 0))
         blocks = []
         lines = [e for e in element.iter() if e.tag.split("}")[-1] == "line"]
@@ -1000,19 +1132,22 @@ def extract_pdftotext(pdf_path: Path, deadline: float | None = None) -> list[dic
                            "bbox": clean_bbox(bbox), "text": value, "lines": [value], "font_size": None,
                            "bold_ratio": 0, "fonts": [], "spans": [], "source_tool": "pdftotext-bbox",
                            "column_path": ""})
-        pages.append({"page": page_number, "width": width, "height": height, "blocks": blocks,
-                      "tables": [], "table_warnings": ["Table structure extraction requires PyMuPDF or agent review."],
-                      "footnote_separators": [], "source_tool": "pdftotext-bbox"})
+        if selected_pages is None or page_number in selected_pages:
+            pages.append({"page": page_number, "width": width, "height": height, "blocks": blocks,
+                          "tables": [], "table_warnings": ["Table structure extraction requires PyMuPDF or agent review."],
+                          "footnote_separators": [], "source_tool": "pdftotext-bbox"})
     return pages
 
 
 def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
                 result: dict[str, Any], result_path: Path, deadline: float | None,
-                stem_override: str | None = None, allow_flat_ocr: bool = True) -> tuple[dict[str, Any], Path]:
+                stem_override: str | None = None, allow_flat_ocr: bool = True,
+                selected_pages: list[int] | None = None) -> tuple[dict[str, Any], Path]:
     check_deadline(deadline)
     stem = stem_override or safe_pdf_stem(pdf_path)
     prefix = output / f"document_{stem}"
     encrypted = False
+    source_page_count: int | None = None
     base_processed = int(result["input"].get("processed_pages", 0))
     if fitz is not None:
         try:
@@ -1022,10 +1157,17 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
                 doc.close()
                 raise PermissionError("PDF is encrypted and requires a password; no password was supplied.")
             pages = []
+            source_page_count = len(doc)
+            page_numbers = selected_pages or list(range(1, source_page_count + 1))
+            missing_pages = [number for number in page_numbers if number > source_page_count]
+            if missing_pages:
+                add_uncertainty(result, f"Requested pages unavailable in {pdf_path.name}",
+                                f"Source has {source_page_count} pages; skipped {missing_pages}.")
+            page_numbers = [number for number in page_numbers if number <= source_page_count]
             try:
-                for index in range(len(doc)):
+                for page_number in page_numbers:
                     check_deadline(deadline)
-                    pages.append(extract_fitz_page(doc[index], index + 1, deadline))
+                    pages.append(extract_fitz_page(doc[page_number - 1], page_number, deadline))
                     result["input"]["processed_pages"] = base_processed + len(pages)
                     result["input"]["current_pdf"] = str(pdf_path)
                     result["document"] = {"status": "extracting", "source_pdf": str(pdf_path),
@@ -1046,13 +1188,21 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
         except Exception as exc:
             check_deadline(deadline)
             add_uncertainty(result, pdf_path.name, f"PyMuPDF failed; trying pdftotext: {type(exc).__name__}: {exc}")
-            pages = extract_pdftotext(pdf_path, deadline)
+            pages = extract_pdftotext(pdf_path, deadline, selected_pages)
     else:
-        pages = extract_pdftotext(pdf_path, deadline)
+        pages = extract_pdftotext(pdf_path, deadline, selected_pages)
+    if source_page_count is None:
+        source_page_count = poppler_page_count(pdf_path, deadline)
+        if source_page_count is not None and selected_pages:
+            missing_pages = [number for number in selected_pages if number > source_page_count]
+            if missing_pages:
+                add_uncertainty(result, f"Requested pages unavailable in {pdf_path.name}",
+                                f"Source has {source_page_count} pages; skipped {missing_pages}.")
     check_deadline(deadline)
     order_pages(pages)
     preliminary = classify_document(pages)
     preliminary.update({"source_pdf": str(pdf_path), "page_count": len(pages),
+                        "source_page_count": source_page_count, "selected_pages": [p["page"] for p in pages],
                         "status": "text_extracted_ocr_pending"})
     write_document_artifacts(preliminary, prefix)
     result["document"] = preliminary
@@ -1065,7 +1215,8 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
     ocr_pages = []
     for page in pages:
         check_deadline(deadline)
-        char_count = sum(len(normalized(b.get("text", ""))) for b in page["blocks"] if b["kind"] == TEXT)
+        char_count = sum(len(normalized(b.get("text", ""))) for b in page["blocks"]
+                         if b["kind"] not in {"table", "image"})
         image_blocks = [b for b in page["blocks"] if b["kind"] == "image" and b.get("bbox")]
         image_area = sum(max(0, b["bbox"][2] - b["bbox"][0]) * max(0, b["bbox"][3] - b["bbox"][1])
                          for b in image_blocks)
@@ -1120,7 +1271,7 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
             add_uncertainty(result, f"Page {page['page']} reading order", warning, page=page["page"])
     document = classify_document(pages)
     document["rendered_previews"] = []
-    preview_pages = sorted({1} | {table["page"] for table in document["tables"]})
+    preview_pages = sorted(({pages[0]["page"]} if pages else set()) | {table["page"] for table in document["tables"]})
     for page_number in preview_pages:
         check_deadline(deadline)
         preview = output / "previews" / stem / f"page_{page_number:04d}.png"
@@ -1132,6 +1283,7 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
             add_uncertainty(result, f"Page {page_number} preview", "Rendering failed; inspect the PDF with the declared pdf-render tool.", page=page_number)
     document["diagnostics"] = document_diagnostics(document)
     document.update({"source_pdf": str(pdf_path), "page_count": len(pages),
+                     "source_page_count": source_page_count, "selected_pages": [p["page"] for p in pages],
                      "has_text_layer": any(any(b["kind"] == TEXT and b.get("source_tool") in {"pymupdf", "pdftotext-bbox"} for b in p["blocks"]) for p in pages),
                      "encrypted": encrypted, "scanned_pages": ocr_pages,
                      "created_at": utc_now()})
@@ -1149,6 +1301,68 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
     return document, prefix
 
 
+def auto_populate_parse_contract(case: dict[str, Any], result: dict[str, Any],
+                                 documents: list[dict[str, Any]], prefixes: list[Path]) -> list[str]:
+    """Fill only unambiguous document-parsing fields, never answers or translations."""
+    if len(documents) != 1 or len(prefixes) != 1:
+        return []
+    document = documents[0]
+    ordered_blocks = []
+    for page in document["pages"]:
+        by_id = {block["block_id"]: block for block in page["blocks"]}
+        ordered_blocks.extend(by_id[block_id] for block_id in page.get("ordered_block_ids", []))
+    values: dict[str, Any] = {
+        "title": document["title"], "documenttitle": document["title"], "papertitle": document["title"],
+        "abstract": document["abstract"], "keywords": document["keywords"],
+        "authors": document["authors"], "authorlist": document["authors"],
+        "affiliations": document["affiliations"], "affiliationlist": document["affiliations"],
+        "sections": document["sections"], "sectiontree": document["sections"],
+        "sectionhierarchy": document["sections"],
+        "tables": document["tables"], "tablelist": document["tables"], "tabledata": document["tables"],
+        "formulas": document["formulas"], "formulalist": document["formulas"],
+        "equations": document["formulas"], "equationlist": document["formulas"],
+        "references": document["references"], "referencelist": document["references"],
+        "bibliography": document["references"], "figures": document["figures"],
+        "figurelist": document["figures"], "headersfooters": document["headers_footers"],
+        "runningmatter": document["headers_footers"], "footnotes": document["footnotes"],
+        "marginnotes": document["margin_notes"], "continuations": document["continuations"],
+        "blocks": ordered_blocks, "contentblocks": ordered_blocks, "orderedblocks": ordered_blocks,
+        "readingorder": [{"page": page["page"], "ordered_block_ids": page.get("ordered_block_ids", [])}
+                         for page in document["pages"]],
+        "blockorder": [{"page": page["page"], "ordered_block_ids": page.get("ordered_block_ids", [])}
+                       for page in document["pages"]],
+        "markdown": artifact_file(prefixes[0], ".md").read_text(encoding="utf-8"),
+    }
+    filled = []
+    notes = result.setdefault("field_notes", {})
+    for name, spec in contract_specs(case).items():
+        key = re.sub(r"[^a-z0-9]", "", name.casefold())
+        kind = spec.get("type") if isinstance(spec, dict) else None
+        if key == "pages":
+            value = document["pages"] if kind == "array" else document["page_count"]
+        elif key in values:
+            value = values[key]
+        else:
+            continue
+        kinds = kind if isinstance(kind, list) else [kind]
+        if "array" in kinds and isinstance(value, list) and isinstance(spec, dict) and isinstance(spec.get("items"), dict) and spec["items"].get("type") == "string":
+            if key in {"authors", "authorlist", "affiliations", "affiliationlist", "references", "referencelist", "bibliography"}:
+                value = [item.get("text", "") if isinstance(item, dict) else str(item) for item in value]
+        if "string" in kinds and value is None and key in {"title", "documenttitle", "papertitle", "abstract", "keywords", "markdown"}:
+            value = ""
+        schema_errors = value_spec_errors(name, value, spec, contract_document(case))
+        if schema_errors:
+            notes[name] = "Automatic value did not match the field schema; agent completion is required: " + "; ".join(schema_errors[:3])
+            continue
+        result[name] = value
+        filled.append(name)
+        if value in (None, "", [], {}):
+            notes[name] = "The deterministic parser detected no value in the selected pages; verify before treating this as a true absence."
+    if filled:
+        add_change(result, "contract_auto_fill", "Populated explicitly named parsing fields: " + ", ".join(filled))
+    return filled
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", default="/input/case.json")
@@ -1157,8 +1371,9 @@ def main() -> int:
     parser.add_argument("--output", default="/app/output")
     parser.add_argument("--work", default="/app/work")
     parser.add_argument("--ocr-dir", type=Path)
-    parser.add_argument("--budget-seconds", type=float, default=840.0,
-                        help="Internal extraction budget; defaults to 840 s to reserve 60 s of the 900 s runtime contract.")
+    parser.add_argument("--pages", help="One-based page selection, for example 1-3,5; overrides an explicit case page range.")
+    parser.add_argument("--budget-seconds", type=float, default=600.0,
+                        help="Internal extraction budget; defaults to 600 s to reserve 300 s for agent review and contract completion.")
     args = parser.parse_args()
     started = time.monotonic()
     deadline = started + max(0.001, args.budget_seconds)
@@ -1173,8 +1388,10 @@ def main() -> int:
     write_json(output / "run_manifest.json", manifest)
     try:
         pdfs = discover_pdfs(case, Path(args.input_root))
+        selected_pages = requested_pages(case, args.pages)
         result["input"] = {"pdf_paths": [str(path) for path in pdfs], "case_path": str(args.case),
-                           "task_path": str(args.task), "pages": 0, "processed_pages": 0,
+                           "task_path": str(args.task), "requested_pages": selected_pages,
+                           "pages": 0, "processed_pages": 0,
                            "has_text_layer": False, "encrypted": False, "scanned": False}
         result["partial_artifacts"] = []
         add_change(result, "environment_probe", "Recorded actual Python, PDF and OCR tool availability in run_manifest.json.")
@@ -1183,22 +1400,25 @@ def main() -> int:
             result["status_reason"] = "No PDF was found in case references or under the input root."
             add_uncertainty(result, "Input material", "No readable PDF input was located.")
         documents = []
+        prefixes = []
         stems = unique_pdf_stems(pdfs)
         deadline_hit = False
         for pdf in pdfs:
             document_started = time.monotonic()
             try:
                 document, prefix = process_pdf(pdf, output, work, args.ocr_dir, result,
-                                               result_path, deadline, stems[pdf], allow_flat_ocr=len(pdfs) == 1)
+                                               result_path, deadline, stems[pdf], allow_flat_ocr=len(pdfs) == 1,
+                                               selected_pages=selected_pages)
                 documents.append(document)
-                manifest["documents"].append({"pdf": str(pdf), "artifact": prefix.with_suffix(".json").name,
+                prefixes.append(prefix)
+                manifest["documents"].append({"pdf": str(pdf), "artifact": artifact_file(prefix, ".json").name,
                                               "pages": document["page_count"], "status": "extracted",
                                               "elapsed_s": round(time.monotonic() - document_started, 3)})
-                add_change(result, "pdf_extraction", f"Extracted {document['page_count']} pages from {pdf.name} into {prefix.with_suffix('.json').name}.")
+                add_change(result, "pdf_extraction", f"Extracted {document['page_count']} pages from {pdf.name} into {artifact_file(prefix, '.json').name}.")
                 for page in document["pages"]:
                     body = [b for b in page["blocks"] if b["kind"] in {TEXT, "table"}]
                     located = body[0] if body else None
-                    result["sources"].append({"artifact": prefix.with_suffix(".json").name, "source_path": str(pdf),
+                    result["sources"].append({"artifact": artifact_file(prefix, ".json").name, "source_path": str(pdf),
                         "page": page["page"], "block_id": located["block_id"] if located else None,
                         "bbox": located["bbox"] if located and located.get("bbox") else [0, 0, page["width"], page["height"]],
                         "source_tool": located["source_tool"] if located else page["source_tool"]})
@@ -1226,10 +1446,12 @@ def main() -> int:
             result["input"].update({"pages": sum(d["page_count"] for d in documents),
                 "has_text_layer": any(d["has_text_layer"] for d in documents),
                 "scanned": any(d["scanned_pages"] for d in documents)})
+            auto_filled = auto_populate_parse_contract(case, result, documents, prefixes)
             result["status"] = "partial"
             result["status_reason"] = ("Time budget exhausted after at least one complete document; review partial checkpoints and task-specific fields."
                                        if deadline_hit else
-                                       "Deterministic extraction is complete; task-specific output_contract fields and flagged evidence still require agent review.")
+                                       "Deterministic extraction is complete; auto-filled parsing fields: " + ", ".join(auto_filled) +
+                                       ". Agent review and any non-parsing contract fields remain.")
         elif deadline_hit:
             result["status"] = "partial"
             result["status_reason"] = ("Time budget exhausted before a complete document was produced; use the preserved page checkpoints."
