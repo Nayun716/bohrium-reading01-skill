@@ -1,0 +1,4644 @@
+{
+  "translation_scope": {
+    "source_lang": "en",
+    "target_lang": "zh",
+    "pages": [
+      1,
+      2,
+      3
+    ],
+    "include_captions": true,
+    "include_references": false,
+    "requested_pages": [
+      1,
+      2,
+      3
+    ],
+    "budget_constrained": false
+  },
+  "segments": [
+    {
+      "seg_id": "p001_b020",
+      "page": 1,
+      "block_id": "p1_b020",
+      "bbox": [
+        10.94,
+        213.92,
+        37.62,
+        555.0
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "arXiv:1706.03762v7  [cs.CL]  2 Aug 2023",
+      "source_text": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023",
+      "protected_text": "arXiv:{{P000001}}v{{P000002}} [cs.CL] {{P000003}}",
+      "translation": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023",
+      "sentence_alignment": [
+        {
+          "src": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023",
+          "tgt": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "1706.03762",
+          "restore_value": "1706.03762",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "7",
+          "restore_value": "7",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "date",
+          "source_value": "2 Aug 2023",
+          "restore_value": "2 Aug 2023",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留 arXiv 标识、版本号和分类；完整日期按占位规则原样保留。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "arXiv:{{P000001}}v{{P000002}} [cs.CL] {{P000003}}"
+    },
+    {
+      "seg_id": "p001_b001",
+      "page": 1,
+      "block_id": "p1_b001",
+      "bbox": [
+        124.313,
+        72.896,
+        487.895,
+        98.799
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "Provided proper attribution is provided, Google hereby grants permission to\nreproduce the tables and figures in this paper solely for use in journalistic or",
+      "source_text": "Provided proper attribution is provided, Google hereby grants permission to reproduce the tables and figures in this paper solely for use in journalistic or",
+      "protected_text": "Provided proper attribution is provided, Google hereby grants permission to reproduce the tables and figures in this paper solely for use in journalistic or",
+      "translation": "在提供适当署名的前提下，Google 特此授予复制本文表格和图片的许可，但仅限用于新闻或",
+      "sentence_alignment": [
+        {
+          "src": "Provided proper attribution is provided, Google hereby grants permission to reproduce the tables and figures in this paper solely for use in journalistic or",
+          "tgt": "在提供适当署名的前提下，Google 特此授予复制本文表格和图片的许可，但仅限用于新闻或"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：该句在原文块末尾未完，译文保留其延续关系。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "在提供适当署名的前提下，Google 特此授予复制本文表格和图片的许可，但仅限用于新闻或"
+    },
+    {
+      "seg_id": "p001_b002",
+      "page": 1,
+      "block_id": "p1_b002",
+      "bbox": [
+        267.594,
+        100.791,
+        346.498,
+        112.747
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "scholarly works.",
+      "source_text": "scholarly works.",
+      "protected_text": "scholarly works.",
+      "translation": "学术作品。",
+      "sentence_alignment": [
+        {
+          "src": "scholarly works.",
+          "tgt": "学术作品。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：承接上一块的限定语。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "学术作品。"
+    },
+    {
+      "seg_id": "p001_b003",
+      "page": 1,
+      "block_id": "p1_b003",
+      "bbox": [
+        211.488,
+        148.83,
+        399.893,
+        166.045
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "Attention Is All You Need",
+      "source_text": "Attention Is All You Need",
+      "protected_text": "Attention Is All You Need",
+      "translation": "注意力就是你所需要的一切",
+      "sentence_alignment": [
+        {
+          "src": "Attention Is All You Need",
+          "tgt": "注意力就是你所需要的一切"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：标题直译。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "注意力就是你所需要的一切"
+    },
+    {
+      "seg_id": "p001_b004",
+      "page": 1,
+      "block_id": "p1_b004",
+      "bbox": [
+        132.908,
+        233.539,
+        203.887,
+        245.011
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "formula_candidate",
+      "raw_source_text": "Ashish Vaswani∗",
+      "source_text": "Ashish Vaswani∗",
+      "protected_text": "Ashish Vaswani∗",
+      "translation": "Ashish Vaswani∗",
+      "sentence_alignment": [
+        {
+          "src": "Ashish Vaswani∗",
+          "tgt": "Ashish Vaswani∗"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留作者姓名及贡献标记。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Ashish Vaswani∗"
+    },
+    {
+      "seg_id": "p001_b005",
+      "page": 1,
+      "block_id": "p1_b005",
+      "bbox": [
+        116.681,
+        246.048,
+        216.058,
+        267.168
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "Google Brain\navaswani@google.com",
+      "source_text": "Google Brain avaswani@google.com",
+      "protected_text": "Google Brain {{P000001}}",
+      "translation": "Google Brain avaswani@google.com",
+      "sentence_alignment": [
+        {
+          "src": "Google Brain avaswani@google.com",
+          "tgt": "Google Brain avaswani@google.com"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "url_email",
+          "source_value": "avaswani@google.com",
+          "restore_value": "avaswani@google.com",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留机构名称和电子邮箱。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Google Brain {{P000001}}"
+    },
+    {
+      "seg_id": "p001_b010",
+      "page": 1,
+      "block_id": "p1_b010",
+      "bbox": [
+        126.882,
+        283.536,
+        210.568,
+        317.166
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "formula_candidate",
+      "raw_source_text": "Llion Jones∗\nGoogle Research\nllion@google.com",
+      "source_text": "Llion Jones∗ Google Research llion@google.com",
+      "protected_text": "Llion Jones∗ Google Research {{P000001}}",
+      "translation": "Llion Jones∗ Google Research llion@google.com",
+      "sentence_alignment": [
+        {
+          "src": "Llion Jones∗ Google Research llion@google.com",
+          "tgt": "Llion Jones∗ Google Research llion@google.com"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "url_email",
+          "source_value": "llion@google.com",
+          "restore_value": "llion@google.com",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留作者、机构、贡献标记和电子邮箱。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Llion Jones∗ Google Research {{P000001}}"
+    },
+    {
+      "seg_id": "p001_b006",
+      "page": 1,
+      "block_id": "p1_b006",
+      "bbox": [
+        239.062,
+        233.539,
+        304.84,
+        245.011
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "formula_candidate",
+      "raw_source_text": "Noam Shazeer∗",
+      "source_text": "Noam Shazeer∗",
+      "protected_text": "Noam Shazeer∗",
+      "translation": "Noam Shazeer∗",
+      "sentence_alignment": [
+        {
+          "src": "Noam Shazeer∗",
+          "tgt": "Noam Shazeer∗"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留作者姓名及贡献标记。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Noam Shazeer∗"
+    },
+    {
+      "seg_id": "p001_b007",
+      "page": 1,
+      "block_id": "p1_b007",
+      "bbox": [
+        230.692,
+        246.048,
+        309.148,
+        267.168
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "Google Brain\nnoam@google.com",
+      "source_text": "Google Brain noam@google.com",
+      "protected_text": "Google Brain {{P000001}}",
+      "translation": "Google Brain noam@google.com",
+      "sentence_alignment": [
+        {
+          "src": "Google Brain noam@google.com",
+          "tgt": "Google Brain noam@google.com"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "url_email",
+          "source_value": "noam@google.com",
+          "restore_value": "noam@google.com",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留机构名称和电子邮箱。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Google Brain {{P000001}}"
+    },
+    {
+      "seg_id": "p001_b008",
+      "page": 1,
+      "block_id": "p1_b008",
+      "bbox": [
+        323.787,
+        233.539,
+        407.473,
+        267.168
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "formula_candidate",
+      "raw_source_text": "Niki Parmar∗\nGoogle Research\nnikip@google.com",
+      "source_text": "Niki Parmar∗ Google Research nikip@google.com",
+      "protected_text": "Niki Parmar∗ Google Research {{P000001}}",
+      "translation": "Niki Parmar∗ Google Research nikip@google.com",
+      "sentence_alignment": [
+        {
+          "src": "Niki Parmar∗ Google Research nikip@google.com",
+          "tgt": "Niki Parmar∗ Google Research nikip@google.com"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "url_email",
+          "source_value": "nikip@google.com",
+          "restore_value": "nikip@google.com",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留作者、机构、贡献标记和电子邮箱。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Niki Parmar∗ Google Research {{P000001}}"
+    },
+    {
+      "seg_id": "p001_b009",
+      "page": 1,
+      "block_id": "p1_b009",
+      "bbox": [
+        422.112,
+        233.539,
+        497.211,
+        267.168
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "formula_candidate",
+      "raw_source_text": "Jakob Uszkoreit∗\nGoogle Research\nusz@google.com",
+      "source_text": "Jakob Uszkoreit∗ Google Research usz@google.com",
+      "protected_text": "Jakob Uszkoreit∗ Google Research {{P000001}}",
+      "translation": "Jakob Uszkoreit∗ Google Research usz@google.com",
+      "sentence_alignment": [
+        {
+          "src": "Jakob Uszkoreit∗ Google Research usz@google.com",
+          "tgt": "Jakob Uszkoreit∗ Google Research usz@google.com"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "url_email",
+          "source_value": "usz@google.com",
+          "restore_value": "usz@google.com",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留作者、机构、贡献标记和电子邮箱。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Jakob Uszkoreit∗ Google Research {{P000001}}"
+    },
+    {
+      "seg_id": "p001_b011",
+      "page": 1,
+      "block_id": "p1_b011",
+      "bbox": [
+        235.407,
+        283.536,
+        340.014,
+        317.166
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "formula_candidate",
+      "raw_source_text": "Aidan N. Gomez∗†\nUniversity of Toronto\naidan@cs.toronto.edu",
+      "source_text": "Aidan N. Gomez∗† University of Toronto aidan@cs.toronto.edu",
+      "protected_text": "Aidan N. Gomez∗† University of Toronto {{P000001}}",
+      "translation": "Aidan N. Gomez∗† 多伦多大学 aidan@cs.toronto.edu",
+      "sentence_alignment": [
+        {
+          "src": "Aidan N. Gomez∗† University of Toronto aidan@cs.toronto.edu",
+          "tgt": "Aidan N. Gomez∗† 多伦多大学 aidan@cs.toronto.edu"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "url_email",
+          "source_value": "aidan@cs.toronto.edu",
+          "restore_value": "aidan@cs.toronto.edu",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留作者姓名、贡献标记和电子邮箱，翻译机构名称。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Aidan N. Gomez∗† 多伦多大学 {{P000001}}"
+    },
+    {
+      "seg_id": "p001_b012",
+      "page": 1,
+      "block_id": "p1_b012",
+      "bbox": [
+        394.125,
+        283.536,
+        459.922,
+        295.008
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "formula_candidate",
+      "raw_source_text": "Łukasz Kaiser∗",
+      "source_text": "Łukasz Kaiser∗",
+      "protected_text": "Łukasz Kaiser∗",
+      "translation": "Łukasz Kaiser∗",
+      "sentence_alignment": [
+        {
+          "src": "Łukasz Kaiser∗",
+          "tgt": "Łukasz Kaiser∗"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留作者姓名及贡献标记。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Łukasz Kaiser∗"
+    },
+    {
+      "seg_id": "p001_b013",
+      "page": 1,
+      "block_id": "p1_b013",
+      "bbox": [
+        364.849,
+        296.045,
+        485.138,
+        317.165
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "Google Brain\nlukaszkaiser@google.com",
+      "source_text": "Google Brain lukaszkaiser@google.com",
+      "protected_text": "Google Brain {{P000001}}",
+      "translation": "Google Brain lukaszkaiser@google.com",
+      "sentence_alignment": [
+        {
+          "src": "Google Brain lukaszkaiser@google.com",
+          "tgt": "Google Brain lukaszkaiser@google.com"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "url_email",
+          "source_value": "lukaszkaiser@google.com",
+          "restore_value": "lukaszkaiser@google.com",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留机构名称和电子邮箱。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Google Brain {{P000001}}"
+    },
+    {
+      "seg_id": "p001_b014",
+      "page": 1,
+      "block_id": "p1_b014",
+      "bbox": [
+        238.022,
+        333.533,
+        374.002,
+        356.254
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "formula_candidate",
+      "raw_source_text": "Illia Polosukhin∗‡\nillia.polosukhin@gmail.com",
+      "source_text": "Illia Polosukhin∗‡ illia.polosukhin@gmail.com",
+      "protected_text": "Illia Polosukhin∗‡ {{P000001}}",
+      "translation": "Illia Polosukhin∗‡ illia.polosukhin@gmail.com",
+      "sentence_alignment": [
+        {
+          "src": "Illia Polosukhin∗‡ illia.polosukhin@gmail.com",
+          "tgt": "Illia Polosukhin∗‡ illia.polosukhin@gmail.com"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "url_email",
+          "source_value": "illia.polosukhin@gmail.com",
+          "restore_value": "illia.polosukhin@gmail.com",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留作者姓名、贡献标记和电子邮箱。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "Illia Polosukhin∗‡ {{P000001}}"
+    },
+    {
+      "seg_id": "p001_b015",
+      "page": 1,
+      "block_id": "p1_b015",
+      "bbox": [
+        283.758,
+        385.605,
+        328.243,
+        397.56
+      ],
+      "section_id": "s1",
+      "section_title": "Abstract",
+      "element_type": "text",
+      "raw_source_text": "Abstract",
+      "source_text": "Abstract",
+      "protected_text": "Abstract",
+      "translation": "摘要",
+      "sentence_alignment": [
+        {
+          "src": "Abstract",
+          "tgt": "摘要"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：章节标题。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "摘要"
+    },
+    {
+      "seg_id": "p001_b016",
+      "page": 1,
+      "block_id": "p1_b016",
+      "bbox": [
+        143.557,
+        413.334,
+        469.787,
+        576.099
+      ],
+      "section_id": "s1",
+      "section_title": "Abstract",
+      "element_type": "text",
+      "raw_source_text": "The dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder. The best\nperforming models also connect the encoder and decoder through an attention\nmechanism. We propose a new simple network architecture, the Transformer,\nbased solely on attention mechanisms, dispensing with recurrence and convolutions\nentirely. Experiments on two machine translation tasks show these models to\nbe superior in quality while being more parallelizable and requiring significantly\nless time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-\nto-German translation task, improving over the existing best results, including\nensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task,\nour model establishes a new single-model state-of-the-art BLEU score of 41.8 after\ntraining for 3.5 days on eight GPUs, a small fraction of the training costs of the\nbest models from the literature. We show that the Transformer generalizes well to\nother tasks by applying it successfully to English constituency parsing both with\nlarge and limited training data.",
+      "source_text": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+      "protected_text": "The dominant sequence transduction models are based on complex recurrent or {{P000001}} that include an {{P000002}} and a {{P000003}}. The best performing models also connect the {{P000004}} and {{P000005}} through an {{P000006}}. We propose a new simple network architecture, the {{P000007}}, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves {{P000008}} on the {{P000009}} {{P000010}} Englishto-German {{P000011}}, improving over the existing best results, including ensembles, by over {{P000012}}. On the {{P000013}} {{P000014}} English-to-French {{P000015}}, our model establishes a new single-model state-of-the-art {{P000016}} score of {{P000017}} after training for {{P000018}} on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the {{P000019}} generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+      "translation": "主流的序列转导模型基于复杂的循环或卷积神经网络，其中包含一个编码器和一个解码器。性能最佳的模型还通过注意力机制连接编码器和解码器。我们提出了一种新的简单网络架构——Transformer，它完全基于注意力机制，完全摒弃了循环和卷积。在两项机器翻译任务上的实验表明，这些模型质量更优，同时更具可并行性，并且所需的训练时间显著更少。我们的模型在WMT 2014 英语到德语翻译任务上取得了28.4 BLEU，比包括集成模型在内的现有最佳结果提高了超过2 BLEU。在WMT 2014 英语到法语翻译任务上，我们的模型在八块 GPU 上训练3.5 days后，创下了新的单模型最佳BLEU得分41.8，而训练成本仅为文献中最佳模型的一小部分。我们通过将Transformer成功应用于英语成分句法分析（无论训练数据充足还是有限），表明它能很好地泛化到其他任务。",
+      "sentence_alignment": [
+        {
+          "src": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder.",
+          "tgt": "主流的序列转导模型基于复杂的循环或卷积神经网络，其中包含一个编码器和一个解码器。"
+        },
+        {
+          "src": "The best performing models also connect the encoder and decoder through an attention mechanism.",
+          "tgt": "性能最佳的模型还通过注意力机制连接编码器和解码器。"
+        },
+        {
+          "src": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.",
+          "tgt": "我们提出了一种新的简单网络架构——Transformer，它完全基于注意力机制，完全摒弃了循环和卷积。"
+        },
+        {
+          "src": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train.",
+          "tgt": "在两项机器翻译任务上的实验表明，这些模型质量更优，同时更具可并行性，并且所需的训练时间显著更少。"
+        },
+        {
+          "src": "Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU.",
+          "tgt": "我们的模型在WMT 2014 英语到德语翻译任务上取得了28.4 BLEU，比包括集成模型在内的现有最佳结果提高了超过2 BLEU。"
+        },
+        {
+          "src": "On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature.",
+          "tgt": "在WMT 2014 英语到法语翻译任务上，我们的模型在八块 GPU 上训练3.5 days后，创下了新的单模型最佳BLEU得分41.8，而训练成本仅为文献中最佳模型的一小部分。"
+        },
+        {
+          "src": "We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+          "tgt": "我们通过将Transformer成功应用于英语成分句法分析（无论训练数据充足还是有限），表明它能很好地泛化到其他任务。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t014",
+        "t004",
+        "t005",
+        "t002",
+        "t001",
+        "t019",
+        "t018",
+        "t011"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "convolutional neural networks",
+          "restore_value": "卷积神经网络",
+          "term_id": "t014"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "encoder",
+          "restore_value": "编码器",
+          "term_id": "t004"
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "decoder",
+          "restore_value": "解码器",
+          "term_id": "t005"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "term",
+          "source_value": "encoder",
+          "restore_value": "编码器",
+          "term_id": "t004"
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "term",
+          "source_value": "decoder",
+          "restore_value": "解码器",
+          "term_id": "t005"
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "term",
+          "source_value": "attention mechanism",
+          "restore_value": "注意力机制",
+          "term_id": "t002"
+        },
+        {
+          "id": "{{P000007}}",
+          "kind": "term",
+          "source_value": "Transformer",
+          "restore_value": "Transformer",
+          "term_id": "t001"
+        },
+        {
+          "id": "{{P000008}}",
+          "kind": "number_unit",
+          "source_value": "28.4 BLEU",
+          "restore_value": "28.4 BLEU",
+          "term_id": null
+        },
+        {
+          "id": "{{P000009}}",
+          "kind": "term",
+          "source_value": "WMT",
+          "restore_value": "WMT",
+          "term_id": "t019"
+        },
+        {
+          "id": "{{P000010}}",
+          "kind": "number",
+          "source_value": "2014",
+          "restore_value": "2014",
+          "term_id": null
+        },
+        {
+          "id": "{{P000011}}",
+          "kind": "term",
+          "source_value": "translation task",
+          "restore_value": "翻译任务",
+          "term_id": "t018"
+        },
+        {
+          "id": "{{P000012}}",
+          "kind": "number_unit",
+          "source_value": "2 BLEU",
+          "restore_value": "2 BLEU",
+          "term_id": null
+        },
+        {
+          "id": "{{P000013}}",
+          "kind": "term",
+          "source_value": "WMT",
+          "restore_value": "WMT",
+          "term_id": "t019"
+        },
+        {
+          "id": "{{P000014}}",
+          "kind": "number",
+          "source_value": "2014",
+          "restore_value": "2014",
+          "term_id": null
+        },
+        {
+          "id": "{{P000015}}",
+          "kind": "term",
+          "source_value": "translation task",
+          "restore_value": "翻译任务",
+          "term_id": "t018"
+        },
+        {
+          "id": "{{P000016}}",
+          "kind": "term",
+          "source_value": "BLEU",
+          "restore_value": "BLEU",
+          "term_id": "t011"
+        },
+        {
+          "id": "{{P000017}}",
+          "kind": "number",
+          "source_value": "41.8",
+          "restore_value": "41.8",
+          "term_id": null
+        },
+        {
+          "id": "{{P000018}}",
+          "kind": "number_unit",
+          "source_value": "3.5 days",
+          "restore_value": "3.5 days",
+          "term_id": null
+        },
+        {
+          "id": "{{P000019}}",
+          "kind": "term",
+          "source_value": "Transformer",
+          "restore_value": "Transformer",
+          "term_id": "t001"
+        }
+      ],
+      "notes": "译法依据：锁定术语 t014, t004, t005, t002, t001, t019, t018, t011 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留性能数字、训练时长、任务名称和锁定术语；源文本中的 Englishto-German 按上下文译为英语到德语。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "主流的序列转导模型基于复杂的循环或{{P000001}}，其中包含一个{{P000002}}和一个{{P000003}}。性能最佳的模型还通过{{P000006}}连接{{P000004}}和{{P000005}}。我们提出了一种新的简单网络架构——{{P000007}}，它完全基于注意力机制，完全摒弃了循环和卷积。在两项机器翻译任务上的实验表明，这些模型质量更优，同时更具可并行性，并且所需的训练时间显著更少。我们的模型在{{P000009}} {{P000010}} 英语到德语{{P000011}}上取得了{{P000008}}，比包括集成模型在内的现有最佳结果提高了超过{{P000012}}。在{{P000013}} {{P000014}} 英语到法语{{P000015}}上，我们的模型在八块 GPU 上训练{{P000018}}后，创下了新的单模型最佳{{P000016}}得分{{P000017}}，而训练成本仅为文献中最佳模型的一小部分。我们通过将{{P000019}}成功应用于英语成分句法分析（无论训练数据充足还是有限），表明它能很好地泛化到其他任务。"
+    },
+    {
+      "seg_id": "p001_b017",
+      "page": 1,
+      "block_id": "p1_b017",
+      "bbox": [
+        108.0,
+        597.297,
+        504.314,
+        687.722
+      ],
+      "section_id": "s1",
+      "section_title": "Abstract",
+      "element_type": "text",
+      "raw_source_text": "∗Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and started\nthe effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models and\nhas been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, multi-head\nattention and the parameter-free position representation and became the other person involved in nearly every\ndetail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and\ntensor2tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, and\nefficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of and\nimplementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively accelerating\nour research.",
+      "source_text": "∗Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and started the effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models and has been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, multi-head attention and the parameter-free position representation and became the other person involved in nearly every detail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and tensor2tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, and efficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of and implementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively accelerating our research.",
+      "protected_text": "∗Equal contribution. Listing order is random. Jakob proposed replacing {{P000001}} with {{P000002}} and started the effort to evaluate this idea. Ashish, with Illia, designed and implemented the first {{P000003}} models and has been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, {{P000004}} and the parameter-free position representation and became the other person involved in nearly every detail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and tensor{{P000005}}tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, and efficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of and implementing tensor{{P000006}}tensor, replacing our earlier codebase, greatly improving results and massively accelerating our research.",
+      "translation": "∗同等贡献。署名顺序为随机排列。Jakob 提出用自注意力替代RNN，并启动了评估这一想法的工作。Ashish 与 Illia 设计并实现了首批Transformer模型，并在这项工作的各个方面都发挥了至关重要的作用。Noam 提出了缩放点积注意力、多头注意力和无参数位置表示，并成为另一位几乎参与每一个细节的人。Niki 在我们的原始代码库和 tensor2tensor 中设计、实现、调优并评估了无数模型变体。Llion 还试验了新的模型变体，负责我们的初始代码库以及高效推理和可视化。Lukasz 和 Aidan 花费了无数个漫长的日夜，设计 tensor2tensor 的各个部分并予以实现，用它取代了我们早期的代码库，极大地改善了结果，并大幅加速了我们的研究。",
+      "sentence_alignment": [
+        {
+          "src": "∗Equal contribution.",
+          "tgt": "∗同等贡献。"
+        },
+        {
+          "src": "Listing order is random.",
+          "tgt": "署名顺序为随机排列。"
+        },
+        {
+          "src": "Jakob proposed replacing RNNs with self-attention and started the effort to evaluate this idea.",
+          "tgt": "Jakob 提出用自注意力替代RNN，并启动了评估这一想法的工作。"
+        },
+        {
+          "src": "Ashish, with Illia, designed and implemented the first Transformer models and has been crucially involved in every aspect of this work.",
+          "tgt": "Ashish 与 Illia 设计并实现了首批Transformer模型，并在这项工作的各个方面都发挥了至关重要的作用。"
+        },
+        {
+          "src": "Noam proposed scaled dot-product attention, multi-head attention and the parameter-free position representation and became the other person involved in nearly every detail.",
+          "tgt": "Noam 提出了缩放点积注意力、多头注意力和无参数位置表示，并成为另一位几乎参与每一个细节的人。"
+        },
+        {
+          "src": "Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and tensor2tensor.",
+          "tgt": "Niki 在我们的原始代码库和 tensor2tensor 中设计、实现、调优并评估了无数模型变体。"
+        },
+        {
+          "src": "Llion also experimented with novel model variants, was responsible for our initial codebase, and efficient inference and visualizations.",
+          "tgt": "Llion 还试验了新的模型变体，负责我们的初始代码库以及高效推理和可视化。"
+        },
+        {
+          "src": "Lukasz and Aidan spent countless long days designing various parts of and implementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively accelerating our research.",
+          "tgt": "Lukasz 和 Aidan 花费了无数个漫长的日夜，设计 tensor2tensor 的各个部分并予以实现，用它取代了我们早期的代码库，极大地改善了结果，并大幅加速了我们的研究。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t017",
+        "t003",
+        "t001",
+        "t015"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "RNNs",
+          "restore_value": "RNN",
+          "term_id": "t017"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "self-attention",
+          "restore_value": "自注意力",
+          "term_id": "t003"
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "Transformer",
+          "restore_value": "Transformer",
+          "term_id": "t001"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "term",
+          "source_value": "multi-head attention",
+          "restore_value": "多头注意力",
+          "term_id": "t015"
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "number",
+          "source_value": "2",
+          "restore_value": "2",
+          "term_id": null
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "number",
+          "source_value": "2",
+          "restore_value": "2",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t017, t003, t001, t015 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留作者姓名、工具名称、贡献标记及各作者贡献之间的对应关系。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "∗同等贡献。署名顺序为随机排列。Jakob 提出用{{P000002}}替代{{P000001}}，并启动了评估这一想法的工作。Ashish 与 Illia 设计并实现了首批{{P000003}}模型，并在这项工作的各个方面都发挥了至关重要的作用。Noam 提出了缩放点积注意力、{{P000004}}和无参数位置表示，并成为另一位几乎参与每一个细节的人。Niki 在我们的原始代码库和 tensor{{P000005}}tensor 中设计、实现、调优并评估了无数模型变体。Llion 还试验了新的模型变体，负责我们的初始代码库以及高效推理和可视化。Lukasz 和 Aidan 花费了无数个漫长的日夜，设计 tensor{{P000006}}tensor 的各个部分并予以实现，用它取代了我们早期的代码库，极大地改善了结果，并大幅加速了我们的研究。"
+    },
+    {
+      "seg_id": "p001_b018",
+      "page": 1,
+      "block_id": "p1_b018",
+      "bbox": [
+        120.21,
+        687.947,
+        280.29,
+        709.62
+      ],
+      "section_id": "s1",
+      "section_title": "Abstract",
+      "element_type": "formula_candidate",
+      "raw_source_text": "†Work performed while at Google Brain.\n‡Work performed while at Google Research.",
+      "source_text": "†Work performed while at Google Brain. ‡Work performed while at Google Research.",
+      "protected_text": "†Work performed while at Google Brain. ‡Work performed while at Google Research.",
+      "translation": "†在 Google Brain 期间完成的工作。‡在 Google Research 期间完成的工作。",
+      "sentence_alignment": [
+        {
+          "src": "†Work performed while at Google Brain.",
+          "tgt": "†在 Google Brain 期间完成的工作。"
+        },
+        {
+          "src": "‡Work performed while at Google Research.",
+          "tgt": "‡在 Google Research 期间完成的工作。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留脚注标记和机构名称。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "†在 Google Brain 期间完成的工作。‡在 Google Research 期间完成的工作。"
+    },
+    {
+      "seg_id": "p001_b019",
+      "page": 1,
+      "block_id": "p1_b019",
+      "bbox": [
+        108.0,
+        733.077,
+        460.138,
+        742.043
+      ],
+      "section_id": "s1",
+      "section_title": "Abstract",
+      "element_type": "text",
+      "raw_source_text": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.",
+      "source_text": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.",
+      "protected_text": "{{P000001}}st Conference on Neural Information Processing Systems {{P000002}}, Long Beach, CA, USA.",
+      "translation": "第31st 届神经信息处理系统大会 (NIPS 2017)，美国加利福尼亚州长滩。",
+      "sentence_alignment": [
+        {
+          "src": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.",
+          "tgt": "第31st 届神经信息处理系统大会 (NIPS 2017)，美国加利福尼亚州长滩。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "31",
+          "restore_value": "31",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "citation",
+          "source_value": "(NIPS 2017)",
+          "restore_value": "(NIPS 2017)",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留届次数字、会议缩写和年份，翻译会议及地点名称。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "第{{P000001}}st 届神经信息处理系统大会 {{P000002}}，美国加利福尼亚州长滩。"
+    },
+    {
+      "seg_id": "p002_b001",
+      "page": 2,
+      "block_id": "p2_b001",
+      "bbox": [
+        108.0,
+        72.787,
+        190.814,
+        84.742
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "1\nIntroduction",
+      "source_text": "1 Introduction",
+      "protected_text": "{{P000001}} Introduction",
+      "translation": "1 引言",
+      "sentence_alignment": [
+        {
+          "src": "1 Introduction",
+          "tgt": "1 引言"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留章节编号。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}} 引言"
+    },
+    {
+      "seg_id": "p002_b002",
+      "page": 2,
+      "block_id": "p2_b002",
+      "bbox": [
+        108.0,
+        99.015,
+        504.168,
+        152.689
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks\nin particular, have been firmly established as state of the art approaches in sequence modeling and\ntransduction problems such as language modeling and machine translation [35, 2, 5]. Numerous\nefforts have since continued to push the boundaries of recurrent language models and encoder-decoder\narchitectures [38, 24, 15].",
+      "source_text": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation [35, 2, 5]. Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures [38, 24, 15].",
+      "protected_text": "Recurrent {{P000001}}, long short-term memory {{P000002}} and gated recurrent {{P000003}} {{P000004}} in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation {{P000005}}. Numerous efforts have since continued to push the boundaries of recurrent language models and {{P000006}} {{P000007}}.",
+      "translation": "循环神经网络，尤其是长短期记忆[13]和门控循环[7] 神经网络，已被牢固确立为序列建模与转导问题（如语言建模和机器翻译[35, 2, 5]）中的最先进方法。此后，大量工作持续推动循环语言模型和编码器-解码器架构 [38, 24, 15]的边界。",
+      "sentence_alignment": [
+        {
+          "src": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation [35, 2, 5].",
+          "tgt": "循环神经网络，尤其是长短期记忆[13]和门控循环[7] 神经网络，已被牢固确立为序列建模与转导问题（如语言建模和机器翻译[35, 2, 5]）中的最先进方法。"
+        },
+        {
+          "src": "Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures [38, 24, 15].",
+          "tgt": "此后，大量工作持续推动循环语言模型和编码器-解码器架构 [38, 24, 15]的边界。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t027",
+        "t024"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "neural networks",
+          "restore_value": "神经网络",
+          "term_id": "t027"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "citation",
+          "source_value": "[13]",
+          "restore_value": "[13]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "citation",
+          "source_value": "[7]",
+          "restore_value": "[7]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "term",
+          "source_value": "neural networks",
+          "restore_value": "神经网络",
+          "term_id": "t027"
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "citation",
+          "source_value": "[35, 2, 5]",
+          "restore_value": "[35, 2, 5]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "term",
+          "source_value": "encoder-decoder architectures",
+          "restore_value": "编码器-解码器架构",
+          "term_id": "t024"
+        },
+        {
+          "id": "{{P000007}}",
+          "kind": "citation",
+          "source_value": "[38, 24, 15]",
+          "restore_value": "[38, 24, 15]",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t027, t024 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留所有引用标记，并明确 especially 的限定范围。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "循环{{P000001}}，尤其是长短期记忆{{P000002}}和门控循环{{P000003}} {{P000004}}，已被牢固确立为序列建模与转导问题（如语言建模和机器翻译{{P000005}}）中的最先进方法。此后，大量工作持续推动循环语言模型和{{P000006}} {{P000007}}的边界。"
+    },
+    {
+      "seg_id": "p002_b003",
+      "page": 2,
+      "block_id": "p2_b003",
+      "bbox": [
+        108.0,
+        159.04,
+        504.351,
+        245.441
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "Recurrent models typically factor computation along the symbol positions of the input and output\nsequences. Aligning the positions to steps in computation time, they generate a sequence of hidden\nstates ht, as a function of the previous hidden state ht−1 and the input for position t. This inherently\nsequential nature precludes parallelization within training examples, which becomes critical at longer\nsequence lengths, as memory constraints limit batching across examples. Recent work has achieved\nsignificant improvements in computational efficiency through factorization tricks [21] and conditional\ncomputation [32], while also improving model performance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains.",
+      "source_text": "Recurrent models typically factor computation along the symbol positions of the input and output sequences. Aligning the positions to steps in computation time, they generate a sequence of hidden states ht, as a function of the previous hidden state ht−1 and the input for position t. This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples. Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter. The fundamental constraint of sequential computation, however, remains.",
+      "protected_text": "Recurrent models typically factor computation along the symbol positions of the input and {{P000001}}. Aligning the positions to steps in computation time, they generate a sequence of hidden states ht, as a function of the previous hidden state ht−{{P000002}} and the input for position t. This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples. Recent work has achieved significant improvements in computational efficiency through factorization tricks {{P000003}} and conditional computation {{P000004}}, while also improving model performance in case of the latter. The fundamental constraint of sequential computation, however, remains.",
+      "translation": "循环模型通常沿输入和输出序列的符号位置分解计算。它们将位置与计算时间步对齐，生成隐藏状态序列 ht，其中 ht 是前一隐藏状态 ht−1和位置 t 处输入的函数。这种固有的顺序性使得训练样本内部无法并行化；在序列较长时，由于内存约束限制了跨样本的批处理，这一点变得尤为关键。近期工作通过分解技巧[21]和条件计算[32]显著提高了计算效率，后者还改善了模型性能。然而，顺序计算的根本约束依然存在。",
+      "sentence_alignment": [
+        {
+          "src": "Recurrent models typically factor computation along the symbol positions of the input and output sequences.",
+          "tgt": "循环模型通常沿输入和输出序列的符号位置分解计算。"
+        },
+        {
+          "src": "Aligning the positions to steps in computation time, they generate a sequence of hidden states ht, as a function of the previous hidden state ht−1 and the input for position t.",
+          "tgt": "它们将位置与计算时间步对齐，生成隐藏状态序列 ht，其中 ht 是前一隐藏状态 ht−1和位置 t 处输入的函数。"
+        },
+        {
+          "src": "This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples.",
+          "tgt": "这种固有的顺序性使得训练样本内部无法并行化；在序列较长时，由于内存约束限制了跨样本的批处理，这一点变得尤为关键。"
+        },
+        {
+          "src": "Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter.",
+          "tgt": "近期工作通过分解技巧[21]和条件计算[32]显著提高了计算效率，后者还改善了模型性能。"
+        },
+        {
+          "src": "The fundamental constraint of sequential computation, however, remains.",
+          "tgt": "然而，顺序计算的根本约束依然存在。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t028"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "output sequences",
+          "restore_value": "输出序列",
+          "term_id": "t028"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "citation",
+          "source_value": "[21]",
+          "restore_value": "[21]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "citation",
+          "source_value": "[32]",
+          "restore_value": "[32]",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t028 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留隐藏状态下标、位置和引用；明确 latter 指条件计算。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "循环模型通常沿输入和{{P000001}}的符号位置分解计算。它们将位置与计算时间步对齐，生成隐藏状态序列 ht，其中 ht 是前一隐藏状态 ht−{{P000002}}和位置 t 处输入的函数。这种固有的顺序性使得训练样本内部无法并行化；在序列较长时，由于内存约束限制了跨样本的批处理，这一点变得尤为关键。近期工作通过分解技巧{{P000003}}和条件计算{{P000004}}显著提高了计算效率，后者还改善了模型性能。然而，顺序计算的根本约束依然存在。"
+    },
+    {
+      "seg_id": "p002_b004",
+      "page": 2,
+      "block_id": "p2_b004",
+      "bbox": [
+        107.641,
+        251.89,
+        505.655,
+        294.557
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "Attention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms\nare used in conjunction with a recurrent network.",
+      "source_text": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network.",
+      "protected_text": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or {{P000001}} {{P000002}}. In all but a few cases {{P000003}}, however, such attention mechanisms are used in conjunction with a recurrent network.",
+      "translation": "注意力机制已成为各种任务中强大的序列建模与转导模型不可或缺的一部分，它使得对依赖关系进行建模时无需考虑其在输入或输出序列 [2, 19]中的距离。然而，除了少数情况[27]外，这类注意力机制都与循环网络结合使用。",
+      "sentence_alignment": [
+        {
+          "src": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19].",
+          "tgt": "注意力机制已成为各种任务中强大的序列建模与转导模型不可或缺的一部分，它使得对依赖关系进行建模时无需考虑其在输入或输出序列 [2, 19]中的距离。"
+        },
+        {
+          "src": "In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network.",
+          "tgt": "然而，除了少数情况[27]外，这类注意力机制都与循环网络结合使用。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t028"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "output sequences",
+          "restore_value": "输出序列",
+          "term_id": "t028"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "citation",
+          "source_value": "[2, 19]",
+          "restore_value": "[2, 19]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "citation",
+          "source_value": "[27]",
+          "restore_value": "[27]",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t028 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留例外限定和引用标记。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "注意力机制已成为各种任务中强大的序列建模与转导模型不可或缺的一部分，它使得对依赖关系进行建模时无需考虑其在输入或{{P000001}} {{P000002}}中的距离。然而，除了少数情况{{P000003}}外，这类注意力机制都与循环网络结合使用。"
+    },
+    {
+      "seg_id": "p002_b005",
+      "page": 2,
+      "block_id": "p2_b005",
+      "bbox": [
+        107.691,
+        300.908,
+        505.739,
+        343.673
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead\nrelying entirely on an attention mechanism to draw global dependencies between input and output.\nThe Transformer allows for significantly more parallelization and can reach a new state of the art in\ntranslation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "source_text": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output. The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "protected_text": "In this work we propose the {{P000001}}, a {{P000002}} eschewing recurrence and instead relying entirely on an {{P000003}} to draw global dependencies between input and output. The {{P000004}} allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight {{P000005}}.",
+      "translation": "在这项工作中，我们提出了Transformer，这是一种摒弃循环、转而完全依赖注意力机制来捕获输入与输出之间全局依赖关系的模型架构。Transformer允许显著更多的并行化，并且只需在八块P100 GPUs上训练短短十二小时，就能达到新的翻译质量最佳水平。",
+      "sentence_alignment": [
+        {
+          "src": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output.",
+          "tgt": "在这项工作中，我们提出了Transformer，这是一种摒弃循环、转而完全依赖注意力机制来捕获输入与输出之间全局依赖关系的模型架构。"
+        },
+        {
+          "src": "The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+          "tgt": "Transformer允许显著更多的并行化，并且只需在八块P100 GPUs上训练短短十二小时，就能达到新的翻译质量最佳水平。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t001",
+        "t026",
+        "t002",
+        "t062"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "Transformer",
+          "restore_value": "Transformer",
+          "term_id": "t001"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "model architecture",
+          "restore_value": "模型架构",
+          "term_id": "t026"
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "attention mechanism",
+          "restore_value": "注意力机制",
+          "term_id": "t002"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "term",
+          "source_value": "Transformer",
+          "restore_value": "Transformer",
+          "term_id": "t001"
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "term",
+          "source_value": "P100 GPUs",
+          "restore_value": "P100 GPUs",
+          "term_id": "t062"
+        }
+      ],
+      "notes": "译法依据：锁定术语 t001, t026, t002, t062 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留硬件名称和数量，并明确 as little as 的短时训练含义。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "在这项工作中，我们提出了{{P000001}}，这是一种摒弃循环、转而完全依赖{{P000003}}来捕获输入与输出之间全局依赖关系的{{P000002}}。{{P000004}}允许显著更多的并行化，并且只需在八块{{P000005}}上训练短短十二小时，就能达到新的翻译质量最佳水平。"
+    },
+    {
+      "seg_id": "p002_b006",
+      "page": 2,
+      "block_id": "p2_b006",
+      "bbox": [
+        108.0,
+        363.1,
+        188.829,
+        375.055
+      ],
+      "section_id": "s3",
+      "section_title": "Background",
+      "element_type": "text",
+      "raw_source_text": "2\nBackground",
+      "source_text": "2 Background",
+      "protected_text": "{{P000001}} Background",
+      "translation": "2 背景",
+      "sentence_alignment": [
+        {
+          "src": "2 Background",
+          "tgt": "2 背景"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "2",
+          "restore_value": "2",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留章节编号。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}} 背景"
+    },
+    {
+      "seg_id": "p002_b007",
+      "page": 2,
+      "block_id": "p2_b007",
+      "bbox": [
+        107.691,
+        389.449,
+        505.241,
+        486.639
+      ],
+      "section_id": "s3",
+      "section_title": "Background",
+      "element_type": "text",
+      "raw_source_text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output positions. In these models,\nthe number of operations required to relate signals from two arbitrary input or output positions grows\nin the distance between positions, linearly for ConvS2S and logarithmically for ByteNet. This makes\nit more difficult to learn dependencies between distant positions [12]. In the Transformer this is\nreduced to a constant number of operations, albeit at the cost of reduced effective resolution due\nto averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as\ndescribed in section 3.2.",
+      "source_text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building block, computing hidden representations in parallel for all input and output positions. In these models, the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions, linearly for ConvS2S and logarithmically for ByteNet. This makes it more difficult to learn dependencies between distant positions [12]. In the Transformer this is reduced to a constant number of operations, albeit at the cost of reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as described in section 3.2.",
+      "protected_text": "The goal of reducing sequential computation also forms the foundation of the {{P000001}} {{P000002}}, {{P000003}} {{P000004}} and {{P000005}} {{P000006}}, all of which use {{P000007}} as basic building block, computing hidden representations in parallel for all input and output positions. In these models, the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions, linearly for {{P000008}} and logarithmically for {{P000009}}. This makes it more difficult to learn dependencies between distant positions {{P000010}}. In the {{P000011}} this is reduced to a constant number of operations, albeit at the cost of reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with {{P000012}} as described in section {{P000013}}.",
+      "translation": "减少顺序计算的目标也构成了Extended Neural GPU [16]、ByteNet [18]和ConvS2S [9]的基础；它们都使用卷积神经网络作为基本构建块，并行计算所有输入和输出位置的隐藏表示。在这些模型中，关联任意两个输入或输出位置的信号所需的操作数随位置间距离增长而增加，其中ConvS2S呈线性增长，ByteNet呈对数增长。这使得学习远距离位置之间的依赖关系更加困难[12]。在Transformer中，这一操作数被降为常数，但其代价是由于对注意力加权的位置取平均而降低了有效分辨率；我们采用第3.2节所述的多头注意力来抵消这一影响。",
+      "sentence_alignment": [
+        {
+          "src": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building block, computing hidden representations in parallel for all input and output positions.",
+          "tgt": "减少顺序计算的目标也构成了Extended Neural GPU [16]、ByteNet [18]和ConvS2S [9]的基础；它们都使用卷积神经网络作为基本构建块，并行计算所有输入和输出位置的隐藏表示。"
+        },
+        {
+          "src": "In these models, the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions, linearly for ConvS2S and logarithmically for ByteNet.",
+          "tgt": "在这些模型中，关联任意两个输入或输出位置的信号所需的操作数随位置间距离增长而增加，其中ConvS2S呈线性增长，ByteNet呈对数增长。"
+        },
+        {
+          "src": "This makes it more difficult to learn dependencies between distant positions [12].",
+          "tgt": "这使得学习远距离位置之间的依赖关系更加困难[12]。"
+        },
+        {
+          "src": "In the Transformer this is reduced to a constant number of operations, albeit at the cost of reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as described in section 3.2.",
+          "tgt": "在Transformer中，这一操作数被降为常数，但其代价是由于对注意力加权的位置取平均而降低了有效分辨率；我们采用第3.2节所述的多头注意力来抵消这一影响。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t060",
+        "t022",
+        "t023",
+        "t014",
+        "t001",
+        "t015"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "Extended Neural GPU",
+          "restore_value": "Extended Neural GPU",
+          "term_id": "t060"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "citation",
+          "source_value": "[16]",
+          "restore_value": "[16]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "ByteNet",
+          "restore_value": "ByteNet",
+          "term_id": "t022"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "citation",
+          "source_value": "[18]",
+          "restore_value": "[18]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "term",
+          "source_value": "ConvS2S",
+          "restore_value": "ConvS2S",
+          "term_id": "t023"
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "citation",
+          "source_value": "[9]",
+          "restore_value": "[9]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000007}}",
+          "kind": "term",
+          "source_value": "convolutional neural networks",
+          "restore_value": "卷积神经网络",
+          "term_id": "t014"
+        },
+        {
+          "id": "{{P000008}}",
+          "kind": "term",
+          "source_value": "ConvS2S",
+          "restore_value": "ConvS2S",
+          "term_id": "t023"
+        },
+        {
+          "id": "{{P000009}}",
+          "kind": "term",
+          "source_value": "ByteNet",
+          "restore_value": "ByteNet",
+          "term_id": "t022"
+        },
+        {
+          "id": "{{P000010}}",
+          "kind": "citation",
+          "source_value": "[12]",
+          "restore_value": "[12]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000011}}",
+          "kind": "term",
+          "source_value": "Transformer",
+          "restore_value": "Transformer",
+          "term_id": "t001"
+        },
+        {
+          "id": "{{P000012}}",
+          "kind": "term",
+          "source_value": "Multi-Head Attention",
+          "restore_value": "多头注意力",
+          "term_id": "t015"
+        },
+        {
+          "id": "{{P000013}}",
+          "kind": "number",
+          "source_value": "3.2",
+          "restore_value": "3.2",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t060, t022, t023, t014, t001, t015 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留模型名称、引用和节号；明确线性与对数增长分别对应的模型以及 albeit 的让步关系。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "减少顺序计算的目标也构成了{{P000001}} {{P000002}}、{{P000003}} {{P000004}}和{{P000005}} {{P000006}}的基础；它们都使用{{P000007}}作为基本构建块，并行计算所有输入和输出位置的隐藏表示。在这些模型中，关联任意两个输入或输出位置的信号所需的操作数随位置间距离增长而增加，其中{{P000008}}呈线性增长，{{P000009}}呈对数增长。这使得学习远距离位置之间的依赖关系更加困难{{P000010}}。在{{P000011}}中，这一操作数被降为常数，但其代价是由于对注意力加权的位置取平均而降低了有效分辨率；我们采用第{{P000013}}节所述的{{P000012}}来抵消这一影响。"
+    },
+    {
+      "seg_id": "p002_b008",
+      "page": 2,
+      "block_id": "p2_b008",
+      "bbox": [
+        108.0,
+        493.119,
+        505.25,
+        535.755
+      ],
+      "section_id": "s3",
+      "section_title": "Background",
+      "element_type": "text",
+      "raw_source_text": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions\nof a single sequence in order to compute a representation of the sequence. Self-attention has been\nused successfully in a variety of tasks including reading comprehension, abstractive summarization,\ntextual entailment and learning task-independent sentence representations [4, 27, 28, 22].",
+      "source_text": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence. Self-attention has been used successfully in a variety of tasks including reading comprehension, abstractive summarization, textual entailment and learning task-independent sentence representations [4, 27, 28, 22].",
+      "protected_text": "{{P000001}}, sometimes called intra-attention is an {{P000002}} relating different positions of a single sequence in order to compute a representation of the sequence. {{P000003}} has been used successfully in a variety of tasks including reading comprehension, abstractive summarization, textual entailment and learning task-independent sentence representations {{P000004}}.",
+      "translation": "自注意力有时称为内部注意力，是一种注意力机制，它关联单个序列中的不同位置，以计算该序列的表示。自注意力已成功用于多种任务，包括阅读理解、抽象式摘要、文本蕴含以及学习与任务无关的句子表示[4, 27, 28, 22]。",
+      "sentence_alignment": [
+        {
+          "src": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence.",
+          "tgt": "自注意力有时称为内部注意力，是一种注意力机制，它关联单个序列中的不同位置，以计算该序列的表示。"
+        },
+        {
+          "src": "Self-attention has been used successfully in a variety of tasks including reading comprehension, abstractive summarization, textual entailment and learning task-independent sentence representations [4, 27, 28, 22].",
+          "tgt": "自注意力已成功用于多种任务，包括阅读理解、抽象式摘要、文本蕴含以及学习与任务无关的句子表示[4, 27, 28, 22]。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t003",
+        "t002"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "Self-attention",
+          "restore_value": "自注意力",
+          "term_id": "t003"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "attention mechanism",
+          "restore_value": "注意力机制",
+          "term_id": "t002"
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "Self-attention",
+          "restore_value": "自注意力",
+          "term_id": "t003"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "citation",
+          "source_value": "[4, 27, 28, 22]",
+          "restore_value": "[4, 27, 28, 22]",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t003, t002 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：统一自注意力术语，并保留任务列举及引用。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}}有时称为内部注意力，是一种{{P000002}}，它关联单个序列中的不同位置，以计算该序列的表示。{{P000003}}已成功用于多种任务，包括阅读理解、抽象式摘要、文本蕴含以及学习与任务无关的句子表示{{P000004}}。"
+    },
+    {
+      "seg_id": "p002_b009",
+      "page": 2,
+      "block_id": "p2_b009",
+      "bbox": [
+        108.0,
+        542.105,
+        505.654,
+        573.962
+      ],
+      "section_id": "s3",
+      "section_title": "Background",
+      "element_type": "text",
+      "raw_source_text": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-\naligned recurrence and have been shown to perform well on simple-language question answering and\nlanguage modeling tasks [34].",
+      "source_text": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequencealigned recurrence and have been shown to perform well on simple-language question answering and language modeling tasks [34].",
+      "protected_text": "End-to-end memory networks are based on a recurrent {{P000001}} instead of sequencealigned recurrence and have been shown to perform well on simple-language question answering and language modeling tasks {{P000002}}.",
+      "translation": "端到端记忆网络基于循环注意力机制而非序列对齐的循环机制，并已被证明在简单语言问答和语言建模任务[34]上表现良好。",
+      "sentence_alignment": [
+        {
+          "src": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequencealigned recurrence and have been shown to perform well on simple-language question answering and language modeling tasks [34].",
+          "tgt": "端到端记忆网络基于循环注意力机制而非序列对齐的循环机制，并已被证明在简单语言问答和语言建模任务[34]上表现良好。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t002"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "attention mechanism",
+          "restore_value": "注意力机制",
+          "term_id": "t002"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "citation",
+          "source_value": "[34]",
+          "restore_value": "[34]",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t002 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留 instead of 的对比关系及引用；源文本 sequencealigned 按序列对齐理解。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "端到端记忆网络基于循环{{P000001}}而非序列对齐的循环机制，并已被证明在简单语言问答和语言建模任务{{P000002}}上表现良好。"
+    },
+    {
+      "seg_id": "p002_b010",
+      "page": 2,
+      "block_id": "p2_b010",
+      "bbox": [
+        107.691,
+        580.312,
+        505.657,
+        623.077
+      ],
+      "section_id": "s3",
+      "section_title": "Background",
+      "element_type": "text",
+      "raw_source_text": "To the best of our knowledge, however, the Transformer is the first transduction model relying\nentirely on self-attention to compute representations of its input and output without using sequence-\naligned RNNs or convolution. In the following sections, we will describe the Transformer, motivate\nself-attention and discuss its advantages over models such as [17, 18] and [9].",
+      "source_text": "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequencealigned RNNs or convolution. In the following sections, we will describe the Transformer, motivate self-attention and discuss its advantages over models such as [17, 18] and [9].",
+      "protected_text": "To the best of our knowledge, however, the {{P000001}} is the first transduction model relying entirely on {{P000002}} to compute representations of its input and output without using sequencealigned {{P000003}} or convolution. In the following sections, we will describe the {{P000004}}, motivate {{P000005}} and discuss its advantages over models such as {{P000006}} and {{P000007}}.",
+      "translation": "然而，据我们所知，Transformer是第一个完全依靠自注意力来计算其输入和输出表示的转导模型，而不使用序列对齐的RNN或卷积。在以下各节中，我们将介绍Transformer，说明采用自注意力的动机，并讨论其相对于[17, 18]和[9]等模型的优势。",
+      "sentence_alignment": [
+        {
+          "src": "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequencealigned RNNs or convolution.",
+          "tgt": "然而，据我们所知，Transformer是第一个完全依靠自注意力来计算其输入和输出表示的转导模型，而不使用序列对齐的RNN或卷积。"
+        },
+        {
+          "src": "In the following sections, we will describe the Transformer, motivate self-attention and discuss its advantages over models such as [17, 18] and [9].",
+          "tgt": "在以下各节中，我们将介绍Transformer，说明采用自注意力的动机，并讨论其相对于[17, 18]和[9]等模型的优势。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t001",
+        "t003",
+        "t017"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "Transformer",
+          "restore_value": "Transformer",
+          "term_id": "t001"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "self-attention",
+          "restore_value": "自注意力",
+          "term_id": "t003"
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "RNNs",
+          "restore_value": "RNN",
+          "term_id": "t017"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "term",
+          "source_value": "Transformer",
+          "restore_value": "Transformer",
+          "term_id": "t001"
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "term",
+          "source_value": "self-attention",
+          "restore_value": "自注意力",
+          "term_id": "t003"
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "citation",
+          "source_value": "[17, 18]",
+          "restore_value": "[17, 18]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000007}}",
+          "kind": "citation",
+          "source_value": "[9]",
+          "restore_value": "[9]",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t001, t003, t017 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留认知限定、否定并列及引用；源文本 sequencealigned 按序列对齐理解。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "然而，据我们所知，{{P000001}}是第一个完全依靠{{P000002}}来计算其输入和输出表示的转导模型，而不使用序列对齐的{{P000003}}或卷积。在以下各节中，我们将介绍{{P000004}}，说明采用{{P000005}}的动机，并讨论其相对于{{P000006}}和{{P000007}}等模型的优势。"
+    },
+    {
+      "seg_id": "p002_b011",
+      "page": 2,
+      "block_id": "p2_b011",
+      "bbox": [
+        108.0,
+        642.504,
+        226.093,
+        654.459
+      ],
+      "section_id": "s4",
+      "section_title": "Model Architecture",
+      "element_type": "text",
+      "raw_source_text": "3\nModel Architecture",
+      "source_text": "3 Model Architecture",
+      "protected_text": "{{P000001}} {{P000002}}",
+      "translation": "3 模型架构",
+      "sentence_alignment": [
+        {
+          "src": "3 Model Architecture",
+          "tgt": "3 模型架构"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t026"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "3",
+          "restore_value": "3",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "Model Architecture",
+          "restore_value": "模型架构",
+          "term_id": "t026"
+        }
+      ],
+      "notes": "译法依据：锁定术语 t026 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留章节编号并采用锁定的模型架构术语。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}} {{P000002}}"
+    },
+    {
+      "seg_id": "p002_b012",
+      "page": 2,
+      "block_id": "p2_b012",
+      "bbox": [
+        108.0,
+        668.808,
+        505.743,
+        722.407
+      ],
+      "section_id": "s4",
+      "section_title": "Model Architecture",
+      "element_type": "text",
+      "raw_source_text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an input sequence of symbol representations (x1, ..., xn) to a sequence\nof continuous representations z = (z1, ..., zn). Given z, the decoder then generates an output\nsequence (y1, ..., ym) of symbols one element at a time. At each step the model is auto-regressive\n[10], consuming the previously generated symbols as additional input when generating the next.",
+      "source_text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35]. Here, the encoder maps an input sequence of symbol representations (x1, ..., xn) to a sequence of continuous representations z = (z1, ..., zn). Given z, the decoder then generates an output sequence (y1, ..., ym) of symbols one element at a time. At each step the model is auto-regressive [10], consuming the previously generated symbols as additional input when generating the next.",
+      "protected_text": "Most competitive neural sequence transduction models have an {{P000001}} {{P000002}}. Here, the {{P000003}} maps an input sequence of symbol representations (x{{P000004}}, ..., xn) to a sequence of continuous representations z = (z{{P000005}}, ..., zn). Given z, the {{P000006}} then generates an output sequence (y{{P000007}}, ..., ym) of symbols one element at a time. At each step the model is auto-regressive {{P000008}}, consuming the previously generated symbols as additional input when generating the next.",
+      "translation": "大多数具有竞争力的神经序列转导模型都采用编码器-解码器结构 [5, 2, 35]。在这里，编码器将符号表示的输入序列 (x1, ..., xn) 映射为连续表示序列 z = (z1, ..., zn)。给定 z，解码器随后逐元素生成符号输出序列 (y1, ..., ym)。在每一步，模型都是自回归的[10]，在生成下一个符号时，将先前生成的符号作为额外输入。",
+      "sentence_alignment": [
+        {
+          "src": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].",
+          "tgt": "大多数具有竞争力的神经序列转导模型都采用编码器-解码器结构 [5, 2, 35]。"
+        },
+        {
+          "src": "Here, the encoder maps an input sequence of symbol representations (x1, ..., xn) to a sequence of continuous representations z = (z1, ..., zn).",
+          "tgt": "在这里，编码器将符号表示的输入序列 (x1, ..., xn) 映射为连续表示序列 z = (z1, ..., zn)。"
+        },
+        {
+          "src": "Given z, the decoder then generates an output sequence (y1, ..., ym) of symbols one element at a time.",
+          "tgt": "给定 z，解码器随后逐元素生成符号输出序列 (y1, ..., ym)。"
+        },
+        {
+          "src": "At each step the model is auto-regressive [10], consuming the previously generated symbols as additional input when generating the next.",
+          "tgt": "在每一步，模型都是自回归的[10]，在生成下一个符号时，将先前生成的符号作为额外输入。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t025",
+        "t004",
+        "t005"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "encoder-decoder structure",
+          "restore_value": "编码器-解码器结构",
+          "term_id": "t025"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "citation",
+          "source_value": "[5, 2, 35]",
+          "restore_value": "[5, 2, 35]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "encoder",
+          "restore_value": "编码器",
+          "term_id": "t004"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "term",
+          "source_value": "decoder",
+          "restore_value": "解码器",
+          "term_id": "t005"
+        },
+        {
+          "id": "{{P000007}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000008}}",
+          "kind": "citation",
+          "source_value": "[10]",
+          "restore_value": "[10]",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t025, t004, t005 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留向量符号、下标、省略号、等号和引用，明确逐元素生成及自回归输入关系。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "大多数具有竞争力的神经序列转导模型都采用{{P000001}} {{P000002}}。在这里，{{P000003}}将符号表示的输入序列 (x{{P000004}}, ..., xn) 映射为连续表示序列 z = (z{{P000005}}, ..., zn)。给定 z，{{P000006}}随后逐元素生成符号输出序列 (y{{P000007}}, ..., ym)。在每一步，模型都是自回归的{{P000008}}，在生成下一个符号时，将先前生成的符号作为额外输入。"
+    },
+    {
+      "seg_id": "p003_b001",
+      "page": 3,
+      "block_id": "p3_b001",
+      "bbox": [
+        210.011,
+        404.745,
+        401.99,
+        414.708
+      ],
+      "section_id": "s4",
+      "section_title": "Model Architecture",
+      "element_type": "caption",
+      "raw_source_text": "Figure 1: The Transformer - model architecture.",
+      "source_text": "Figure 1: The Transformer - model architecture.",
+      "protected_text": "{{P000001}} {{P000002}}: The {{P000003}} - {{P000004}}.",
+      "translation": "Figure 1：Transformer——模型架构。",
+      "sentence_alignment": [
+        {
+          "src": "Figure 1: The Transformer - model architecture.",
+          "tgt": "Figure 1：Transformer——模型架构。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t033",
+        "t001",
+        "t026"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "Figure",
+          "restore_value": "Figure",
+          "term_id": "t033"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "Transformer",
+          "restore_value": "Transformer",
+          "term_id": "t001"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "term",
+          "source_value": "model architecture",
+          "restore_value": "模型架构",
+          "term_id": "t026"
+        }
+      ],
+      "notes": "译法依据：锁定术语 t033, t001, t026 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留图号，并统一 Transformer 与模型架构术语。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}} {{P000002}}：{{P000003}}——{{P000004}}。"
+    },
+    {
+      "seg_id": "p003_b002",
+      "page": 3,
+      "block_id": "p3_b002",
+      "bbox": [
+        107.691,
+        436.752,
+        505.247,
+        468.578
+      ],
+      "section_id": "s4",
+      "section_title": "Model Architecture",
+      "element_type": "text",
+      "raw_source_text": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully\nconnected layers for both the encoder and decoder, shown in the left and right halves of Figure 1,\nrespectively.",
+      "source_text": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder, shown in the left and right halves of Figure 1, respectively.",
+      "protected_text": "The {{P000001}} follows this overall architecture using stacked {{P000002}} and point-wise, fully connected layers for both the {{P000003}} and {{P000004}}, shown in the left and right halves of {{P000005}} {{P000006}}, respectively.",
+      "translation": "Transformer遵循这一总体架构，其编码器和解码器均使用堆叠的自注意力以及逐位置全连接层，分别如 Figure 1 的左半部分和右半部分所示。",
+      "sentence_alignment": [
+        {
+          "src": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder, shown in the left and right halves of Figure 1, respectively.",
+          "tgt": "Transformer遵循这一总体架构，其编码器和解码器均使用堆叠的自注意力以及逐位置全连接层，分别如 Figure 1 的左半部分和右半部分所示。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t001",
+        "t003",
+        "t004",
+        "t005",
+        "t033"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "Transformer",
+          "restore_value": "Transformer",
+          "term_id": "t001"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "self-attention",
+          "restore_value": "自注意力",
+          "term_id": "t003"
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "encoder",
+          "restore_value": "编码器",
+          "term_id": "t004"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "term",
+          "source_value": "decoder",
+          "restore_value": "解码器",
+          "term_id": "t005"
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "term",
+          "source_value": "Figure",
+          "restore_value": "Figure",
+          "term_id": "t033"
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t001, t003, t004, t005, t033 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：明确 respectively 对应左半部分为编码器、右半部分为解码器，保留图号。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}}遵循这一总体架构，其{{P000003}}和{{P000004}}均使用堆叠的{{P000002}}以及逐位置全连接层，分别如 {{P000005}} {{P000006}} 的左半部分和右半部分所示。"
+    },
+    {
+      "seg_id": "p003_b003",
+      "page": 3,
+      "block_id": "p3_b003",
+      "bbox": [
+        108.0,
+        482.992,
+        253.006,
+        492.954
+      ],
+      "section_id": "s5",
+      "section_title": "Encoder and Decoder Stacks",
+      "element_type": "text",
+      "raw_source_text": "3.1\nEncoder and Decoder Stacks",
+      "source_text": "3.1 Encoder and Decoder Stacks",
+      "protected_text": "{{P000001}} {{P000002}} and {{P000003}}",
+      "translation": "3.1 编码器和解码器堆栈",
+      "sentence_alignment": [
+        {
+          "src": "3.1 Encoder and Decoder Stacks",
+          "tgt": "3.1 编码器和解码器堆栈"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t004",
+        "t063"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "3.1",
+          "restore_value": "3.1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "Encoder",
+          "restore_value": "编码器",
+          "term_id": "t004"
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "Decoder Stacks",
+          "restore_value": "解码器堆栈",
+          "term_id": "t063"
+        }
+      ],
+      "notes": "译法依据：锁定术语 t004, t063 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留章节编号，采用编码器和解码器堆栈的统一术语。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}} {{P000002}}和{{P000003}}"
+    },
+    {
+      "seg_id": "p003_b004_s2",
+      "page": 3,
+      "block_id": "p3_b004_s2",
+      "bbox": [
+        107.641,
+        502.83,
+        505.657,
+        579.742
+      ],
+      "section_id": "s5",
+      "section_title": "Encoder and Decoder Stacks",
+      "element_type": "text",
+      "raw_source_text": "The encoder is composed of a stack of N = 6 identical layers. Each layer has two\nsub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, position-\nwise fully connected feed-forward network. We employ a residual connection [11] around each of\nthe two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer is\nLayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer\nitself. To facilitate these residual connections, all sub-layers in the model, as well as the embedding\nlayers, produce outputs of dimension dmodel = 512.",
+      "source_text": "The encoder is composed of a stack of N = 6 identical layers. Each layer has two sub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, positionwise fully connected feed-forward network. We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer is LayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself. To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512.",
+      "protected_text": "The {{P000001}} is composed of a stack of N = {{P000002}} identical layers. Each layer has two {{P000003}}. The first is a {{P000004}}, and the second is a simple, positionwise fully connected {{P000005}}. We employ a residual connection {{P000006}} around each of the two {{P000007}}, followed by {{P000008}} {{P000009}}. That is, the output of each sub-layer is {{P000010}}(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself. To facilitate these residual connections, all {{P000011}} in the model, as well as the embedding layers, produce outputs of dimension dmodel = {{P000012}}.",
+      "translation": "编码器由 N = 6个相同层堆叠而成。每层有两个子层。第一个是多头自注意力机制，第二个是简单的逐位置全连接前馈网络。我们在两个子层中的每一个周围使用残差连接[11]，随后进行层归一化 [1]。也就是说，每个子层的输出为LayerNorm(x + Sublayer(x))，其中 Sublayer(x) 是子层自身实现的函数。为便于这些残差连接，模型中的所有子层以及嵌入层都产生维度为 dmodel = 512的输出。",
+      "sentence_alignment": [
+        {
+          "src": "The encoder is composed of a stack of N = 6 identical layers.",
+          "tgt": "编码器由 N = 6个相同层堆叠而成。"
+        },
+        {
+          "src": "Each layer has two sub-layers.",
+          "tgt": "每层有两个子层。"
+        },
+        {
+          "src": "The first is a multi-head self-attention mechanism, and the second is a simple, positionwise fully connected feed-forward network.",
+          "tgt": "第一个是多头自注意力机制，第二个是简单的逐位置全连接前馈网络。"
+        },
+        {
+          "src": "We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1].",
+          "tgt": "我们在两个子层中的每一个周围使用残差连接[11]，随后进行层归一化 [1]。"
+        },
+        {
+          "src": "That is, the output of each sub-layer is LayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself.",
+          "tgt": "也就是说，每个子层的输出为LayerNorm(x + Sublayer(x))，其中 Sublayer(x) 是子层自身实现的函数。"
+        },
+        {
+          "src": "To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512.",
+          "tgt": "为便于这些残差连接，模型中的所有子层以及嵌入层都产生维度为 dmodel = 512的输出。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t004",
+        "t013",
+        "t036",
+        "t032",
+        "t035",
+        "t064"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "encoder",
+          "restore_value": "编码器",
+          "term_id": "t004"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "6",
+          "restore_value": "6",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "sub-layers",
+          "restore_value": "子层",
+          "term_id": "t013"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "term",
+          "source_value": "multi-head self-attention mechanism",
+          "restore_value": "多头自注意力机制",
+          "term_id": "t036"
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "term",
+          "source_value": "feed-forward network",
+          "restore_value": "前馈网络",
+          "term_id": "t032"
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "citation",
+          "source_value": "[11]",
+          "restore_value": "[11]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000007}}",
+          "kind": "term",
+          "source_value": "sub-layers",
+          "restore_value": "子层",
+          "term_id": "t013"
+        },
+        {
+          "id": "{{P000008}}",
+          "kind": "term",
+          "source_value": "layer normalization",
+          "restore_value": "层归一化",
+          "term_id": "t035"
+        },
+        {
+          "id": "{{P000009}}",
+          "kind": "citation",
+          "source_value": "[1]",
+          "restore_value": "[1]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000010}}",
+          "kind": "term",
+          "source_value": "LayerNorm",
+          "restore_value": "LayerNorm",
+          "term_id": "t064"
+        },
+        {
+          "id": "{{P000011}}",
+          "kind": "term",
+          "source_value": "sub-layers",
+          "restore_value": "子层",
+          "term_id": "t013"
+        },
+        {
+          "id": "{{P000012}}",
+          "kind": "number",
+          "source_value": "512",
+          "restore_value": "512",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 t004, t013, t036, t032, t035, t064 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留层数、公式函数名、变量、维度和引用；不猜测 LaTeX。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}}由 N = {{P000002}}个相同层堆叠而成。每层有两个{{P000003}}。第一个是{{P000004}}，第二个是简单的逐位置全连接{{P000005}}。我们在两个{{P000007}}中的每一个周围使用残差连接{{P000006}}，随后进行{{P000008}} {{P000009}}。也就是说，每个子层的输出为{{P000010}}(x + Sublayer(x))，其中 Sublayer(x) 是子层自身实现的函数。为便于这些残差连接，模型中的所有{{P000011}}以及嵌入层都产生维度为 dmodel = {{P000012}}的输出。"
+    },
+    {
+      "seg_id": "p003_b004_s1",
+      "page": 3,
+      "block_id": "p3_b004_s1",
+      "bbox": [
+        108.0,
+        502.893,
+        148.078,
+        512.955
+      ],
+      "section_id": "s5",
+      "section_title": "Encoder and Decoder Stacks",
+      "element_type": "text",
+      "raw_source_text": "Encoder:",
+      "source_text": "Encoder:",
+      "protected_text": "{{P000001}}:",
+      "translation": "编码器：",
+      "sentence_alignment": [
+        {
+          "src": "Encoder:",
+          "tgt": "编码器："
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t004"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "Encoder",
+          "restore_value": "编码器",
+          "term_id": "t004"
+        }
+      ],
+      "notes": "译法依据：锁定术语 t004 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：采用锁定的编码器术语。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}}："
+    },
+    {
+      "seg_id": "p003_b005_s2",
+      "page": 3,
+      "block_id": "p3_b005_s2",
+      "bbox": [
+        108.0,
+        591.406,
+        504.001,
+        667.053
+      ],
+      "section_id": "s5",
+      "section_title": "Encoder and Decoder Stacks",
+      "element_type": "text",
+      "raw_source_text": "The decoder is also composed of a stack of N = 6 identical layers. In addition to the two\nsub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head\nattention over the output of the encoder stack. Similar to the encoder, we employ residual connections\naround each of the sub-layers, followed by layer normalization. We also modify the self-attention\nsub-layer in the decoder stack to prevent positions from attending to subsequent positions. This\nmasking, combined with fact that the output embeddings are offset by one position, ensures that the\npredictions for position i can depend only on the known outputs at positions less than i.",
+      "source_text": "The decoder is also composed of a stack of N = 6 identical layers. In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder stack. Similar to the encoder, we employ residual connections around each of the sub-layers, followed by layer normalization. We also modify the self-attention sub-layer in the decoder stack to prevent positions from attending to subsequent positions. This masking, combined with fact that the output embeddings are offset by one position, ensures that the predictions for position i can depend only on the known outputs at positions less than i.",
+      "protected_text": "The {{P000001}} is also composed of a stack of N = {{P000002}} identical layers. In addition to the two {{P000003}} in each {{P000004}} layer, the {{P000005}} inserts a third sub-layer, which performs {{P000006}} over the output of the {{P000007}} stack. Similar to the {{P000008}}, we employ residual connections around each of the {{P000009}}, followed by {{P000010}}. We also modify the {{P000011}} sub-layer in the {{P000012}} stack to prevent positions from attending to subsequent positions. This masking, combined with fact that the output embeddings are offset by one position, ensures that the predictions for position i can depend only on the known outputs at positions less than i.",
+      "translation": "解码器同样由 N = 6个相同层堆叠而成。除每个编码器层中的两个子层外，解码器还插入第三个子层，对编码器堆栈的输出执行多头注意力。与编码器类似，我们在每个子层周围使用残差连接，随后进行层归一化。我们还修改解码器堆栈中的自注意力子层，以防止位置关注到后续位置。这种掩码与输出嵌入偏移一个位置这一事实相结合，确保位置 i 的预测只能依赖于小于 i 的已知位置处的输出。",
+      "sentence_alignment": [
+        {
+          "src": "The decoder is also composed of a stack of N = 6 identical layers.",
+          "tgt": "解码器同样由 N = 6个相同层堆叠而成。"
+        },
+        {
+          "src": "In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder stack.",
+          "tgt": "除每个编码器层中的两个子层外，解码器还插入第三个子层，对编码器堆栈的输出执行多头注意力。"
+        },
+        {
+          "src": "Similar to the encoder, we employ residual connections around each of the sub-layers, followed by layer normalization.",
+          "tgt": "与编码器类似，我们在每个子层周围使用残差连接，随后进行层归一化。"
+        },
+        {
+          "src": "We also modify the self-attention sub-layer in the decoder stack to prevent positions from attending to subsequent positions.",
+          "tgt": "我们还修改解码器堆栈中的自注意力子层，以防止位置关注到后续位置。"
+        },
+        {
+          "src": "This masking, combined with fact that the output embeddings are offset by one position, ensures that the predictions for position i can depend only on the known outputs at positions less than i.",
+          "tgt": "这种掩码与输出嵌入偏移一个位置这一事实相结合，确保位置 i 的预测只能依赖于小于 i 的已知位置处的输出。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t005",
+        "t013",
+        "t004",
+        "t015",
+        "t035",
+        "t003"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "decoder",
+          "restore_value": "解码器",
+          "term_id": "t005"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "6",
+          "restore_value": "6",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "sub-layers",
+          "restore_value": "子层",
+          "term_id": "t013"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "term",
+          "source_value": "encoder",
+          "restore_value": "编码器",
+          "term_id": "t004"
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "term",
+          "source_value": "decoder",
+          "restore_value": "解码器",
+          "term_id": "t005"
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "term",
+          "source_value": "multi-head attention",
+          "restore_value": "多头注意力",
+          "term_id": "t015"
+        },
+        {
+          "id": "{{P000007}}",
+          "kind": "term",
+          "source_value": "encoder",
+          "restore_value": "编码器",
+          "term_id": "t004"
+        },
+        {
+          "id": "{{P000008}}",
+          "kind": "term",
+          "source_value": "encoder",
+          "restore_value": "编码器",
+          "term_id": "t004"
+        },
+        {
+          "id": "{{P000009}}",
+          "kind": "term",
+          "source_value": "sub-layers",
+          "restore_value": "子层",
+          "term_id": "t013"
+        },
+        {
+          "id": "{{P000010}}",
+          "kind": "term",
+          "source_value": "layer normalization",
+          "restore_value": "层归一化",
+          "term_id": "t035"
+        },
+        {
+          "id": "{{P000011}}",
+          "kind": "term",
+          "source_value": "self-attention",
+          "restore_value": "自注意力",
+          "term_id": "t003"
+        },
+        {
+          "id": "{{P000012}}",
+          "kind": "term",
+          "source_value": "decoder",
+          "restore_value": "解码器",
+          "term_id": "t005"
+        }
+      ],
+      "notes": "译法依据：锁定术语 t005, t013, t004, t015, t035, t003 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留层数与位置变量，明确掩码的防止关系及 only 所限定的因果依赖范围。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}}同样由 N = {{P000002}}个相同层堆叠而成。除每个{{P000004}}层中的两个{{P000003}}外，{{P000005}}还插入第三个子层，对{{P000007}}堆栈的输出执行{{P000006}}。与{{P000008}}类似，我们在每个{{P000009}}周围使用残差连接，随后进行{{P000010}}。我们还修改{{P000012}}堆栈中的{{P000011}}子层，以防止位置关注到后续位置。这种掩码与输出嵌入偏移一个位置这一事实相结合，确保位置 i 的预测只能依赖于小于 i 的已知位置处的输出。"
+    },
+    {
+      "seg_id": "p003_b005_s1",
+      "page": 3,
+      "block_id": "p3_b005_s1",
+      "bbox": [
+        108.0,
+        591.622,
+        145.95,
+        601.485
+      ],
+      "section_id": "s5",
+      "section_title": "Encoder and Decoder Stacks",
+      "element_type": "text",
+      "raw_source_text": "Decoder:",
+      "source_text": "Decoder:",
+      "protected_text": "{{P000001}}:",
+      "translation": "解码器：",
+      "sentence_alignment": [
+        {
+          "src": "Decoder:",
+          "tgt": "解码器："
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "t005"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "Decoder",
+          "restore_value": "解码器",
+          "term_id": "t005"
+        }
+      ],
+      "notes": "译法依据：锁定术语 t005 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：采用锁定的解码器术语。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}}："
+    },
+    {
+      "seg_id": "p003_b006",
+      "page": 3,
+      "block_id": "p3_b006",
+      "bbox": [
+        108.0,
+        681.467,
+        170.814,
+        691.429
+      ],
+      "section_id": "s6",
+      "section_title": "Attention",
+      "element_type": "text",
+      "raw_source_text": "3.2\nAttention",
+      "source_text": "3.2 Attention",
+      "protected_text": "{{P000001}} Attention",
+      "translation": "3.2 注意力",
+      "sentence_alignment": [
+        {
+          "src": "3.2 Attention",
+          "tgt": "3.2 注意力"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "3.2",
+          "restore_value": "3.2",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留章节编号。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "{{P000001}} 注意力"
+    },
+    {
+      "seg_id": "p003_b007",
+      "page": 3,
+      "block_id": "p3_b007",
+      "bbox": [
+        107.641,
+        701.543,
+        505.249,
+        722.401
+      ],
+      "section_id": "s6",
+      "section_title": "Attention",
+      "element_type": "text",
+      "raw_source_text": "An attention function can be described as mapping a query and a set of key-value pairs to an output,\nwhere the query, keys, values, and output are all vectors. The output is computed as a weighted sum",
+      "source_text": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors. The output is computed as a weighted sum",
+      "protected_text": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors. The output is computed as a weighted sum",
+      "translation": "[NEEDS_REVIEW] 注意力函数可以描述为将一个查询和一组键值对映射到一个输出，其中查询、键、值和输出都是向量。输出计算为加权和",
+      "sentence_alignment": [
+        {
+          "src": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors.",
+          "tgt": "注意力函数可以描述为将一个查询和一组键值对映射到一个输出，其中查询、键、值和输出都是向量。"
+        },
+        {
+          "src": "The output is computed as a weighted sum",
+          "tgt": "输出计算为加权和"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：第二句在第 3 页末尾未完，仅翻译可见原文，不补写后续内容；如需完整句意须人工查阅第 4 页。",
+      "flags": [
+        "[NEEDS_REVIEW]"
+      ],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_1706.json",
+      "protected_translation": "注意力函数可以描述为将一个查询和一组键值对映射到一个输出，其中查询、键、值和输出都是向量。输出计算为加权和"
+    }
+  ],
+  "glossary": [
+    {
+      "term_id": "t001",
+      "source": "Transformer",
+      "target": "Transformer",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 10,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t002",
+      "source": "attention mechanism",
+      "target": "注意力机制",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 5,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t003",
+      "source": "self-attention",
+      "target": "自注意力",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b017"
+      },
+      "occurrences": 8,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t004",
+      "source": "encoder",
+      "target": "编码器",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 12,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t005",
+      "source": "decoder",
+      "target": "解码器",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 11,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t006",
+      "source": "The",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 8,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t007",
+      "source": "In",
+      "target": "",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b004"
+      },
+      "occurrences": 6,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t008",
+      "source": "Google Brain",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b005"
+      },
+      "occurrences": 4,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t009",
+      "source": "Google Research",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b010"
+      },
+      "occurrences": 4,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t010",
+      "source": "We",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 4,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t011",
+      "source": "BLEU",
+      "target": "BLEU",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 3,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t012",
+      "source": "The Transformer",
+      "target": "",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b005"
+      },
+      "occurrences": 3,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t013",
+      "source": "sub-layers",
+      "target": "子层",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 3,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t014",
+      "source": "convolutional neural networks",
+      "target": "卷积神经网络",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t015",
+      "source": "Multi-Head Attention",
+      "target": "多头注意力",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b017"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t016",
+      "source": "performed while",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b018"
+      },
+      "occurrences": 2,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t017",
+      "source": "RNNs",
+      "target": "RNN",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b017"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t018",
+      "source": "translation task",
+      "target": "翻译任务",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t019",
+      "source": "WMT",
+      "target": "WMT",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t020",
+      "source": "Work",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b018"
+      },
+      "occurrences": 2,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t021",
+      "source": "Attention",
+      "target": "",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b004"
+      },
+      "occurrences": 2,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t022",
+      "source": "ByteNet",
+      "target": "ByteNet",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b007"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t023",
+      "source": "ConvS2S",
+      "target": "ConvS2S",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b007"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t024",
+      "source": "encoder-decoder architectures",
+      "target": "编码器-解码器架构",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b002"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t025",
+      "source": "encoder-decoder structure",
+      "target": "编码器-解码器结构",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b012"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t026",
+      "source": "model architecture",
+      "target": "模型架构",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b011"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t027",
+      "source": "neural networks",
+      "target": "神经网络",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b002"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t028",
+      "source": "output sequences",
+      "target": "输出序列",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b003"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t029",
+      "source": "Recurrent",
+      "target": "",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b002"
+      },
+      "occurrences": 2,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t030",
+      "source": "To",
+      "target": "",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b010"
+      },
+      "occurrences": 2,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t031",
+      "source": "around each",
+      "target": "",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t032",
+      "source": "feed-forward network",
+      "target": "前馈网络",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t033",
+      "source": "Figure",
+      "target": "Figure",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b001"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t034",
+      "source": "identical layers",
+      "target": "",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t035",
+      "source": "layer normalization",
+      "target": "层归一化",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t036",
+      "source": "multi-head self-attention mechanism",
+      "target": "多头自注意力机制",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t037",
+      "source": "N",
+      "target": "",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t038",
+      "source": "sub-layer itself",
+      "target": "",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t039",
+      "source": "Sublayer",
+      "target": "",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t040",
+      "source": "Aidan N",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b011"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t041",
+      "source": "Ashish Vaswani",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b004"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t042",
+      "source": "Attention Is All You",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b003"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t043",
+      "source": "CA",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b019"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t044",
+      "source": "CL",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b020"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t045",
+      "source": "English-to-French",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t046",
+      "source": "English-to-French translation task",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t047",
+      "source": "Englishto-German",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t048",
+      "source": "Englishto-German translation task",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t049",
+      "source": "GPUs",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t050",
+      "source": "Illia Polosukhin",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b014"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t051",
+      "source": "Jakob Uszkoreit",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b009"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t052",
+      "source": "Llion Jones",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b010"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t053",
+      "source": "Long Beach",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b019"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t054",
+      "source": "Neural Information Processing Systems",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b019"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t055",
+      "source": "Niki Parmar",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b008"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t056",
+      "source": "NIPS",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b019"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t057",
+      "source": "Noam Shazeer",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b006"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t058",
+      "source": "single-model state-of-the-art BLEU score",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t059",
+      "source": "USA",
+      "target": "",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b019"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t060",
+      "source": "Extended Neural GPU",
+      "target": "Extended Neural GPU",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b007"
+      },
+      "occurrences": 1,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t061",
+      "source": "Multi-Head Attention as described",
+      "target": "",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b007"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    },
+    {
+      "term_id": "t062",
+      "source": "P100 GPUs",
+      "target": "P100 GPUs",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b005"
+      },
+      "occurrences": 1,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t063",
+      "source": "Decoder Stacks",
+      "target": "解码器堆栈",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b003"
+      },
+      "occurrences": 1,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t064",
+      "source": "LayerNorm",
+      "target": "LayerNorm",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 1,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t065",
+      "source": "sub-layer is LayerNorm",
+      "target": "",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 1,
+      "locked": false,
+      "verified": false
+    }
+  ],
+  "captions": [
+    {
+      "page": 3,
+      "block_id": "p3_b001",
+      "seg_id": "p003_b001",
+      "source_text": "Figure 1: The Transformer - model architecture.",
+      "translation": "Figure 1：Transformer——模型架构。"
+    }
+  ],
+  "formulas": [
+    {
+      "formula_id": "formula_p1_b004",
+      "number": null,
+      "number_block_id": null,
+      "page": 1,
+      "block_id": "p1_b004",
+      "bbox": [
+        132.908,
+        233.539,
+        203.887,
+        245.011
+      ],
+      "text": "Ashish Vaswani∗",
+      "latex": null,
+      "spans": [
+        {
+          "text": "Ashish Vaswani",
+          "font": "NimbusRomNo9L-Medi",
+          "size": 9.963,
+          "flags": 20,
+          "script": "baseline",
+          "bbox": [
+            132.908,
+            235.049,
+            199.807,
+            245.011
+          ]
+        },
+        {
+          "text": "∗",
+          "font": "CMSY7",
+          "size": 6.974,
+          "flags": 7,
+          "script": "superscript",
+          "bbox": [
+            199.807,
+            233.539,
+            203.887,
+            240.513
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    },
+    {
+      "formula_id": "formula_p1_b010",
+      "number": null,
+      "number_block_id": null,
+      "page": 1,
+      "block_id": "p1_b010",
+      "bbox": [
+        126.882,
+        283.536,
+        210.568,
+        317.166
+      ],
+      "text": "Llion Jones∗\nGoogle Research\nllion@google.com",
+      "latex": null,
+      "spans": [
+        {
+          "text": "Llion Jones",
+          "font": "NimbusRomNo9L-Medi",
+          "size": 9.963,
+          "flags": 20,
+          "script": "baseline",
+          "bbox": [
+            144.292,
+            285.046,
+            193.139,
+            295.008
+          ]
+        },
+        {
+          "text": "∗",
+          "font": "CMSY7",
+          "size": 6.974,
+          "flags": 7,
+          "script": "superscript",
+          "bbox": [
+            193.138,
+            283.536,
+            197.218,
+            290.51
+          ]
+        },
+        {
+          "text": "Google Research",
+          "font": "NimbusRomNo9L-Regu",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            134.548,
+            296.045,
+            202.881,
+            306.008
+          ]
+        },
+        {
+          "text": "llion@google.com",
+          "font": "SFTT1000",
+          "size": 9.963,
+          "flags": 12,
+          "script": "baseline",
+          "bbox": [
+            126.882,
+            307.204,
+            210.568,
+            317.166
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    },
+    {
+      "formula_id": "formula_p1_b006",
+      "number": null,
+      "number_block_id": null,
+      "page": 1,
+      "block_id": "p1_b006",
+      "bbox": [
+        239.062,
+        233.539,
+        304.84,
+        245.011
+      ],
+      "text": "Noam Shazeer∗",
+      "latex": null,
+      "spans": [
+        {
+          "text": "Noam Shazeer",
+          "font": "NimbusRomNo9L-Medi",
+          "size": 9.963,
+          "flags": 20,
+          "script": "baseline",
+          "bbox": [
+            239.062,
+            235.049,
+            300.76,
+            245.011
+          ]
+        },
+        {
+          "text": "∗",
+          "font": "CMSY7",
+          "size": 6.974,
+          "flags": 7,
+          "script": "superscript",
+          "bbox": [
+            300.76,
+            233.539,
+            304.84,
+            240.513
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    },
+    {
+      "formula_id": "formula_p1_b008",
+      "number": null,
+      "number_block_id": null,
+      "page": 1,
+      "block_id": "p1_b008",
+      "bbox": [
+        323.787,
+        233.539,
+        407.473,
+        267.168
+      ],
+      "text": "Niki Parmar∗\nGoogle Research\nnikip@google.com",
+      "latex": null,
+      "spans": [
+        {
+          "text": "Niki Parmar",
+          "font": "NimbusRomNo9L-Medi",
+          "size": 9.963,
+          "flags": 20,
+          "script": "baseline",
+          "bbox": [
+            338.692,
+            235.049,
+            392.55,
+            245.011
+          ]
+        },
+        {
+          "text": "∗",
+          "font": "CMSY7",
+          "size": 6.974,
+          "flags": 7,
+          "script": "superscript",
+          "bbox": [
+            392.549,
+            233.539,
+            396.629,
+            240.513
+          ]
+        },
+        {
+          "text": "Google Research",
+          "font": "NimbusRomNo9L-Regu",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            331.454,
+            246.048,
+            399.787,
+            256.011
+          ]
+        },
+        {
+          "text": "nikip@google.com",
+          "font": "SFTT1000",
+          "size": 9.963,
+          "flags": 12,
+          "script": "baseline",
+          "bbox": [
+            323.787,
+            257.206,
+            407.473,
+            267.168
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    },
+    {
+      "formula_id": "formula_p1_b009",
+      "number": null,
+      "number_block_id": null,
+      "page": 1,
+      "block_id": "p1_b009",
+      "bbox": [
+        422.112,
+        233.539,
+        497.211,
+        267.168
+      ],
+      "text": "Jakob Uszkoreit∗\nGoogle Research\nusz@google.com",
+      "latex": null,
+      "spans": [
+        {
+          "text": "Jakob Uszkoreit",
+          "font": "NimbusRomNo9L-Medi",
+          "size": 9.963,
+          "flags": 20,
+          "script": "baseline",
+          "bbox": [
+            424.3,
+            235.049,
+            493.132,
+            245.011
+          ]
+        },
+        {
+          "text": "∗",
+          "font": "CMSY7",
+          "size": 6.974,
+          "flags": 7,
+          "script": "superscript",
+          "bbox": [
+            493.131,
+            233.539,
+            497.211,
+            240.513
+          ]
+        },
+        {
+          "text": "Google Research",
+          "font": "NimbusRomNo9L-Regu",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            424.549,
+            246.048,
+            492.882,
+            256.011
+          ]
+        },
+        {
+          "text": "usz@google.com",
+          "font": "SFTT1000",
+          "size": 9.963,
+          "flags": 12,
+          "script": "baseline",
+          "bbox": [
+            422.112,
+            257.206,
+            495.337,
+            267.168
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    },
+    {
+      "formula_id": "formula_p1_b011",
+      "number": null,
+      "number_block_id": null,
+      "page": 1,
+      "block_id": "p1_b011",
+      "bbox": [
+        235.407,
+        283.536,
+        340.014,
+        317.166
+      ],
+      "text": "Aidan N. Gomez∗†\nUniversity of Toronto\naidan@cs.toronto.edu",
+      "latex": null,
+      "spans": [
+        {
+          "text": "Aidan N. Gomez",
+          "font": "NimbusRomNo9L-Medi",
+          "size": 9.963,
+          "flags": 20,
+          "script": "baseline",
+          "bbox": [
+            248.761,
+            285.046,
+            319.326,
+            295.008
+          ]
+        },
+        {
+          "text": "∗†",
+          "font": "CMSY7",
+          "size": 6.974,
+          "flags": 7,
+          "script": "superscript",
+          "bbox": [
+            319.326,
+            283.536,
+            330.289,
+            290.51
+          ]
+        },
+        {
+          "text": "University of Toronto",
+          "font": "NimbusRomNo9L-Regu",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            244.575,
+            296.045,
+            330.821,
+            306.008
+          ]
+        },
+        {
+          "text": "aidan@cs.toronto.edu",
+          "font": "SFTT1000",
+          "size": 9.963,
+          "flags": 12,
+          "script": "baseline",
+          "bbox": [
+            235.407,
+            307.204,
+            340.014,
+            317.166
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    },
+    {
+      "formula_id": "formula_p1_b012",
+      "number": null,
+      "number_block_id": null,
+      "page": 1,
+      "block_id": "p1_b012",
+      "bbox": [
+        394.125,
+        283.536,
+        459.922,
+        295.008
+      ],
+      "text": "Łukasz Kaiser∗",
+      "latex": null,
+      "spans": [
+        {
+          "text": "Łukasz Kaiser",
+          "font": "NimbusRomNo9L-Medi",
+          "size": 9.963,
+          "flags": 20,
+          "script": "baseline",
+          "bbox": [
+            394.125,
+            285.046,
+            455.843,
+            295.008
+          ]
+        },
+        {
+          "text": "∗",
+          "font": "CMSY7",
+          "size": 6.974,
+          "flags": 7,
+          "script": "superscript",
+          "bbox": [
+            455.842,
+            283.536,
+            459.922,
+            290.51
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    },
+    {
+      "formula_id": "formula_p1_b014",
+      "number": null,
+      "number_block_id": null,
+      "page": 1,
+      "block_id": "p1_b014",
+      "bbox": [
+        238.022,
+        333.533,
+        374.002,
+        356.254
+      ],
+      "text": "Illia Polosukhin∗‡\nillia.polosukhin@gmail.com",
+      "latex": null,
+      "spans": [
+        {
+          "text": "Illia Polosukhin",
+          "font": "NimbusRomNo9L-Medi",
+          "size": 9.963,
+          "flags": 20,
+          "script": "baseline",
+          "bbox": [
+            268.807,
+            335.044,
+            335.885,
+            345.006
+          ]
+        },
+        {
+          "text": "∗‡",
+          "font": "CMSY7",
+          "size": 6.974,
+          "flags": 7,
+          "script": "superscript",
+          "bbox": [
+            335.884,
+            333.533,
+            346.847,
+            340.507
+          ]
+        },
+        {
+          "text": "illia.polosukhin@gmail.com",
+          "font": "SFTT1000",
+          "size": 9.963,
+          "flags": 12,
+          "script": "baseline",
+          "bbox": [
+            238.022,
+            346.292,
+            374.002,
+            356.254
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    },
+    {
+      "formula_id": "formula_p1_b018",
+      "number": null,
+      "number_block_id": null,
+      "page": 1,
+      "block_id": "p1_b018",
+      "bbox": [
+        120.21,
+        687.947,
+        280.29,
+        709.62
+      ],
+      "text": "†Work performed while at Google Brain.\n‡Work performed while at Google Research.",
+      "latex": null,
+      "spans": [
+        {
+          "text": "†",
+          "font": "CMSY6",
+          "size": 5.978,
+          "flags": 6,
+          "script": "baseline",
+          "bbox": [
+            120.21,
+            687.947,
+            123.641,
+            693.924
+          ]
+        },
+        {
+          "text": "Work performed while at Google Brain.",
+          "font": "NimbusRomNo9L-Regu",
+          "size": 8.966,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            124.14,
+            689.705,
+            267.351,
+            698.671
+          ]
+        },
+        {
+          "text": "‡",
+          "font": "CMSY6",
+          "size": 5.978,
+          "flags": 6,
+          "script": "baseline",
+          "bbox": [
+            120.21,
+            698.896,
+            123.641,
+            704.873
+          ]
+        },
+        {
+          "text": "Work performed while at Google Research.",
+          "font": "NimbusRomNo9L-Regu",
+          "size": 8.966,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            124.14,
+            700.654,
+            280.29,
+            709.62
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    }
+  ],
+  "references": [],
+  "verification": {
+    "source_segments": 41,
+    "translated_segments": 41,
+    "unique_segment_ids": 41,
+    "segment_count_match": true,
+    "placeholder": {
+      "checked": 135,
+      "preserved": 135,
+      "violations": []
+    },
+    "term_consistency": {
+      "checked": 67,
+      "consistent": 67,
+      "violations": []
+    },
+    "numbers_units": {
+      "checked": 69,
+      "preserved": 69,
+      "suspicious": []
+    },
+    "formula_ids": {
+      "checked": 0,
+      "preserved": 0,
+      "violations": []
+    },
+    "dates": {
+      "checked": 1,
+      "preserved": 1,
+      "violations": []
+    },
+    "figure_table_ids": {
+      "checked": 2,
+      "preserved": 2,
+      "violations": []
+    },
+    "citation_marks": {
+      "checked": 21,
+      "preserved": 21,
+      "violations": []
+    },
+    "negation_qualifiers": {
+      "checked": 11,
+      "rule_preserved": 11,
+      "flagged_for_review": []
+    },
+    "sentence_alignment": {
+      "checked": 41,
+      "source_coverage_verified": 41,
+      "flagged_for_review": []
+    },
+    "contract_errors": [],
+    "contract_warnings": []
+  },
+  "manual_review_list": [
+    {
+      "seg_id": "p003_b007",
+      "page": 3,
+      "reason": "Translator or verifier requested review"
+    }
+  ],
+  "case_id": "development-arxiv-1706.03762-pages-1-3",
+  "status": "success",
+  "status_reason": "All 41 segments passed mechanical ID/placeholder/term/number/citation checks; 1 semantic or alignment review items remain explicitly listed.",
+  "input": {},
+  "document": {
+    "documents": [
+      {
+        "artifact": "document_1706.json",
+        "source_pdf": "C:\\Users\\张宁轩\\.bohrium\\desktop\\prod\\sessions\\8b5b6516-9444-4b44-ac41-502fafe00c00\\bohrium\\benchmark\\1706.03762.pdf",
+        "page_count": 15
+      }
+    ],
+    "continuation_candidates": []
+  },
+  "sources": [
+    {
+      "page": 1,
+      "block_id": "p1_b020",
+      "seg_id": "p001_b020",
+      "bbox": [
+        10.94,
+        213.92,
+        37.62,
+        555.0
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "arXiv:1706.03762v7  [cs.CL]  2 Aug 2023"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b001",
+      "seg_id": "p001_b001",
+      "bbox": [
+        124.313,
+        72.896,
+        487.895,
+        98.799
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Provided proper attribution is provided, Google hereby grants permission to\nreproduce the tables and figures in this paper solely for use in journalistic or"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b002",
+      "seg_id": "p001_b002",
+      "bbox": [
+        267.594,
+        100.791,
+        346.498,
+        112.747
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "scholarly works."
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b003",
+      "seg_id": "p001_b003",
+      "bbox": [
+        211.488,
+        148.83,
+        399.893,
+        166.045
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Attention Is All You Need"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b004",
+      "seg_id": "p001_b004",
+      "bbox": [
+        132.908,
+        233.539,
+        203.887,
+        245.011
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Ashish Vaswani∗"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b005",
+      "seg_id": "p001_b005",
+      "bbox": [
+        116.681,
+        246.048,
+        216.058,
+        267.168
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Google Brain\navaswani@google.com"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b010",
+      "seg_id": "p001_b010",
+      "bbox": [
+        126.882,
+        283.536,
+        210.568,
+        317.166
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Llion Jones∗\nGoogle Research\nllion@google.com"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b006",
+      "seg_id": "p001_b006",
+      "bbox": [
+        239.062,
+        233.539,
+        304.84,
+        245.011
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Noam Shazeer∗"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b007",
+      "seg_id": "p001_b007",
+      "bbox": [
+        230.692,
+        246.048,
+        309.148,
+        267.168
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Google Brain\nnoam@google.com"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b008",
+      "seg_id": "p001_b008",
+      "bbox": [
+        323.787,
+        233.539,
+        407.473,
+        267.168
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Niki Parmar∗\nGoogle Research\nnikip@google.com"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b009",
+      "seg_id": "p001_b009",
+      "bbox": [
+        422.112,
+        233.539,
+        497.211,
+        267.168
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Jakob Uszkoreit∗\nGoogle Research\nusz@google.com"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b011",
+      "seg_id": "p001_b011",
+      "bbox": [
+        235.407,
+        283.536,
+        340.014,
+        317.166
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Aidan N. Gomez∗†\nUniversity of Toronto\naidan@cs.toronto.edu"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b012",
+      "seg_id": "p001_b012",
+      "bbox": [
+        394.125,
+        283.536,
+        459.922,
+        295.008
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Łukasz Kaiser∗"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b013",
+      "seg_id": "p001_b013",
+      "bbox": [
+        364.849,
+        296.045,
+        485.138,
+        317.165
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Google Brain\nlukaszkaiser@google.com"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b014",
+      "seg_id": "p001_b014",
+      "bbox": [
+        238.022,
+        333.533,
+        374.002,
+        356.254
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Illia Polosukhin∗‡\nillia.polosukhin@gmail.com"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b015",
+      "seg_id": "p001_b015",
+      "bbox": [
+        283.758,
+        385.605,
+        328.243,
+        397.56
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Abstract"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b016",
+      "seg_id": "p001_b016",
+      "bbox": [
+        143.557,
+        413.334,
+        469.787,
+        576.099
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "The dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder. The best\nperforming models also connect the encoder and decoder through an attention\nmechanism. We propose a new simple network architecture, the Transformer,\nbased solely on attention mechanisms, dispensing with recurrence and convolutions\nentirely. Experiments on two machine translation tasks show these models to\nbe superior in quality while being more parallelizable and requiring significantly\nless time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-\nto-German translation task, improving over the existing best results, including\nensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task,\nour model establishes a new single-model state-of-the-art BLEU score of 41.8 after\ntraining for 3.5 days on eight GPUs, a small fraction of the training costs of the\nbest models from the literature. We show that the Transformer generalizes well to\nother tasks by applying it successfully to English constituency parsing both with\nlarge and limited training data."
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b017",
+      "seg_id": "p001_b017",
+      "bbox": [
+        108.0,
+        597.297,
+        504.314,
+        687.722
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "∗Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and started\nthe effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models and\nhas been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, multi-head\nattention and the parameter-free position representation and became the other person involved in nearly every\ndetail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and\ntensor2tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, and\nefficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of and\nimplementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively accelerating\nour research."
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b018",
+      "seg_id": "p001_b018",
+      "bbox": [
+        120.21,
+        687.947,
+        280.29,
+        709.62
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "†Work performed while at Google Brain.\n‡Work performed while at Google Research."
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b019",
+      "seg_id": "p001_b019",
+      "bbox": [
+        108.0,
+        733.077,
+        460.138,
+        742.043
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b001",
+      "seg_id": "p002_b001",
+      "bbox": [
+        108.0,
+        72.787,
+        190.814,
+        84.742
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "1\nIntroduction"
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b002",
+      "seg_id": "p002_b002",
+      "bbox": [
+        108.0,
+        99.015,
+        504.168,
+        152.689
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks\nin particular, have been firmly established as state of the art approaches in sequence modeling and\ntransduction problems such as language modeling and machine translation [35, 2, 5]. Numerous\nefforts have since continued to push the boundaries of recurrent language models and encoder-decoder\narchitectures [38, 24, 15]."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b003",
+      "seg_id": "p002_b003",
+      "bbox": [
+        108.0,
+        159.04,
+        504.351,
+        245.441
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Recurrent models typically factor computation along the symbol positions of the input and output\nsequences. Aligning the positions to steps in computation time, they generate a sequence of hidden\nstates ht, as a function of the previous hidden state ht−1 and the input for position t. This inherently\nsequential nature precludes parallelization within training examples, which becomes critical at longer\nsequence lengths, as memory constraints limit batching across examples. Recent work has achieved\nsignificant improvements in computational efficiency through factorization tricks [21] and conditional\ncomputation [32], while also improving model performance in case of the latter. The fundamental\nconstraint of sequential computation, however, remains."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b004",
+      "seg_id": "p002_b004",
+      "bbox": [
+        107.641,
+        251.89,
+        505.655,
+        294.557
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Attention mechanisms have become an integral part of compelling sequence modeling and transduc-\ntion models in various tasks, allowing modeling of dependencies without regard to their distance in\nthe input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms\nare used in conjunction with a recurrent network."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b005",
+      "seg_id": "p002_b005",
+      "bbox": [
+        107.691,
+        300.908,
+        505.739,
+        343.673
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead\nrelying entirely on an attention mechanism to draw global dependencies between input and output.\nThe Transformer allows for significantly more parallelization and can reach a new state of the art in\ntranslation quality after being trained for as little as twelve hours on eight P100 GPUs."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b006",
+      "seg_id": "p002_b006",
+      "bbox": [
+        108.0,
+        363.1,
+        188.829,
+        375.055
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "2\nBackground"
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b007",
+      "seg_id": "p002_b007",
+      "bbox": [
+        107.691,
+        389.449,
+        505.241,
+        486.639
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU\n[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building\nblock, computing hidden representations in parallel for all input and output positions. In these models,\nthe number of operations required to relate signals from two arbitrary input or output positions grows\nin the distance between positions, linearly for ConvS2S and logarithmically for ByteNet. This makes\nit more difficult to learn dependencies between distant positions [12]. In the Transformer this is\nreduced to a constant number of operations, albeit at the cost of reduced effective resolution due\nto averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as\ndescribed in section 3.2."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b008",
+      "seg_id": "p002_b008",
+      "bbox": [
+        108.0,
+        493.119,
+        505.25,
+        535.755
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions\nof a single sequence in order to compute a representation of the sequence. Self-attention has been\nused successfully in a variety of tasks including reading comprehension, abstractive summarization,\ntextual entailment and learning task-independent sentence representations [4, 27, 28, 22]."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b009",
+      "seg_id": "p002_b009",
+      "bbox": [
+        108.0,
+        542.105,
+        505.654,
+        573.962
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-\naligned recurrence and have been shown to perform well on simple-language question answering and\nlanguage modeling tasks [34]."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b010",
+      "seg_id": "p002_b010",
+      "bbox": [
+        107.691,
+        580.312,
+        505.657,
+        623.077
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "To the best of our knowledge, however, the Transformer is the first transduction model relying\nentirely on self-attention to compute representations of its input and output without using sequence-\naligned RNNs or convolution. In the following sections, we will describe the Transformer, motivate\nself-attention and discuss its advantages over models such as [17, 18] and [9]."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b011",
+      "seg_id": "p002_b011",
+      "bbox": [
+        108.0,
+        642.504,
+        226.093,
+        654.459
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "3\nModel Architecture"
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b012",
+      "seg_id": "p002_b012",
+      "bbox": [
+        108.0,
+        668.808,
+        505.743,
+        722.407
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].\nHere, the encoder maps an input sequence of symbol representations (x1, ..., xn) to a sequence\nof continuous representations z = (z1, ..., zn). Given z, the decoder then generates an output\nsequence (y1, ..., ym) of symbols one element at a time. At each step the model is auto-regressive\n[10], consuming the previously generated symbols as additional input when generating the next."
+    },
+    {
+      "page": 3,
+      "block_id": "p3_b001",
+      "seg_id": "p003_b001",
+      "bbox": [
+        210.011,
+        404.745,
+        401.99,
+        414.708
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Figure 1: The Transformer - model architecture."
+    },
+    {
+      "page": 3,
+      "block_id": "p3_b002",
+      "seg_id": "p003_b002",
+      "bbox": [
+        107.691,
+        436.752,
+        505.247,
+        468.578
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully\nconnected layers for both the encoder and decoder, shown in the left and right halves of Figure 1,\nrespectively."
+    },
+    {
+      "page": 3,
+      "block_id": "p3_b003",
+      "seg_id": "p003_b003",
+      "bbox": [
+        108.0,
+        482.992,
+        253.006,
+        492.954
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "3.1\nEncoder and Decoder Stacks"
+    },
+    {
+      "page": 3,
+      "block_id": "p3_b004_s2",
+      "seg_id": "p003_b004_s2",
+      "bbox": [
+        107.641,
+        502.83,
+        505.657,
+        579.742
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "The encoder is composed of a stack of N = 6 identical layers. Each layer has two\nsub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, position-\nwise fully connected feed-forward network. We employ a residual connection [11] around each of\nthe two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer is\nLayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer\nitself. To facilitate these residual connections, all sub-layers in the model, as well as the embedding\nlayers, produce outputs of dimension dmodel = 512."
+    },
+    {
+      "page": 3,
+      "block_id": "p3_b004_s1",
+      "seg_id": "p003_b004_s1",
+      "bbox": [
+        108.0,
+        502.893,
+        148.078,
+        512.955
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Encoder:"
+    },
+    {
+      "page": 3,
+      "block_id": "p3_b005_s2",
+      "seg_id": "p003_b005_s2",
+      "bbox": [
+        108.0,
+        591.406,
+        504.001,
+        667.053
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "The decoder is also composed of a stack of N = 6 identical layers. In addition to the two\nsub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head\nattention over the output of the encoder stack. Similar to the encoder, we employ residual connections\naround each of the sub-layers, followed by layer normalization. We also modify the self-attention\nsub-layer in the decoder stack to prevent positions from attending to subsequent positions. This\nmasking, combined with fact that the output embeddings are offset by one position, ensures that the\npredictions for position i can depend only on the known outputs at positions less than i."
+    },
+    {
+      "page": 3,
+      "block_id": "p3_b005_s1",
+      "seg_id": "p003_b005_s1",
+      "bbox": [
+        108.0,
+        591.622,
+        145.95,
+        601.485
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "Decoder:"
+    },
+    {
+      "page": 3,
+      "block_id": "p3_b006",
+      "seg_id": "p003_b006",
+      "bbox": [
+        108.0,
+        681.467,
+        170.814,
+        691.429
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "3.2\nAttention"
+    },
+    {
+      "page": 3,
+      "block_id": "p3_b007",
+      "seg_id": "p003_b007",
+      "bbox": [
+        107.641,
+        701.543,
+        505.249,
+        722.401
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_1706.json",
+      "quote": "An attention function can be described as mapping a query and a set of key-value pairs to an output,\nwhere the query, keys, values, and output are all vectors. The output is computed as a weighted sum"
+    }
+  ],
+  "uncertainty": [],
+  "conflicts": [],
+  "change_records": [
+    {
+      "step": "initialize",
+      "detail": "Created an honest partial result before parsing.",
+      "time": "2026-12-05T14:33:20.917367+00:00"
+    },
+    {
+      "step": "prepare_translation",
+      "detail": "Prepared 41 source segments and 65 glossary entries.",
+      "time": "2026-12-05T14:33:20.918368+00:00"
+    },
+    {
+      "step": "budget_plan",
+      "detail": "Budget plan: 41/41 segments, pages [1, 2, 3]; projected 663.7s within 840.0s internal budget. Excluded 0 segments remain explicitly untranslated.",
+      "time": "2026-12-05T14:33:59.608969+00:00"
+    },
+    {
+      "step": "merge_translation",
+      "detail": "Received 41/41 translated segments; verification status=partial.",
+      "time": "2026-12-05T14:37:01.366300+00:00"
+    },
+    {
+      "step": "merge_translation",
+      "detail": "Received 41/41 translated segments; verification status=partial.",
+      "time": "2026-12-05T14:38:23.584126+00:00"
+    },
+    {
+      "step": "merge_translation",
+      "detail": "Received 41/41 translated segments; verification status=partial.",
+      "time": "2026-12-05T14:38:55.261821+00:00"
+    },
+    {
+      "step": "merge_translation",
+      "detail": "Received 41/41 translated segments; verification status=success.",
+      "time": "2026-12-05T14:39:25.307445+00:00"
+    },
+    {
+      "step": "merge_translation",
+      "detail": "Received 41/41 translated segments; verification status=success.",
+      "time": "2026-12-05T14:39:42.867789+00:00"
+    },
+    {
+      "step": "verify_translation",
+      "detail": "Re-ran deterministic verification; critical failures=0.",
+      "time": "2026-12-05T14:39:49.637785+00:00"
+    },
+    {
+      "step": "verify_translation",
+      "detail": "Re-ran deterministic verification; critical failures=0.",
+      "time": "2026-12-05T14:44:47.426328+00:00"
+    }
+  ],
+  "metrics": {
+    "segments": 41,
+    "chars_source": 8884,
+    "chars_target": 3174,
+    "model_requests": 4,
+    "prepare_elapsed_s": 0.047,
+    "placeholders_checked": 135,
+    "merge_elapsed_s": 0.016
+  },
+  "tables": []
+}

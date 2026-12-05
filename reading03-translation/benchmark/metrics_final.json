@@ -1,0 +1,283 @@
+{
+  "experiment": "development-only controlled comparison; not a platform benchmark",
+  "case_id": "development-arxiv-1706.03762-pages-1-3",
+  "comparison_basis": {
+    "source_reference": "Skill output source segments, derived from the actual PDF",
+    "reference_segments": 41,
+    "locked_terms": [
+      "Transformer",
+      "attention mechanism",
+      "self-attention",
+      "encoder",
+      "decoder"
+    ],
+    "skill_locked_distinct_terms": 27,
+    "skill_added_distinct_terms": 22,
+    "note": "Segment counts differ because baseline segmentation is independent; common-source mapping is used for coverage and expanded-term checks."
+  },
+  "baseline": {
+    "status": "completed",
+    "segments": 30,
+    "nonempty_translations": 30,
+    "source_characters": 9149,
+    "target_characters": 3355,
+    "common_locked_terms": {
+      "checked": 31,
+      "consistent": 31,
+      "rate": 1.0
+    },
+    "sentence_source_coverage": {
+      "checked": 30,
+      "verified": 30,
+      "rate": 1.0
+    },
+    "contract": {
+      "valid": false,
+      "errors": [
+        "status must be one of ['cannot_determine', 'partial', 'refused', 'success'].",
+        "sources[0] lacks a non-empty page, block, artifact, field, or source_path locator.",
+        "sources[1] lacks a non-empty page, block, artifact, field, or source_path locator.",
+        "sources[2] lacks a non-empty page, block, artifact, field, or source_path locator."
+      ],
+      "warnings": []
+    },
+    "sources": 3,
+    "numbers": {
+      "checked": 63,
+      "preserved": 63,
+      "rate": 1.0,
+      "suspicious_segments": 3
+    },
+    "unit_expressions": {
+      "checked": 6,
+      "preserved": 4,
+      "rate": 0.6666666666666666,
+      "suspicious_segments": 2
+    },
+    "formula_ids": {
+      "checked": 0,
+      "preserved": 0,
+      "rate": null,
+      "suspicious_segments": 0
+    },
+    "dates": {
+      "checked": 1,
+      "preserved": 0,
+      "rate": 0.0,
+      "suspicious_segments": 1
+    },
+    "figure_table_ids": {
+      "checked": 2,
+      "preserved": 0,
+      "rate": 0.0,
+      "suspicious_segments": 2
+    },
+    "citation_marks": {
+      "checked": 21,
+      "preserved": 20,
+      "rate": 0.9523809523809523,
+      "suspicious_segments": 1
+    },
+    "common_source_coverage": {
+      "reference_segments": 41,
+      "covered": 41,
+      "translated": 41,
+      "coverage_rate": 1.0,
+      "translation_coverage_rate": 1.0,
+      "missing_seg_ids": [],
+      "untranslated_seg_ids": [],
+      "page_level_fallback_seg_ids": [
+        "p001_b018"
+      ]
+    },
+    "skill_locked_terms": {
+      "distinct_locked_terms": 27,
+      "checked_occurrences": 90,
+      "consistent_occurrences": 87,
+      "rate": 0.9666666666666667,
+      "page_fallback_segments": 1,
+      "violations": [
+        {
+          "seg_id": "p002_b005",
+          "source": "P100 GPUs",
+          "expected_target": "P100 GPUs",
+          "source_occurrences": 1,
+          "matched_target_occurrences": 0,
+          "mapping": "segment"
+        },
+        {
+          "seg_id": "p003_b001",
+          "source": "Figure",
+          "expected_target": "Figure",
+          "source_occurrences": 1,
+          "matched_target_occurrences": 0,
+          "mapping": "segment"
+        },
+        {
+          "seg_id": "p003_b002",
+          "source": "Figure",
+          "expected_target": "Figure",
+          "source_occurrences": 1,
+          "matched_target_occurrences": 0,
+          "mapping": "segment"
+        }
+      ],
+      "meaning": "Mechanical compliance with the Skill-locked target strings; not a synonym correctness judgment."
+    },
+    "skill_added_terms": {
+      "distinct_locked_terms": 22,
+      "checked_occurrences": 44,
+      "consistent_occurrences": 41,
+      "rate": 0.9318181818181818,
+      "page_fallback_segments": 1,
+      "violations": [
+        {
+          "seg_id": "p002_b005",
+          "source": "P100 GPUs",
+          "expected_target": "P100 GPUs",
+          "source_occurrences": 1,
+          "matched_target_occurrences": 0,
+          "mapping": "segment"
+        },
+        {
+          "seg_id": "p003_b001",
+          "source": "Figure",
+          "expected_target": "Figure",
+          "source_occurrences": 1,
+          "matched_target_occurrences": 0,
+          "mapping": "segment"
+        },
+        {
+          "seg_id": "p003_b002",
+          "source": "Figure",
+          "expected_target": "Figure",
+          "source_occurrences": 1,
+          "matched_target_occurrences": 0,
+          "mapping": "segment"
+        }
+      ],
+      "meaning": "Mechanical compliance with the Skill-locked target strings; not a synonym correctness judgment."
+    }
+  },
+  "skill": {
+    "status": "success",
+    "segments": 41,
+    "nonempty_translations": 41,
+    "source_characters": 8884,
+    "target_characters": 3174,
+    "common_locked_terms": {
+      "checked": 33,
+      "consistent": 33,
+      "rate": 1.0
+    },
+    "sentence_source_coverage": {
+      "checked": 41,
+      "verified": 41,
+      "rate": 1.0
+    },
+    "contract": {
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    },
+    "sources": 41,
+    "numbers": {
+      "checked": 63,
+      "preserved": 63,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "unit_expressions": {
+      "checked": 6,
+      "preserved": 6,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "formula_ids": {
+      "checked": 0,
+      "preserved": 0,
+      "rate": null,
+      "suspicious_segments": 0
+    },
+    "dates": {
+      "checked": 1,
+      "preserved": 1,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "figure_table_ids": {
+      "checked": 2,
+      "preserved": 2,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "citation_marks": {
+      "checked": 21,
+      "preserved": 21,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "common_source_coverage": {
+      "reference_segments": 41,
+      "covered": 41,
+      "translated": 41,
+      "coverage_rate": 1.0,
+      "translation_coverage_rate": 1.0,
+      "missing_seg_ids": [],
+      "untranslated_seg_ids": [],
+      "page_level_fallback_seg_ids": []
+    },
+    "skill_locked_terms": {
+      "distinct_locked_terms": 27,
+      "checked_occurrences": 90,
+      "consistent_occurrences": 90,
+      "rate": 1.0,
+      "page_fallback_segments": 0,
+      "violations": [],
+      "meaning": "Mechanical compliance with the Skill-locked target strings; not a synonym correctness judgment."
+    },
+    "skill_added_terms": {
+      "distinct_locked_terms": 22,
+      "checked_occurrences": 44,
+      "consistent_occurrences": 44,
+      "rate": 1.0,
+      "page_fallback_segments": 0,
+      "violations": [],
+      "meaning": "Mechanical compliance with the Skill-locked target strings; not a synonym correctness judgment."
+    }
+  },
+  "delta_skill_minus_baseline": {
+    "source_translation_coverage": 0.0,
+    "term_consistency": 0.0,
+    "skill_locked_term_consistency": 0.033333333333333326,
+    "skill_added_term_consistency": 0.06818181818181823,
+    "number_preservation": 0.0,
+    "citation_preservation": 0.04761904761904767,
+    "sentence_source_coverage": 0.0
+  },
+  "unmeasured": [
+    "Semantic/factual accuracy requires independent human annotation; no such score is claimed.",
+    "Rule-preserved units can still be attached to the wrong entity.",
+    "A single run per condition does not estimate run-to-run variance."
+  ],
+  "runtime_records": {
+    "baseline": {
+      "session_id": "dc8b2b92-59a9-4c10-b909-807aa6be079f",
+      "model_calls_end_events": 13,
+      "elapsed_s": 386.537,
+      "model_names": [
+        "kimi-k3.1-pro"
+      ],
+      "model_name_source": "inherited_parent_selection"
+    },
+    "skill": {
+      "session_id": "fa928290-383b-447f-8cae-2164e03ce843",
+      "model_calls_end_events": 38,
+      "elapsed_s": 449.504,
+      "model_names": [
+        "kimi-k3.1-pro"
+      ],
+      "model_name_source": "inherited_parent_selection"
+    }
+  }
+}
