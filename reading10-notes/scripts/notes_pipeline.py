@@ -27,6 +27,7 @@ from case_io import (
 RULES_PATH = Path(__file__).resolve().parent.parent / "config" / "rules.json"
 RULES = load_json(RULES_PATH)
 NUMBER_RE = re.compile(RULES["number_pattern"])
+CHINESE_NUMBER_RE = re.compile(RULES["chinese_number_pattern"])
 UNIT_RE = re.compile(RULES["number_pattern"] + r"\s*" + RULES["unit_pattern"] + r"(?![A-Za-z0-9])", re.I)
 CITATION_RE = re.compile(RULES["citation_pattern"])
 FIGURE_TABLE_RE = re.compile(RULES["figure_table_pattern"], re.I)
@@ -34,6 +35,9 @@ FORMULA_NUMBER_RE = re.compile(RULES["formula_number_pattern"])
 LEVEL_RANK = {"L3": 1, "L2": 2, "L1": 3}
 CARD_FIELDS = ("research_question", "data", "method", "findings", "limitations", "preconditions")
 PRECONDITION_TYPES = {"scope", "sample", "condition", "assumption", "control"}
+STOP_NEW_BATCHES_S = 600.0
+MERGE_DEADLINE_S = 660.0
+DEFAULT_MAX_BATCHES = 30
 
 
 def compact(text: Any) -> str:
@@ -179,12 +183,34 @@ def extract_preconditions(sections: list[dict[str, Any]]) -> list[dict[str, Any]
     return candidates
 
 
+def dehyphenate_wrapped_text(text: str) -> str:
+    text = re.sub(r"(?<=[A-Za-z])-\s*\r?\n\s*(?=[a-z])", "", str(text or ""))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def trim_acronym_full_name(raw: str, abbr: str) -> str | None:
+    """Select the suffix whose initials exactly define the abbreviation.
+
+    This removes capture-prefix noise such as "on the" or "The" and repairs
+    line-wrap hyphenation without changing the exact source quote.
+    """
+    cleaned = dehyphenate_wrapped_text(raw)
+    words = re.findall(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", cleaned)
+    for start in range(len(words)):
+        phrase = words[start:]
+        initials = "".join(part[0] for word in phrase for part in re.findall(r"[A-Za-z0-9]+", word))
+        if initials.upper() == abbr.upper():
+            return " ".join(phrase)
+    return None
+
+
 def extract_knowledge_candidates(sections: list[dict[str, Any]]) -> list[dict[str, Any]]:
     candidates = []
     seen = set()
+    abbr_pattern = r"[A-Za-z][A-Za-z0-9-]{1,14}"
     patterns = [
-        re.compile(r"(?P<full>(?:[A-Za-z][A-Za-z0-9-]*\s+){1,7}[A-Za-z][A-Za-z0-9-]*)\s*\((?P<abbr>[A-Z][A-Z0-9-]{1,14})\)"),
-        re.compile(r"(?P<abbr>[A-Z][A-Z0-9-]{1,14})\s*\((?P<full>[A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z][A-Za-z0-9-]*){1,7})\)"),
+        re.compile(r"(?P<full>(?:[A-Za-z][A-Za-z0-9-]*\s+){1,7}[A-Za-z][A-Za-z0-9-]*)\s*\((?P<abbr>" + abbr_pattern + r")\)"),
+        re.compile(r"(?P<abbr>" + abbr_pattern + r")\s*\((?P<full>[A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z][A-Za-z0-9-]*){1,7})\)"),
     ]
     for section in sections:
         for block in section["blocks"]:
@@ -193,12 +219,11 @@ def extract_knowledge_candidates(sections: list[dict[str, Any]]) -> list[dict[st
                 continue
             for pattern in patterns:
                 for match in pattern.finditer(text):
-                    full = match.group("full").strip()
                     abbr = match.group("abbr").strip()
-                    # Keep the candidate bounded and require an initial-letter
-                    # match; the agent must verify rather than accept blindly.
-                    initials = "".join(word[0] for word in re.findall(r"[A-Za-z0-9]+", full)).upper()
-                    if len(abbr) < 2 or not (abbr.upper() in initials or initials.endswith(abbr.upper())):
+                    if sum(char.isupper() for char in abbr) < 2:
+                        continue
+                    full = trim_acronym_full_name(match.group("full"), abbr)
+                    if not full:
                         continue
                     key = (normalized_term(full), normalized_term(abbr))
                     if key in seen:
@@ -351,6 +376,20 @@ def priority_key(batch: dict[str, Any]) -> tuple[int, int]:
     return rank, int(batch["batch_id"].split("_")[-1])
 
 
+def deadline_status(elapsed_s: float) -> dict[str, Any]:
+    elapsed = max(0.0, float(elapsed_s))
+    merge_now = elapsed >= MERGE_DEADLINE_S
+    stop_new = elapsed >= STOP_NEW_BATCHES_S
+    return {
+        "elapsed_s": round(elapsed, 3),
+        "stop_new_batches_after_s": STOP_NEW_BATCHES_S,
+        "merge_deadline_s": MERGE_DEADLINE_S,
+        "stop_new_batches": stop_new,
+        "merge_now": merge_now,
+        "action": "merge_now" if merge_now else "stop_and_merge" if stop_new else "continue_or_replan",
+    }
+
+
 def prepare(args: argparse.Namespace) -> dict[str, Any]:
     started = time.monotonic()
     output = Path(args.output); work = Path(args.work)
@@ -359,6 +398,13 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
     response_dir = notes_work / "responses"
     batch_dir.mkdir(parents=True, exist_ok=True)
     response_dir.mkdir(parents=True, exist_ok=True)
+    existing_plan_path = notes_work / "budget_plan.json"
+    if args.observed_rate_supplied and existing_plan_path.exists():
+        initial_plan_path = notes_work / "budget_plan_initial.json"
+        if not initial_plan_path.exists():
+            initial_plan = load_json(existing_plan_path)
+            write_json(initial_plan_path, initial_plan)
+            write_json(output / "budget_plan_initial.json", initial_plan)
     case = load_json(args.case)
     result_path = output / "result.json"
     result = load_json(result_path) if result_path.exists() else initial_result(case)
@@ -418,6 +464,10 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         "observed_rate_s_per_section": observed_rate,
         "projection_is_heuristic": not args.observed_rate_supplied,
         "budget_seconds": args.budget_seconds, "projected_total_s": round(projected, 3),
+        "stop_new_batches_after_s": STOP_NEW_BATCHES_S,
+        "merge_deadline_s": MERGE_DEADLINE_S,
+        "adaptive_replan_after_completed_batches": 2,
+        "checkpoint_command": "python scripts/notes_pipeline.py checkpoint --elapsed-s <actual_elapsed> --output <OUTPUT>",
         "requested_sections": len(requested_section_ids), "selected_sections": len(selected_section_ids),
         "excluded_sections": len(fully_excluded_sections),
         "excluded_section_ids": fully_excluded_sections,
@@ -452,7 +502,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
                f"Prepared {len(selected)} of {len(batches)} batches; {len(precondition_candidates)} precondition and {len(knowledge_candidates)} terminology candidates.")
     if len(selected) < len(batches):
         result["status"] = "partial"
-        result["status_reason"] = (f"The 900-second contract reserves 60 seconds; heuristic planning selected {len(selected)} of "
+        result["status_reason"] = (f"The 900-second contract uses a 660-second internal merge deadline; planning selected {len(selected)} of "
                                    f"{len(batches)} batches. Excluded sections and pages are listed in budget_plan.json.")
         add_uncertainty(result, "Uncovered source sections",
                         "Budget planning excluded batches: " + ", ".join(plan["excluded_batch_ids"]))
@@ -583,10 +633,12 @@ def verify_loaded(result: dict[str, Any], anchors: list[dict[str, Any]], plan: d
     numeric_compliant = 0
     numeric_token_checks = 0
     numeric_token_failures = 0
+    chinese_numeric_token_checks = 0
     findings_total = 0
     findings_compliant = 0
     for path, item, text, is_finding in iter_note_items(result):
-        numeric = bool(NUMBER_RE.search(text) or CITATION_RE.search(text) or FIGURE_TABLE_RE.search(text)
+        numeric = bool(NUMBER_RE.search(text) or CHINESE_NUMBER_RE.search(text)
+                       or CITATION_RE.search(text) or FIGURE_TABLE_RE.search(text)
                        or FORMULA_NUMBER_RE.search(text))
         if numeric:
             numeric_total += 1
@@ -628,13 +680,19 @@ def verify_loaded(result: dict[str, Any], anchors: list[dict[str, Any]], plan: d
             findings_compliant += 1
         elif is_finding:
             errors.append(path + ": finding requires at least an L2 anchor.")
-        for pattern, label in ((NUMBER_RE, "number"), (UNIT_RE, "number+unit"),
-                               (CITATION_RE, "citation"), (FORMULA_NUMBER_RE, "formula number")):
+        for pattern, label in ((NUMBER_RE, "number"), (CHINESE_NUMBER_RE, "Chinese numeral"),
+                               (UNIT_RE, "number+unit"), (CITATION_RE, "citation"),
+                               (FORMULA_NUMBER_RE, "formula number")):
             for token in sorted(token_set(pattern, text)):
                 numeric_token_checks += 1
+                if label == "Chinese numeral":
+                    chinese_numeric_token_checks += 1
                 if not any(token in quote for quote in quotes):
                     numeric_token_failures += 1
-                    errors.append(f"{path}: {label} {token!r} is absent from all L1 anchor quotes.")
+                    if label == "Chinese numeral":
+                        errors.append(f"{path}: Chinese numeral {token!r} is not exactly grounded; retain the source numeric form in the Chinese note.")
+                    else:
+                        errors.append(f"{path}: {label} {token!r} is absent from all L1 anchor quotes.")
     card = result.get("paper_card", {})
     field_status = {}
     for field in CARD_FIELDS:
@@ -677,6 +735,7 @@ def verify_loaded(result: dict[str, Any], anchors: list[dict[str, Any]], plan: d
                                "rate": numeric_compliant / numeric_total if numeric_total else None,
                                "findings": findings_total, "findings_at_least_L2": findings_compliant},
         "numeric_and_caption_tokens": {"checked": numeric_token_checks, "ungrounded": numeric_token_failures,
+                                       "chinese_numeral_tokens": chinese_numeric_token_checks,
                                        "note": "Checks note-side numeric/citation/formula tokens against L1 quotes; it is not a semantic accuracy score."},
         "field_completeness": field_status,
         "source_coverage": {"selected_batches": len(expected_batches), "responses": len(expected_batches & set(responses)),
@@ -923,14 +982,17 @@ def main() -> int:
     prep.add_argument("--task", default="/input/task.md")
     prep.add_argument("--output", default="/app/output")
     prep.add_argument("--work", default="/app/work")
-    prep.add_argument("--budget-seconds", type=float, default=840.0)
+    prep.add_argument("--budget-seconds", type=float, default=660.0)
     prep.add_argument("--elapsed-before-notes-s", type=float, default=0.0)
     prep.add_argument("--observed-rate-s-per-section", type=float, default=20.0)
     prep.add_argument("--observed-rate-supplied", action="store_true")
     prep.add_argument("--max-batch-chars", type=int, default=6000)
     prep.add_argument("--max-response-tokens", type=int, default=13000)
     prep.add_argument("--template-tokens", type=int, default=2500)
-    prep.add_argument("--max-batches", type=int, default=45)
+    prep.add_argument("--max-batches", type=int, default=DEFAULT_MAX_BATCHES)
+    checkpoint_parser = subparsers.add_parser("checkpoint")
+    checkpoint_parser.add_argument("--elapsed-s", type=float, required=True)
+    checkpoint_parser.add_argument("--output", default="/app/output")
     for command in ("merge", "verify"):
         sub = subparsers.add_parser(command)
         sub.add_argument("--case", default="/input/case.json")
@@ -939,6 +1001,9 @@ def main() -> int:
     args = parser.parse_args()
     if args.command == "prepare":
         report = prepare(args)
+    elif args.command == "checkpoint":
+        report = deadline_status(args.elapsed_s)
+        write_json(Path(args.output) / "deadline_status.json", report)
     elif args.command == "merge":
         report = merge(args)
     else:

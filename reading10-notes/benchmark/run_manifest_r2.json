@@ -1,0 +1,37 @@
+{
+  "schema_version": "notes-development-manifest-r2/v1",
+  "development_only": true,
+  "purpose": "Address review items C1-C6 without altering or deleting the original adverse R1 records.",
+  "code_changes": {
+    "deadline": "600s stop-new-batch checkpoint; 660s mandatory merge; default 30 batches; measured-rate replanning preserves budget_plan_initial.json.",
+    "numeric": "Chinese-numeral guard prevents translated numerals from silently bypassing L1/token checks; source numeric forms are required in Chinese notes.",
+    "acronyms": "Line-wrap dehyphenation, exact suffix-initial matching, mixed-case abbreviations, and bounded suffix matching for longer knowledge-point terms.",
+    "preconditions": "Finding-to-precondition linkage is reported alongside block-level candidate coverage; neither is a semantic recall gold standard."
+  },
+  "reuse": "R2 P2/P3 reused the same final parsed documents as R1 and did not rerun pdf_evidence.py; no baseline or old Skill responses were visible to either fresh Agent.",
+  "sessions": {
+    "P1": {
+      "run": "No model rerun; evaluator/candidate extraction correction only.",
+      "baseline": "a4131b80-434e-4923-9a07-667b2c8445f5",
+      "skill": "212579bb-9fd4-40bf-8c40-0e61a1246c23"
+    },
+    "P2": {
+      "baseline": "4ef62983-5333-43f1-baf1-18e2f079f265",
+      "skill_r2": "cd4bb49f-aaf7-42f4-b703-bde09f4e12e9",
+      "skill_r2_elapsed_s": 914.211,
+      "skill_r2_model_calls": 62,
+      "within_900_s": false,
+      "coverage": "13/13 batches and 10/10 sections, but posthoc runtime reconciliation changed status to partial."
+    },
+    "P3": {
+      "baseline": "0d2a9664-eab2-4fa5-9858-d445edd48ed0",
+      "skill_r2": "60954ebd-e4fb-4324-83ba-2fed6805659c",
+      "skill_r2_elapsed_s": 702.678,
+      "skill_r2_model_calls": 36,
+      "within_900_s": true,
+      "coverage": "7/19 batches, 8/21 sections; 12 excluded batches and pages 6-8,10-16 remain explicit; status partial."
+    }
+  },
+  "repeat_limits": "P2/P3 now have two Skill observations under changed code/planning conditions, not controlled repeats for variance estimation. P1 and all baselines have one observation; no statistical variance or efficiency gain is claimed.",
+  "formal_cases_included": false
+}

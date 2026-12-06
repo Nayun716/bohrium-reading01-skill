@@ -14,7 +14,7 @@ description: Turn real scientific PDFs into Chinese, section-aligned, fielded, s
 - 脚本负责章节切分、块归属、锚点、预算、候选扫描、数字/单位/引用核验与合并。模型只负责章节摘要、论文卡片字段和知识点定义；不得让模型代替确定性校验。
 - 非中文论文的笔记正文用中文，但保留章节原标题、原文术语和逐字 `quote`。`quote` 不得翻译或改写。
 - 未报告、无法判断和材料冲突分别记录；不得猜表格单元格、公式 LaTeX、样本量、实验条件或局限。
-- 在 720 秒停止可选扩展；到 780 秒必须合并、校验并保存最佳结果。宁可保留定位清楚的 `partial`，不得为 `success` 静默漏节。
+- 在 600 秒停止所有新批次；到 660 秒必须合并、校验并保存最佳结果。宁可保留定位清楚的 `partial`，不得为 `success` 静默漏节。
 
 ## 1. 建立路径并运行同一解析层
 
@@ -37,15 +37,23 @@ python "$SKILL_DIR/scripts/pdf_evidence.py" \
 ```bash
 python "$SKILL_DIR/scripts/notes_pipeline.py" prepare \
   --case "$CASE" --task "$TASK_MD" --output "$OUTPUT" --work "$WORK" \
-  --budget-seconds 840 --elapsed-before-notes-s <actual_seconds> \
-  --max-batch-chars 6000 --max-batches 45
+  --budget-seconds 660 --elapsed-before-notes-s <actual_seconds> \
+  --max-batch-chars 6000 --max-batches 30
 ```
 
-读取 `OUTPUT/notes_prepare.json`、`OUTPUT/budget_plan.json` 和 `WORK/notes/batches/batch_*.json`。计划优先级为 `title/abstract/conclusion > body > captions > tables > references`，每批 1–3 个章节；响应估算为 `源字符 × 2.5 + 2500`，并按 13000 tokens 的内部上限自动减批，为 16384 tokens 响应预留推理空间。最多 45 个摘要批次，至少保留 19 次请求用于字段、知识点、重试与收尾。
+读取 `OUTPUT/notes_prepare.json`、`OUTPUT/budget_plan.json` 和 `WORK/notes/batches/batch_*.json`。计划优先级为 `title/abstract/conclusion > body > captions > tables > references`，每批 1–3 个章节；响应估算为 `源字符 × 2.5 + 2500`，并按 13000 tokens 的内部上限自动减批，为 16384 tokens 响应预留推理空间。最多 30 个摘要批次，至少保留 34 次请求用于字段、知识点、重试与收尾。
 
 预算计划中的排除项不是已完成内容。若有排除批次，最终必须保持 `partial`，说明未覆盖章节和页范围。不要修改预算记录来掩盖超时。
 
-完成前两个批次后，用实际耗时除以已处理章节数更新速率；若投影超过 840 秒，保存首轮计划为 `budget_plan_initial.json`，再以 `--observed-rate-s-per-section <实测值> --observed-rate-supplied` 重跑 prepare。只处理最新计划选中的批次；已有响应可复用，但取消选择的章节仍属未覆盖。该自适应规则来自开发期 P3 超预算失败，尚需进一步验证，不能声称已消除超时。
+完成前两个批次后，用实际耗时除以已处理章节数更新速率；若投影超过 660 秒，以 `--observed-rate-s-per-section <实测值> --observed-rate-supplied` 重跑 prepare。脚本自动保存首轮计划为 `budget_plan_initial.json`，并按实测速率减少选入批次。只处理最新计划选中的批次；已有响应可复用，但取消选择的章节仍属未覆盖。
+
+每完成一个批次都运行以下检查，并遵守返回的 `action`；不得只在全部批次结束后检查时间：
+
+```bash
+python "$SKILL_DIR/scripts/notes_pipeline.py" checkpoint --elapsed-s <从案例开始的真实秒数> --output "$OUTPUT"
+```
+
+`stop_and_merge` 表示不再发起任何新摘要请求，立即整理已完成内容；`merge_now` 表示直接进入 merge/verify。二者导致的遗漏均保持 `partial`。checkpoint 不能中断已经发出的请求，也不能保证所有论文都在预算内；必须记录真实墙钟时间，超时不得标为 `success`。
 
 同时读取：
 
@@ -61,7 +69,7 @@ python "$SKILL_DIR/scripts/notes_pipeline.py" prepare \
 
 每条 `section_notes` 必须包含：`section_id`、原文 `title`、`title_zh`、`purpose`、`method`、`result`、`conclusion`、`transition`、`anchors`。某节确实没有某类内容时留空并在笔记中说明，不得从其他论文补全。`transition` 只写原文可支持的论证承接，不得虚构作者意图。
 
-锚点从批次的 `anchors` 复制，至少带 `anchor_id`、`artifact`、`level`。数值、单位、公式编号、引用标记、表格值和具体条件使用 L1，并把 `quote` 缩窄为支持该主张的逐字原文子串；普通方法或过程至少 L2。规则见 `references/anchor-granularity.md`。
+锚点从批次的 `anchors` 复制，至少带 `anchor_id`、`artifact`、`level`。数值、单位、公式编号、引用标记、表格值和具体条件使用 L1，并把 `quote` 缩窄为支持该主张的逐字原文子串；普通方法或过程至少 L2。中文笔记必须保留源数值形式，例如 `10 million`、`2050`，不得只写成“一千万”“二〇五〇”而绕过逐字数值核验；未经核验不得添加换算值。规则见 `references/anchor-granularity.md`。
 
 失败的批次可重试，但计入 64 请求预算。不要把两个章节的 `section_id` 合并，也不要按通用“背景—方法—结果”模板重排原文。
 
@@ -70,10 +78,10 @@ python "$SKILL_DIR/scripts/notes_pipeline.py" prepare \
 在完成章节响应后，基于原文章节笔记、证据和候选写：
 
 - `WORK/notes/paper_card.json`：`research_question`、`data`、`method`、`findings`、`limitations`、`preconditions` 六字段；结构见 `docs/field-dictionary.md` 与 `references/paper-card-template.json`。
-- `WORK/notes/knowledge_points.json`：`items` 数组；每项含稳定 `id`、原文 `term`、`aliases`、`type`、`definition`、`anchors`。中文译名放 `aliases`，不要替换原文术语。
+- `WORK/notes/knowledge_points.json`：`items` 数组；每项含稳定 `id`、原文 `term`、`aliases`、`type`、`definition`、`anchors`。中文译名放 `aliases`，不要替换原文术语。逐一核对 `knowledge_candidates.json`：确认有效的缩写—全称对必须在同一条目内同时保留 `term/aliases`；剔除误检时说明理由，不得仅因候选未核实就忽略整组。
 - 可选 `WORK/notes/conflicts.json`：材料内部冲突或同概念不一致定义，保留双方位置。
 
-`preconditions` 必须说明结论或方法成立的范围、样本、条件、假设或对照，并用 `applies_to` 指向相应 `finding_id` 或方法名。候选扫描只是召回辅助；核实后转写，不能把未核实候选批量复制为事实。若某字段确属未报告，保留空 `items`，在 `paper_card.field_notes` 写明检索范围和“未报告”，不要为了非空而造条目。
+`preconditions` 必须说明结论或方法成立的范围、样本、条件、假设或对照，并用 `applies_to` 指向相应 `finding_id` 或方法名。逐一审阅候选块，优先把直接限定发现的候选转写为独立条件并关联发现；不能因为已有若干条目就停止审阅其余候选。候选扫描只是召回辅助，核实后才能写入，不能把未核实候选批量复制为事实。若某字段确属未报告，保留空 `items`，在 `paper_card.field_notes` 写明检索范围和“未报告”，不要为了非空而造条目。
 
 ## 5. 合并、独立复核与合同收尾
 

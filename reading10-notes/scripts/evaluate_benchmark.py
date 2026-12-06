@@ -78,6 +78,27 @@ def precondition_recall(result: dict[str, Any], candidates: list[dict[str, Any]]
             "note": "Anchor-block coverage is a deterministic proxy, not proof that the condition was correctly paraphrased."}
 
 
+def finding_precondition_linkage(result: dict[str, Any]) -> dict[str, Any]:
+    card = result.get("paper_card", {})
+    findings = card_field_items(card, "findings")
+    finding_ids = {str(item.get("id")) for item in findings if item.get("id")}
+    linked = set()
+    for item in card_field_items(card, "preconditions"):
+        applies_to = item.get("applies_to", "")
+        values = applies_to if isinstance(applies_to, list) else [str(applies_to)]
+        for value in values:
+            for match in re.finditer(r"finding[_\s-]?\d+", str(value), re.I):
+                normalized = re.sub(r"[\s-]+", "_", match.group(0)).lower()
+                linked.update(fid for fid in finding_ids if fid.lower() == normalized)
+    return {
+        "findings": len(finding_ids),
+        "findings_with_explicit_precondition": len(linked),
+        "rate": len(linked) / len(finding_ids) if finding_ids else None,
+        "unlinked_finding_ids": sorted(finding_ids - linked),
+        "note": "Measures explicit finding-to-condition linkage, not semantic condition recall; block-level candidate coverage remains a separate proxy.",
+    }
+
+
 def acronym_metrics(result: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any]:
     items = result.get("knowledge_points", [])
     successes = 0
@@ -87,7 +108,8 @@ def acronym_metrics(result: dict[str, Any], candidates: list[dict[str, Any]]) ->
         found = False
         for item in items:
             values = {normalized_term(knowledge_term(item))} | {normalized_term(a) for a in item.get("aliases", [])}
-            if full in values and abbr in values:
+            full_match = any(value == full or value.endswith(full) for value in values)
+            if full_match and abbr in values:
                 found = True
                 break
         successes += int(found)
@@ -160,6 +182,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
             "field_completeness_rate": sum(bool(item["anchored"]) for item in verification["field_completeness"].values()) / 6,
             "precondition_items": len(card_field_items(result.get("paper_card", {}), "preconditions")),
             "precondition_coverage": precondition_recall(result, candidates),
+            "finding_precondition_linkage": finding_precondition_linkage(result),
             "anchor_resolvability": verification["anchor_resolvability"],
             "anchor_granularity": verification["anchor_granularity"],
             "numeric_and_caption_tokens": verification["numeric_and_caption_tokens"],
@@ -176,6 +199,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
     for metric in ("field_completeness_rate", "precondition_items"):
         report["delta_skill_minus_baseline"][metric] = report["skill"][metric] - report["baseline"][metric]
     for metric, group in (("block_level_candidate_recall", "precondition_coverage"),
+                          ("rate", "finding_precondition_linkage"),
                           ("rate", "anchor_resolvability"), ("rate", "acronym_pairing")):
         b = report["baseline"][group][metric]; s = report["skill"][group][metric]
         report["delta_skill_minus_baseline"][group + "_" + metric] = None if b is None or s is None else s - b

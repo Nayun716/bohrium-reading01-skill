@@ -35,6 +35,7 @@
     "about", "after", "again", "against", "also", "because", "before", "being", "between", "both", "could", "each", "from", "have", "into", "more", "most", "other", "over", "same", "should", "some", "such", "than", "that", "their", "then", "there", "these", "they", "this", "those", "through", "under", "very", "were", "what", "when", "where", "which", "while", "with", "would"
   ],
   "number_pattern": "[-+]?(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?(?:[eE][-+]?\\d+)?",
+  "chinese_number_pattern": "(?<![下这本上前后每同第某])(?:百分之[零〇一二三四五六七八九十百千万亿两点]+|[零〇一二三四五六七八九十百千万亿两点]+(?:\\s*)(?:%|％|年|月|日|人|个|种|次|倍|篇|页|节|项|组|例|样本|患者|细胞|参数|词元|标记))",
   "date_pattern": "\\b(?:(?:\\d{1,2}\\s+)?(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\s+\\d{4}|(?:19|20)\\d{2}[-/]\\d{1,2}[-/]\\d{1,2})\\b",
   "unit_pattern": "(?:%|‰|ms|s|min|h|hours?|days?|weeks?|years?|kg|mg|µg|ug|g|mM|mmol|mol|nM|µM|uM|mL|µL|uL|L|nm|µm|um|mm|cm|m|km|Hz|kHz|MHz|GHz|eV|keV|MeV|GeV|V|mV|A|mA|W|kW|MW|J|kJ|K|°C|℃|GB|MB|KB|TB|GPUs?|CPUs?|BLEU|tokens?|parameters?|samples?)",
   "citation_pattern": "\\[(?:\\d+\\s*(?:[-–,;]\\s*\\d+\\s*)*)\\]|\\([A-Z][A-Za-zÀ-ÖØ-öø-ÿ'’-]+(?:\\s+et al\\.)?,?\\s+(?:19|20)\\d{2}[a-z]?\\)",

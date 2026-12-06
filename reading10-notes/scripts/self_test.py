@@ -305,6 +305,11 @@ def main() -> int:
         knowledge = [{"topic": "A", "point": "first"}, {"topic": "B", "point": "second"}]
         check, _ = np.verify_loaded({"section_notes": [], "paper_card": {}, "knowledge_points": knowledge}, [], {"selected_batch_ids": []}, {"__batches__": {}})
         assert check["knowledge_points"]["normalized_duplicate_count"] == 0
+        paired = {"knowledge_points": [{"term": "Yeast pleiotropic drug resistance", "aliases": ["PDR"]}]}
+        candidates = [{"term": "pleiotropic drug resistance", "aliases": ["PDR"]}]
+        assert eb.acronym_metrics(paired, candidates)["rate"] == 1
+        linkage = eb.finding_precondition_linkage({"paper_card": {"findings": {"items": [{"id": "finding_001", "claim": "x"}]}, "preconditions": {"items": [{"text": "only x", "applies_to": "finding_001"}]}}})
+        assert linkage["rate"] == 1
 
     def synthetic_note_document() -> dict:
         blocks = [
@@ -377,6 +382,15 @@ def main() -> int:
         broken["paper_card"]["findings"]["items"][0]["anchors"] = [dict(by_block["p1_b004"], quote="Accuracy was 93%.")]
         bad, _ = np.verify_loaded(broken, anchors, plan, {"__batches__": {}})
         assert any("exact substring" in error for error in bad["errors"])
+        # Chinese numeral paraphrases must not silently bypass numeric verification.
+        broken = json.loads(json.dumps(result))
+        broken["paper_card"]["findings"]["items"][0]["claim"] = "准确率为百分之九十二。"
+        bad, _ = np.verify_loaded(broken, anchors, plan, {"__batches__": {}})
+        assert bad["numeric_and_caption_tokens"]["chinese_numeral_tokens"] >= 1
+        assert any("retain the source numeric form" in error for error in bad["errors"])
+        assert np.deadline_status(599.9)["action"] == "continue_or_replan"
+        assert np.deadline_status(600)["action"] == "stop_and_merge"
+        assert np.deadline_status(660)["action"] == "merge_now"
 
     @register("notes_budget_dedup_and_conflict")
     def test_notes_guards(root: Path) -> None:
@@ -385,6 +399,10 @@ def main() -> int:
         assert any(item["type"] == "sample" for item in candidates)
         terms = np.extract_knowledge_candidates(sections)
         assert any("GN" in item["aliases"] for item in terms)
+        assert np.trim_acronym_full_name("on the Wall Street Journal", "WSJ") == "Wall Street Journal"
+        assert np.trim_acronym_full_name("The General Language Understanding Evaluation", "GLUE") == "General Language Understanding Evaluation"
+        assert np.trim_acronym_full_name("and Natural Language Infer-\nence", "NLI") == "Natural Language Inference"
+        assert np.trim_acronym_full_name("tokens when pre-training with the masked language model", "MLM") == "masked language model"
         batches, limit = np.plan_batches(sections, 6000, 13000, 2500)
         assert limit <= 4200 and all(batch["estimated_response_tokens"] <= 13000 for batch in batches)
         merged, conflicts = np.merge_knowledge([
