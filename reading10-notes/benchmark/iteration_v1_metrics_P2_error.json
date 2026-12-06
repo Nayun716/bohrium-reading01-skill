@@ -1,0 +1,7 @@
+{
+  "iteration": "v1",
+  "case_id": "dev-P2-drug-resistance",
+  "status": "evaluation_error",
+  "error": "AttributeError: the baseline represented preconditions as a list; the v1 evaluator assumed an object with items.",
+  "resolution": "Added equivalent summary/list normalization before final metric recomputation. No scientific result was changed."
+}

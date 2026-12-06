@@ -1,0 +1,1228 @@
+{
+  "case_id": "dev-P1-attention",
+  "status": "completed_with_warnings",
+  "status_reason": "已基于既有解析产物按25个检测到的源章节顺序完成中文结构化笔记；保留原文逐字锚点。英译法 BLEU 在摘要/表2与6.1正文间存在41.8与41.0的冲突，已显式保留；第8页正则化段落在文本层中表格化错序，相关内容结合该页预览核对。",
+  "sources": [
+    {
+      "artifact": "document_attention.md",
+      "path": "bohrium/runs/P1/baseline/output/document_attention.md",
+      "role": "按页阅读顺序的文本、公式与表格提取"
+    },
+    {
+      "artifact": "document_attention.json",
+      "path": "bohrium/runs/P1/baseline/output/document_attention.json",
+      "role": "25个章节的顺序与块索引"
+    },
+    {
+      "artifact": "document_attention_evidence.jsonl",
+      "path": "bohrium/runs/P1/baseline/output/document_attention_evidence.jsonl",
+      "role": "页码、块ID与逐字文本证据"
+    },
+    {
+      "artifact": "page_0008.png",
+      "path": "bohrium/runs/P1/baseline/output/previews/attention/page_0008.png",
+      "role": "核对表2及正则化段落的版面"
+    }
+  ],
+  "section_notes": [
+    {
+      "order": 1,
+      "section_id": "s1",
+      "title": "Abstract",
+      "title_zh": "摘要",
+      "purpose": "提出完全依赖注意力、取消循环与卷积的 Transformer，并概括其质量、并行性和训练成本优势。",
+      "method": "在WMT 2014英德、英法两项机器翻译任务上实验，并以英语成分句法分析检验向其他任务及大小数据场景的泛化。",
+      "result": "英德达到28.4 BLEU，较既有最佳结果（含集成）高逾2 BLEU；摘要称英法单模型达到41.8 BLEU，8块GPU训练3.5天。",
+      "conclusion": "纯注意力架构可兼顾翻译质量、并行化与较低训练时间，并能泛化到成分句法分析。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b016",
+          "artifact": "document_attention.json",
+          "quote": "We propose a new simple network architecture, the Transformer,"
+        },
+        {
+          "page": 1,
+          "block_id": "p1_b016",
+          "artifact": "document_attention.json",
+          "quote": "our model establishes a new single-model state-of-the-art BLEU score of 41.8 after"
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "section_id": "s2",
+      "title": "Introduction",
+      "title_zh": "引言",
+      "purpose": "说明循环序列模型的根本瓶颈：隐藏状态按位置递推，样本内部无法并行，长序列下问题尤其突出。",
+      "method": "以注意力直接建模输入与输出之间的全局依赖，完全摒弃循环；与通常把注意力和循环网络联用的做法区分开。",
+      "result": "作者报告 Transformer 可显著并行化，并在8块P100 GPU上短至12小时训练后达到新的翻译最优水平。",
+      "conclusion": "全局注意力提供了替代序列递推的路径，目标是在减少顺序计算的同时保持或提升翻译质量。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b003",
+          "artifact": "document_attention.json",
+          "quote": "This inherently\nsequential nature precludes parallelization within training examples"
+        },
+        {
+          "page": 2,
+          "block_id": "p2_b005",
+          "artifact": "document_attention.json",
+          "quote": "The Transformer allows for significantly more parallelization and can reach a new state of the art in"
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "section_id": "s3",
+      "title": "Background",
+      "title_zh": "背景",
+      "purpose": "梳理减少顺序计算的卷积模型、自注意力和端到端记忆网络，并定位本文贡献。",
+      "method": "比较任意位置间建立联系所需操作数：ConvS2S随距离线性增长，ByteNet呈对数增长，Transformer降为常数；用多头注意力缓解加权平均造成的有效分辨率下降。",
+      "result": "作者声称，据其所知，Transformer是首个完全依靠自注意力计算输入输出表示、且不使用按序列对齐RNN或卷积的转导模型。",
+      "conclusion": "自注意力已有多种成功应用，但本文将其单独提升为完整序列转导架构的核心。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b007",
+          "artifact": "document_attention.json",
+          "quote": "In the Transformer this is\nreduced to a constant number of operations"
+        },
+        {
+          "page": 2,
+          "block_id": "p2_b010",
+          "artifact": "document_attention.json",
+          "quote": "the Transformer is the first transduction model relying\nentirely on self-attention"
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "section_id": "s4",
+      "title": "Model Architecture",
+      "title_zh": "模型架构",
+      "purpose": "给出编码器—解码器总体框架及自回归生成方式。",
+      "method": "编码器把符号表示序列映射为连续表示z；解码器基于z逐元素生成输出，并把此前生成的符号作为下一步输入。Transformer两侧均堆叠自注意力与逐位置全连接层，图1展示整体结构。",
+      "result": "本节给出结构定义而非独立实验结果；核心组成是左侧编码器堆栈与右侧解码器堆栈。",
+      "conclusion": "Transformer保留编码器—解码器与自回归接口，但以注意力和逐位置前馈层替换循环计算。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b012",
+          "artifact": "document_attention.json",
+          "quote": "At each step the model is auto-regressive"
+        },
+        {
+          "page": 3,
+          "block_id": "p3_b002",
+          "artifact": "document_attention.json",
+          "quote": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully"
+        }
+      ]
+    },
+    {
+      "order": 5,
+      "section_id": "s5",
+      "title": "Encoder and Decoder Stacks",
+      "title_zh": "编码器与解码器堆栈",
+      "purpose": "规定编码器、解码器的层数、子层、残差归一化和自回归约束。",
+      "method": "编码器和解码器均为6层。编码器每层含多头自注意力与逐位置前馈网络；解码器增加对编码器输出的多头注意力。每个子层采用LayerNorm(x+Sublayer(x))，所有子层及嵌入输出维度为512；解码器自注意力屏蔽未来位置，并将输出嵌入右移一位。",
+      "result": "位置i的预测只能依赖小于i的已知输出；统一512维使残差连接可行。",
+      "conclusion": "残差、层归一化与因果掩码共同支撑深层堆叠和自回归解码。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b004_s2",
+          "artifact": "document_attention.json",
+          "quote": "The encoder is composed of a stack of N = 6 identical layers."
+        },
+        {
+          "page": 3,
+          "block_id": "p3_b005_s2",
+          "artifact": "document_attention.json",
+          "quote": "predictions for position i can depend only on the known outputs at positions less than i."
+        }
+      ]
+    },
+    {
+      "order": 6,
+      "section_id": "s6",
+      "title": "Attention",
+      "title_zh": "注意力",
+      "purpose": "定义通用注意力函数，并引出缩放点积注意力与多头注意力。",
+      "method": "把一个查询及一组键—值对映射为输出；查询、键、值和输出均为向量，输出是值的加权和，权重由查询与对应键的兼容函数计算。图2展示缩放点积注意力和并行的多头注意力。",
+      "result": "本节建立Q/K/V的统一抽象，没有单独报告实验数值。",
+      "conclusion": "注意力的本质是兼容度归一化后的值向量加权汇聚，后续两节分别给出具体兼容函数和并行子空间扩展。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b007",
+          "artifact": "document_attention.json",
+          "quote": "An attention function can be described as mapping a query and a set of key-value pairs to an output,"
+        },
+        {
+          "page": 4,
+          "block_id": "p4_b004",
+          "artifact": "document_attention.json",
+          "quote": "the weight assigned to each value is computed by a compatibility function of the"
+        }
+      ]
+    },
+    {
+      "order": 7,
+      "section_id": "s7",
+      "title": "Scaled Dot-Product Attention",
+      "title_zh": "缩放点积注意力",
+      "purpose": "给出高效注意力公式，并解释为何必须按√dk缩放。",
+      "method": "对QK^T除以√dk，经softmax得到值矩阵V的权重，即Attention(Q,K,V)=softmax(QK^T/√dk)V。点积注意力可用优化矩阵乘法实现；大dk时点积幅值增大可能使softmax进入梯度极小区，因此进行缩放。",
+      "result": "作者指出点积注意力与加性注意力理论复杂度相近，但前者实际更快且更节省空间；大dk下未缩放点积注意力会逊于加性注意力。",
+      "conclusion": "缩放因子在保留矩阵乘法效率的同时缓解大维点积导致的饱和问题。",
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b006",
+          "artifact": "document_attention.json",
+          "quote": "We compute the dot products of the\nquery with all keys, divide each by √dk, and apply a softmax function"
+        },
+        {
+          "page": 4,
+          "block_id": "p4_b011",
+          "artifact": "document_attention.json",
+          "quote": "dot-product attention is\nmuch faster and more space-efficient in practice"
+        }
+      ]
+    },
+    {
+      "order": 8,
+      "section_id": "s8",
+      "title": "Multi-Head Attention",
+      "title_zh": "多头注意力",
+      "purpose": "让模型在不同位置、不同表示子空间联合获取信息，避免单头平均的抑制效应。",
+      "method": "用不同学习到的线性投影把Q、K、V分别投影h次，并行执行注意力，拼接各头输出后再投影。本文h=8，dk=dv=dmodel/h=64；投影矩阵包括WQ_i、WK_i、WV_i和WO。",
+      "result": "由于每个头降维，总计算成本与全维单头注意力相近；多头结构扩展了表示能力，但本节未单列实验分数。",
+      "conclusion": "多头并非简单复制注意力，而是在多个学习到的子空间中并行建模关系后融合。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b002",
+          "artifact": "document_attention.json",
+          "quote": "Multi-head attention allows the model to jointly attend to information from different representation"
+        },
+        {
+          "page": 5,
+          "block_id": "p5_b012",
+          "artifact": "document_attention.json",
+          "quote": "In this work we employ h = 8 parallel attention layers, or heads."
+        }
+      ]
+    },
+    {
+      "order": 9,
+      "section_id": "s9",
+      "title": "Applications of Attention in our Model",
+      "title_zh": "注意力在本文模型中的三种应用",
+      "purpose": "区分编码器—解码器注意力、编码器自注意力和解码器自注意力。",
+      "method": "编码器—解码器注意力的Q来自前一解码器层，K/V来自编码器输出；编码器自注意力的Q/K/V均来自前一编码器层；解码器自注意力允许看到当前及之前位置，并在softmax前把非法连接置为−∞以阻止左向信息流。",
+      "result": "每个解码器位置可关注全部输入位置，同时解码器保持自回归性质。",
+      "conclusion": "同一多头注意力原语通过张量来源和掩码差异承担跨序列对齐、输入建模与因果生成三种职责。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b015",
+          "artifact": "document_attention.json",
+          "quote": "the queries come from the previous decoder layer,"
+        },
+        {
+          "page": 5,
+          "block_id": "p5_b017",
+          "artifact": "document_attention.json",
+          "quote": "masking out (setting to −∞) all values in the input"
+        }
+      ]
+    },
+    {
+      "order": 10,
+      "section_id": "s10",
+      "title": "Position-wise Feed-Forward Networks",
+      "title_zh": "逐位置前馈网络",
+      "purpose": "在注意力子层之外，对每个位置独立施加相同的非线性变换。",
+      "method": "FFN(x)=max(0,xW1+b1)W2+b2，由两次线性变换和中间ReLU组成；不同位置共享同一组层内参数，不同层参数不同，也可视为核大小为1的两次卷积。",
+      "result": "输入与输出维度dmodel=512，内层维度dff=2048；本节无独立任务分数。",
+      "conclusion": "逐位置前馈层补充逐点非线性表示变换，同时不引入跨位置顺序依赖。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b020_s1",
+          "artifact": "document_attention.json",
+          "quote": "FFN(x) = max(0, xW1 + b1)W2 + b2"
+        },
+        {
+          "page": 5,
+          "block_id": "p5_b021",
+          "artifact": "document_attention.json",
+          "quote": "The dimensionality of input and output is dmodel = 512, and the inner-layer has dimensionality"
+        }
+      ]
+    },
+    {
+      "order": 11,
+      "section_id": "s11",
+      "title": "Embeddings and Softmax",
+      "title_zh": "嵌入与Softmax",
+      "purpose": "说明符号向量化、下一词概率输出以及权重共享方案。",
+      "method": "学习嵌入把输入和输出token映射为dmodel维向量；学习的线性变换与softmax把解码器输出转为下一token概率。两个嵌入层与pre-softmax线性变换共享同一权重矩阵，嵌入层权重乘以√dmodel。",
+      "result": "该设计把输入、输出嵌入和输出投影参数绑定；本节没有单独消融数值。",
+      "conclusion": "权重共享连接词元表示与预测空间，嵌入缩放则与后续位置编码相加的尺度相配套。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b023",
+          "artifact": "document_attention.json",
+          "quote": "we share the same weight matrix between the two embedding layers and the pre-softmax"
+        },
+        {
+          "page": 5,
+          "block_id": "p5_b023",
+          "artifact": "document_attention.json",
+          "quote": "In the embedding layers, we multiply those weights by √dmodel."
+        }
+      ]
+    },
+    {
+      "order": 12,
+      "section_id": "s12",
+      "title": "Positional Encoding",
+      "title_zh": "位置编码",
+      "purpose": "在无循环、无卷积的条件下注入序列顺序信息。",
+      "method": "在编码器和解码器底部把与嵌入同维的位置编码加到输入嵌入上。采用不同频率正弦/余弦：PE(pos,2i)=sin(pos/10000^(2i/dmodel))，PE(pos,2i+1)=cos(pos/10000^(2i/dmodel))；任意固定偏移k下PE(pos+k)可表示为PE(pos)的线性函数。",
+      "result": "学习式位置嵌入与正弦版本结果几乎相同（表3的E行）；作者选择正弦版本，因为它可能外推到比训练时更长的序列。",
+      "conclusion": "位置编码使纯注意力模型具备顺序感知，正弦形式的相对位置性质和潜在外推性是选择依据，而非已证明的性能优势。",
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b004",
+          "artifact": "document_attention.json",
+          "quote": "we must inject some information about the relative or absolute position of the"
+        },
+        {
+          "page": 6,
+          "block_id": "p6_b009",
+          "artifact": "document_attention.json",
+          "quote": "versions produced nearly identical results (see Table 3 row (E))."
+        }
+      ]
+    },
+    {
+      "order": 13,
+      "section_id": "s13",
+      "title": "Why Self-Attention",
+      "title_zh": "为何使用自注意力",
+      "purpose": "从每层计算复杂度、可并行化程度和长程依赖路径长度三个维度比较自注意力、循环与卷积。",
+      "method": "自注意力以O(1)顺序操作连接所有位置，每层复杂度O(n²d)；循环层需O(n)顺序操作、复杂度O(nd²)。当n<d时自注意力更快。超长序列可限制为大小r的邻域，但最大路径长度增至O(n/r)，留作未来研究。",
+      "result": "表1汇总复杂度与路径长度；作者还观察到不同注意力头似乎承担不同任务，部分行为与句法、语义结构有关，附录给出可视化。",
+      "conclusion": "短路径和并行性是核心动机；受限注意力是长序列的效率折中而非本文已完成验证的方案，可解释性观察也属于定性证据。",
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b015",
+          "artifact": "document_attention.json",
+          "quote": "a self-attention layer connects all positions with a constant number of sequentially"
+        },
+        {
+          "page": 6,
+          "block_id": "p6_b015",
+          "artifact": "document_attention.json",
+          "quote": "self-attention layers are faster than recurrent layers when the sequence"
+        },
+        {
+          "page": 7,
+          "block_id": "p7_b003",
+          "artifact": "document_attention.json",
+          "quote": "many appear to exhibit behavior related to the syntactic"
+        }
+      ]
+    },
+    {
+      "order": 14,
+      "section_id": "s14",
+      "title": "Training",
+      "title_zh": "训练",
+      "purpose": "引出模型训练配置，细节由5.1—5.4分别给出。",
+      "method": "本节只有训练制度的总述，后续依次覆盖数据与批处理、硬件与日程、优化器和正则化。",
+      "result": "本节未报告独立实验结果或额外超参数。",
+      "conclusion": "复现实验需联合阅读四个子节，不能仅依据该总标题页块推断完整训练流程。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b005",
+          "artifact": "document_attention.json",
+          "quote": "This section describes the training regime for our models."
+        }
+      ]
+    },
+    {
+      "order": 15,
+      "section_id": "s15",
+      "title": "Training Data and Batching",
+      "title_zh": "训练数据与批处理",
+      "purpose": "明确两项翻译任务的数据规模、子词词表及批次构造。",
+      "method": "英德使用约450万句对的WMT 2014数据，共享源目标BPE词表约37000 token；英法使用3600万句，采用32000 word-piece词表。按近似序列长度组批，每批约含25000个源token和25000个目标token。",
+      "result": "两种语言方向使用不同分词方式与词表规模；这里只报告数据配置，不单独给质量结果。",
+      "conclusion": "数据规模与子词方案是结果的重要前提，跨任务复现不能直接混用英德和英法配置。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b007",
+          "artifact": "document_attention.json",
+          "quote": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million"
+        },
+        {
+          "page": 7,
+          "block_id": "p7_b007",
+          "artifact": "document_attention.json",
+          "quote": "Each training\nbatch contained a set of sentence pairs containing approximately 25000 source tokens and 25000"
+        }
+      ]
+    },
+    {
+      "order": 16,
+      "section_id": "s16",
+      "title": "Hardware and Schedule",
+      "title_zh": "硬件与训练日程",
+      "purpose": "报告训练硬件、单步耗时、步数和总时长。",
+      "method": "单机8块NVIDIA P100 GPU；base每步约0.4秒，共100000步/12小时；big每步1.0秒，共300000步/3.5天。",
+      "result": "big相较base采用3倍训练步数，单步耗时为2.5倍；这些是论文报告的运行配置，不代表其他硬件上的保证。",
+      "conclusion": "训练成本结论与8块P100及该步数日程绑定，比较时应同时考虑硬件与模型档位。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b009",
+          "artifact": "document_attention.json",
+          "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs."
+        },
+        {
+          "page": 7,
+          "block_id": "p7_b009",
+          "artifact": "document_attention.json",
+          "quote": "The big models were trained for 300,000 steps\n(3.5 days)."
+        }
+      ]
+    },
+    {
+      "order": 17,
+      "section_id": "s17",
+      "title": "Optimizer",
+      "title_zh": "优化器",
+      "purpose": "指定Adam参数及随步数变化的学习率。",
+      "method": "Adam的β1=0.9、β2=0.98、ε=10^-9；学习率为dmodel^-0.5·min(step_num^-0.5, step_num·warmup_steps^-1.5)。前warmup_steps步线性升高，随后按步数平方根倒数下降，warmup_steps=4000。",
+      "result": "得到先预热、后衰减的动态学习率；本节未提供该调度与其他调度的对照实验。",
+      "conclusion": "模型维度、训练步数和预热步数共同决定学习率，复现时不能只固定一个常数学习率。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b011",
+          "artifact": "document_attention.json",
+          "quote": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9."
+        },
+        {
+          "page": 7,
+          "block_id": "p7_b014",
+          "artifact": "document_attention.json",
+          "quote": "We used\nwarmup_steps = 4000."
+        }
+      ]
+    },
+    {
+      "order": 18,
+      "section_id": "s18",
+      "title": "Regularization",
+      "title_zh": "正则化",
+      "purpose": "通过dropout和标签平滑抑制过拟合并改善生成质量。",
+      "method": "在每个子层输出加到子层输入并归一化之前施加dropout，也对编码器、解码器中嵌入与位置编码之和施加dropout；base的Pdrop=0.1。训练使用εls=0.1的标签平滑。",
+      "result": "标签平滑使模型更不确定、损害困惑度，但提高准确率和BLEU。原文称采用三类正则化；版面中具体列为Residual Dropout与Label Smoothing两项，其中残差dropout段同时描述子层输出及嵌入加位置编码两处的dropout。",
+      "conclusion": "正则化的收益体现在准确率/BLEU而非困惑度；解析文本的第8页表格化错序，数值和段落归属经页面预览核对。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b016",
+          "artifact": "document_attention.json",
+          "quote": "We employ three types of regularization during training:"
+        },
+        {
+          "page": 8,
+          "block_id": "p8_t01",
+          "artifact": "document_attention.json",
+          "quote": "This |\n| hurts p | erplexity, as th | e model lea | rns to be | mo | re unsure, | but improves | accuracy an | d BL | EU scor | e. |"
+        }
+      ]
+    },
+    {
+      "order": 19,
+      "section_id": "s19",
+      "title": "Results",
+      "title_zh": "结果",
+      "purpose": "作为第6节总标题，组织机器翻译、模型变体和英语成分句法分析三组结果。",
+      "method": "具体实验设计分别在6.1—6.3说明；该检测章节块只含总标题及下一小节编号，没有独立方法正文。",
+      "result": "本节自身不新增数值；结果见后续三个子节。",
+      "conclusion": "不能把该标题块误当作独立实验，也不能用其替代子节中的任务与指标定义。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_b015_h01",
+          "artifact": "document_attention.json",
+          "quote": "Results"
+        }
+      ]
+    },
+    {
+      "order": 20,
+      "section_id": "s20",
+      "title": "Machine Translation",
+      "title_zh": "机器翻译",
+      "purpose": "在WMT 2014英德、英法newstest2014上比较BLEU与训练成本，并说明推理解码。",
+      "method": "big模型训练3.5天、8块P100；base平均最后5个每10分钟保存的检查点，big平均最后20个。束搜索beam size=4、长度惩罚α=0.6，最大输出长度为输入长度+50；训练成本由训练时间、GPU数及持续单精度算力估算。",
+      "result": "英德big为28.4 BLEU，比此前最佳（含集成）高逾2.0；base也超过此前已发表模型和集成。表2与摘要给英法big为41.8 BLEU，而6.1正文写41.0，存在未消解冲突；正文称训练成本低于此前单模型最优的1/4。",
+      "conclusion": "Transformer在翻译质量和估算训练成本上表现强，但英法分数必须保留来源差异，不能静默统一。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_b017",
+          "artifact": "document_attention.json",
+          "quote": "establishing a new state-of-the-art BLEU score of 28.4."
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b018",
+          "artifact": "document_attention.json",
+          "quote": "our big model achieves a BLEU score of 41.0,"
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b019",
+          "artifact": "document_attention.json",
+          "quote": "We\nused beam search with a beam size of 4 and length penalty α = 0.6"
+        }
+      ]
+    },
+    {
+      "order": 21,
+      "section_id": "s21",
+      "title": "Model Variations",
+      "title_zh": "模型变体",
+      "purpose": "评估注意力头数、键维度、模型规模、dropout与位置表示等组件的重要性。",
+      "method": "在英德开发集newstest2013上改变base模型，沿用前述束搜索但不作检查点平均。表3报告按word-piece计算的困惑度、开发集BLEU和参数量；base为25.8 BLEU、65×10^6参数，big为26.4 BLEU、213×10^6参数。",
+      "result": "单头比最佳设置低0.9 BLEU，头数过多也下降；减小dk损害质量。更大模型总体更好，dropout有助于避免过拟合；学习式位置嵌入与正弦编码几乎相同。",
+      "conclusion": "多头和足够键维度重要，规模与正则化也影响质量；位置表示两种方案在该设置下没有明显差别。",
+      "anchors": [
+        {
+          "page": 9,
+          "block_id": "p9_b001",
+          "artifact": "document_attention.json",
+          "quote": "All metrics are on the English-to-German translation development set, newstest2013."
+        },
+        {
+          "page": 9,
+          "block_id": "p9_b012",
+          "artifact": "document_attention.json",
+          "quote": "While single-head\nattention is 0.9 BLEU worse than the best setting, quality also drops off with too many heads."
+        },
+        {
+          "page": 9,
+          "block_id": "p9_b013",
+          "artifact": "document_attention.json",
+          "quote": "bigger models are better, and dropout is very helpful in avoiding over-fitting."
+        }
+      ]
+    },
+    {
+      "order": 22,
+      "section_id": "s22",
+      "title": "English Constituency Parsing",
+      "title_zh": "英语成分句法分析",
+      "purpose": "检验Transformer能否泛化到输出结构约束强、输出显著长于输入且小数据困难的句法分析任务。",
+      "method": "训练4层、dmodel=1024的Transformer。WSJ-only使用Penn Treebank的WSJ约4万句和16K词表；半监督设置使用高置信度及BerkeleyParser语料约1700万句和32K词表。仅少量选择dropout、学习率和beam size，其余沿用英德base；推理最大输出为输入长度+300，beam size=21、α=0.3。",
+      "result": "WSJ第23节F1：WSJ-only为91.3，半监督为92.7。除Recurrent Neural Network Grammar外，优于所有此前报告模型；仅WSJ训练也超过BerkeleyParser。表4另列多任务93.0、生成式RNN Grammar 93.3。",
+      "conclusion": "在缺少任务特定调参的情况下仍显示良好泛化，但不能概括为超过所有既有模型。",
+      "anchors": [
+        {
+          "page": 9,
+          "block_id": "p9_b016",
+          "artifact": "document_attention.json",
+          "quote": "We trained a 4-layer transformer with dmodel = 1024 on the Wall Street Journal (WSJ) portion of the"
+        },
+        {
+          "page": 10,
+          "block_id": "p10_t01",
+          "artifact": "document_attention.json",
+          "quote": "| Transformer (4 layers) | WSJ only, discriminative | 91.3 |"
+        },
+        {
+          "page": 10,
+          "block_id": "p10_t01",
+          "artifact": "document_attention.json",
+          "quote": "| Transformer (4 layers) | semi-supervised | 92.7 |"
+        },
+        {
+          "page": 10,
+          "block_id": "p10_b004",
+          "artifact": "document_attention.json",
+          "quote": "yielding better results than all previously reported models with the exception of the"
+        }
+      ]
+    },
+    {
+      "order": 23,
+      "section_id": "s23",
+      "title": "Conclusion",
+      "title_zh": "结论",
+      "purpose": "总结纯注意力序列转导的贡献、翻译表现和未来方向。",
+      "method": "以多头自注意力替代编码器—解码器中常用的循环层；未来拟扩展到文本以外模态，研究局部受限注意力处理图像、音频、视频，并减少生成的顺序性。",
+      "result": "作者总结其训练显著快于循环或卷积架构，在两项WMT 2014翻译任务取得新最优，英德最佳模型还超过此前全部集成。",
+      "conclusion": "论文确立注意力作为完整转导架构的基础，同时把大输入输出效率和少顺序生成留作后续研究；代码链接指向tensor2tensor。",
+      "anchors": [
+        {
+          "page": 10,
+          "block_id": "p10_b007",
+          "artifact": "document_attention.json",
+          "quote": "the first sequence transduction model based entirely on\nattention"
+        },
+        {
+          "page": 10,
+          "block_id": "p10_b009",
+          "artifact": "document_attention.json",
+          "quote": "Making generation less sequential is another research goals of ours."
+        },
+        {
+          "page": 10,
+          "block_id": "p10_b010",
+          "artifact": "document_attention.json",
+          "quote": "https://github.com/\ntensorflow/tensor2tensor."
+        }
+      ]
+    },
+    {
+      "order": 24,
+      "section_id": "s24",
+      "title": "Acknowledgements",
+      "title_zh": "致谢",
+      "purpose": "感谢对论文提供评论、纠正和启发的人员。",
+      "method": "非研究方法章节；仅列出致谢对象与贡献性质。",
+      "result": "感谢Nal Kalchbrenner和Stephan Gouws；未报告实验结果。",
+      "conclusion": "本节提供作者贡献之外的人际学术支持信息，不支持模型或实验结论。",
+      "anchors": [
+        {
+          "page": 10,
+          "block_id": "p10_b011_s2",
+          "artifact": "document_attention.json",
+          "quote": "We are grateful to Nal Kalchbrenner and Stephan Gouws for their fruitful"
+        }
+      ]
+    },
+    {
+      "order": 25,
+      "section_id": "s25",
+      "title": "References",
+      "title_zh": "参考文献",
+      "purpose": "列出正文引用的40项工作，为相关方法、数据、比较模型与技术选择提供出处。",
+      "method": "按[1]—[40]编号组织书目，覆盖层归一化、神经机器翻译、循环/卷积序列模型、注意力、优化器、dropout、Penn Treebank及句法分析等；此处概括其证据功能，不逐条复述。",
+      "result": "参考文献从第10页延续至第12页，最后一项为Zhu等2013年的shift-reduce成分句法分析；参考文献自身不构成新实验。",
+      "conclusion": "这些条目用于追溯正文论断和基线，不应把参考文献中的工作误算为本文新增实验。",
+      "anchors": [
+        {
+          "page": 10,
+          "block_id": "p10_b012",
+          "artifact": "document_attention.json",
+          "quote": "References"
+        },
+        {
+          "page": 12,
+          "block_id": "p12_b032",
+          "artifact": "document_attention.json",
+          "quote": "[40] Muhua Zhu, Yue Zhang, Wenliang Chen, Min Zhang, and Jingbo Zhu. Fast and accurate"
+        }
+      ]
+    }
+  ],
+  "paper_card": {
+    "research_question": {
+      "summary": "能否完全以注意力取代循环和卷积，构建可高度并行、训练更快且保持或提升序列转导质量的编码器—解码器模型，并泛化到非翻译任务？",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b016",
+          "artifact": "document_attention.json",
+          "quote": "based solely on attention mechanisms, dispensing with recurrence and convolutions"
+        }
+      ]
+    },
+    "data": {
+      "summary": "翻译：WMT 2014英德约450万句对、共享约37K BPE词表；英法36M句、32K word-piece词表，测试为newstest2014，消融开发集为newstest2013。句法分析：WSJ约40K句/16K词表；半监督约17M句/32K词表，Section 22开发、Section 23测试。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b007",
+          "artifact": "document_attention.json",
+          "quote": "For English-French, we used the significantly larger WMT\n2014 English-French dataset consisting of 36M sentences"
+        },
+        {
+          "page": 9,
+          "block_id": "p9_b016",
+          "artifact": "document_attention.json",
+          "quote": "about 40K training sentences."
+        }
+      ]
+    },
+    "method": {
+      "summary": "6层编码器与解码器；多头缩放点积注意力、掩码自回归解码、逐位置FFN、残差与层归一化、共享嵌入/输出权重及正弦位置编码。base为dmodel=512、dff=2048、h=8；Adam预热后反平方根衰减，dropout与标签平滑正则化。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b004_s2",
+          "artifact": "document_attention.json",
+          "quote": "LayerNorm(x + Sublayer(x))"
+        },
+        {
+          "page": 5,
+          "block_id": "p5_b012",
+          "artifact": "document_attention.json",
+          "quote": "dk = dv = dmodel/h = 64."
+        }
+      ]
+    },
+    "findings": {
+      "summary": "英德big在newstest2014达28.4 BLEU，超过此前含集成最佳逾2点；英法big在摘要/表2为41.8、6.1正文为41.0。训练可显著并行且较快。消融支持多头、足够dk、模型规模与dropout。成分句法分析WSJ-only/半监督F1为91.3/92.7，但并非超过所有基线。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b016",
+          "artifact": "document_attention.json",
+          "quote": "Our model achieves 28.4 BLEU on the WMT 2014 English-"
+        },
+        {
+          "page": 10,
+          "block_id": "p10_b004",
+          "artifact": "document_attention.json",
+          "quote": "despite the lack of task-specific tuning our model performs sur-"
+        }
+      ]
+    },
+    "limitations": {
+      "summary": "作者明确提到：注意力加权平均降低有效分辨率，需多头缓解；n不小于d时自注意力复杂度优势受限，超长序列需研究受限邻域且路径变为O(n/r)；生成仍自回归、逐元素进行，减少顺序生成是未来工作；正弦位置编码对更长序列只是潜在外推。范围上，句法分析仍逊于RNN Grammar，且英法BLEU原文冲突未解释。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b007",
+          "artifact": "document_attention.json",
+          "quote": "albeit at the cost of reduced effective resolution due\nto averaging attention-weighted positions"
+        },
+        {
+          "page": 7,
+          "block_id": "p7_b001",
+          "artifact": "document_attention.json",
+          "quote": "This would increase the maximum\npath length to O(n/r)."
+        },
+        {
+          "page": 10,
+          "block_id": "p10_b009",
+          "artifact": "document_attention.json",
+          "quote": "Making generation less sequential is another research goals of ours."
+        }
+      ]
+    },
+    "preconditions": {
+      "summary": "结论依赖论文给定数据划分、子词词表、约长度组批、8块P100与训练步数、优化器/正则化和束搜索配置。自注意力相对循环的每层速度优势前提是n<d；无循环/卷积时必须注入位置信息；解码器需未来掩码与输出右移来保持自回归。训练成本FLOPs是依据GPU持续单精度算力的估算，而非直接计量。",
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b004",
+          "artifact": "document_attention.json",
+          "quote": "Since our model contains no recurrence and no convolution, in order for the model to make use of the"
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b020",
+          "artifact": "document_attention.json",
+          "quote": "We estimate the number of floating point operations used to train a"
+        }
+      ]
+    }
+  },
+  "knowledge_points": [
+    {
+      "id": "kp01",
+      "topic": "纯注意力序列转导",
+      "point": "Transformer取消循环与卷积，完全依靠注意力建立输入输出全局依赖。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b005",
+          "artifact": "document_attention.json",
+          "quote": "eschewing recurrence and instead\nrelying entirely on an attention mechanism"
+        }
+      ]
+    },
+    {
+      "id": "kp02",
+      "topic": "并行化瓶颈",
+      "point": "RNN隐藏状态依赖前一步，样本内部顺序计算无法并行；Transformer的自注意力只需常数级顺序操作。",
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b015",
+          "artifact": "document_attention.json",
+          "quote": "whereas a recurrent layer requires O(n) sequential operations."
+        }
+      ]
+    },
+    {
+      "id": "kp03",
+      "topic": "缩放点积注意力",
+      "point": "核心计算为softmax(QK^T/√dk)V；除以√dk用于缓解大dk时softmax饱和和梯度过小。",
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b012",
+          "artifact": "document_attention.json",
+          "quote": "pushing the softmax function into regions where it has\nextremely small gradients"
+        }
+      ]
+    },
+    {
+      "id": "kp04",
+      "topic": "多头表示",
+      "point": "8个头在64维Q/K/V子空间并行注意力，拼接后再投影，总成本近似全维单头。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b012",
+          "artifact": "document_attention.json",
+          "quote": "Due to the reduced dimension of each head, the total computational cost"
+        }
+      ]
+    },
+    {
+      "id": "kp05",
+      "topic": "三种注意力数据流",
+      "point": "跨编码器—解码器注意力的Q来自解码器、K/V来自编码器；两种自注意力的Q/K/V同源，解码器另加因果掩码。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b015",
+          "artifact": "document_attention.json",
+          "quote": "the memory keys and values come from the output of the encoder."
+        }
+      ]
+    },
+    {
+      "id": "kp06",
+      "topic": "自回归约束",
+      "point": "输出嵌入右移一位且未来位置被屏蔽，使位置i只依赖i之前的已知输出。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b005_s2",
+          "artifact": "document_attention.json",
+          "quote": "the output embeddings are offset by one position"
+        }
+      ]
+    },
+    {
+      "id": "kp07",
+      "topic": "逐位置前馈网络",
+      "point": "FFN在各位置独立共享执行，由线性—ReLU—线性组成，base内层维度2048。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b021",
+          "artifact": "document_attention.json",
+          "quote": "dff = 2048."
+        }
+      ]
+    },
+    {
+      "id": "kp08",
+      "topic": "正弦位置编码",
+      "point": "不同频率正弦/余弦向模型注入绝对与相对位置信息；固定偏移的位置编码可写成当前位置编码的线性函数。",
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b008",
+          "artifact": "document_attention.json",
+          "quote": "PEpos+k can be represented as a linear function of"
+        }
+      ]
+    },
+    {
+      "id": "kp09",
+      "topic": "复杂度适用条件",
+      "point": "自注意力每层O(n²d)，循环层O(nd²)；只有n<d时前者按该比较更快，长序列可考虑邻域受限注意力。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b001",
+          "artifact": "document_attention.json",
+          "quote": "length n is smaller than the representation dimensionality d"
+        }
+      ]
+    },
+    {
+      "id": "kp10",
+      "topic": "训练日程",
+      "point": "8块P100上base训练100K步/12小时，big训练300K步/3.5天；两者单步约0.4秒和1.0秒。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b009",
+          "artifact": "document_attention.json",
+          "quote": "We\ntrained the base models for a total of 100,000 steps or 12 hours."
+        }
+      ]
+    },
+    {
+      "id": "kp11",
+      "topic": "学习率预热",
+      "point": "Adam学习率先线性预热4000步，再随步数平方根倒数衰减。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b014",
+          "artifact": "document_attention.json",
+          "quote": "increasing the learning rate linearly for the first warmup_steps training steps"
+        }
+      ]
+    },
+    {
+      "id": "kp12",
+      "topic": "标签平滑的指标取舍",
+      "point": "εls=0.1的标签平滑损害困惑度但提高准确率和BLEU，说明困惑度并非唯一优化目标。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_t01",
+          "artifact": "document_attention.json",
+          "quote": "but improves | accuracy an | d BL | EU scor | e. |"
+        }
+      ]
+    },
+    {
+      "id": "kp13",
+      "topic": "检查点平均与束搜索",
+      "point": "base平均最后5个检查点，big平均最后20个；翻译推理beam size=4、α=0.6。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_b019",
+          "artifact": "document_attention.json",
+          "quote": "For the big models, we averaged the last 20 checkpoints."
+        }
+      ]
+    },
+    {
+      "id": "kp14",
+      "topic": "头数消融",
+      "point": "单头比最佳设置低0.9 BLEU，但头数过多同样降低质量，支持适度多头而非越多越好。",
+      "anchors": [
+        {
+          "page": 9,
+          "block_id": "p9_b012",
+          "artifact": "document_attention.json",
+          "quote": "quality also drops off with too many heads."
+        }
+      ]
+    },
+    {
+      "id": "kp15",
+      "topic": "位置表示消融",
+      "point": "学习式位置嵌入与正弦位置编码结果几乎相同，因此论文没有选择正弦形式是因为其在已测长度上显著更高分。",
+      "anchors": [
+        {
+          "page": 9,
+          "block_id": "p9_b013",
+          "artifact": "document_attention.json",
+          "quote": "observe nearly identical\nresults to the base model."
+        }
+      ]
+    },
+    {
+      "id": "kp16",
+      "topic": "跨任务泛化边界",
+      "point": "4层Transformer句法分析在半监督设置达92.7 F1，但RNN Grammar为93.3；泛化良好不等于全面最优。",
+      "anchors": [
+        {
+          "page": 10,
+          "block_id": "p10_t01",
+          "artifact": "document_attention.json",
+          "quote": "| Luong et al. (2015) [23]<br>Dyer et al. (2016) [8] | multi-task<br>generative | 93.0<br>93.3 |"
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Transformer",
+      "zh": "变换器",
+      "definition": "本文提出的纯注意力编码器—解码器序列转导架构，不使用循环或卷积。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b016",
+          "artifact": "document_attention.json",
+          "quote": "based solely on attention mechanisms"
+        }
+      ]
+    },
+    {
+      "term": "Self-Attention",
+      "zh": "自注意力",
+      "definition": "关联同一序列中不同位置以计算该序列表示的注意力，也称intra-attention。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b008",
+          "artifact": "document_attention.json",
+          "quote": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions"
+        }
+      ]
+    },
+    {
+      "term": "Query / Key / Value (Q/K/V)",
+      "zh": "查询／键／值",
+      "definition": "注意力输入的向量集合；查询与键计算兼容度权重，再加权汇总值。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b007",
+          "artifact": "document_attention.json",
+          "quote": "where the query, keys, values, and output are all vectors."
+        }
+      ]
+    },
+    {
+      "term": "Scaled Dot-Product Attention",
+      "zh": "缩放点积注意力",
+      "definition": "用QK^T/√dk经softmax计算权重并乘V的注意力；缩放避免大dk造成softmax梯度过小。",
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b006",
+          "artifact": "document_attention.json",
+          "quote": "We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2)."
+        }
+      ]
+    },
+    {
+      "term": "Multi-Head Attention",
+      "zh": "多头注意力",
+      "definition": "把Q/K/V学习投影到多个子空间并行计算注意力，再拼接并投影输出。",
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b014",
+          "artifact": "document_attention.json",
+          "quote": "we found it beneficial to linearly project the queries, keys and values h times"
+        }
+      ]
+    },
+    {
+      "term": "Auto-regressive",
+      "zh": "自回归",
+      "definition": "生成下一符号时把此前已生成符号作为附加输入；解码器用掩码避免访问未来。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b012",
+          "artifact": "document_attention.json",
+          "quote": "consuming the previously generated symbols as additional input when generating the next."
+        }
+      ]
+    },
+    {
+      "term": "Position-wise Feed-Forward Network",
+      "zh": "逐位置前馈网络",
+      "definition": "对每个位置分别且相同执行的两层全连接网络，中间采用ReLU。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b019",
+          "artifact": "document_attention.json",
+          "quote": "which is applied to each position separately and identically."
+        }
+      ]
+    },
+    {
+      "term": "Residual Connection / Layer Normalization",
+      "zh": "残差连接／层归一化",
+      "definition": "每个子层输出按LayerNorm(x+Sublayer(x))处理，以残差通路连接输入并归一化。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b004_s2",
+          "artifact": "document_attention.json",
+          "quote": "That is, the output of each sub-layer is\nLayerNorm(x + Sublayer(x))"
+        }
+      ]
+    },
+    {
+      "term": "Positional Encoding",
+      "zh": "位置编码",
+      "definition": "与词嵌入相加的位置表示；本文用不同频率正弦和余弦提供序列顺序信息。",
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b005",
+          "artifact": "document_attention.json",
+          "quote": "In this work, we use sine and cosine functions of different frequencies:"
+        }
+      ]
+    },
+    {
+      "term": "Byte-Pair Encoding (BPE)",
+      "zh": "字节对编码",
+      "definition": "英德实验使用的子词编码，源目标共享约37000 token词表。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b007",
+          "artifact": "document_attention.json",
+          "quote": "Sentences were encoded using byte-pair encoding [3]"
+        }
+      ]
+    },
+    {
+      "term": "BLEU",
+      "zh": "双语评估替补指标",
+      "definition": "本文机器翻译质量指标；表2在newstest2014报告，表3消融在newstest2013开发集报告，两者不可混作同一测试分数。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_b001",
+          "artifact": "document_attention.json",
+          "quote": "Table 2: The Transformer achieves better BLEU scores than previous state-of-the-art models on the"
+        }
+      ]
+    },
+    {
+      "term": "Label Smoothing",
+      "zh": "标签平滑",
+      "definition": "训练正则化方法，本文εls=0.1；使预测更不确定、困惑度变差，但提高准确率和BLEU。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_t01",
+          "artifact": "document_attention.json",
+          "quote": "hurts p | erplexity"
+        }
+      ]
+    },
+    {
+      "term": "Beam Search",
+      "zh": "束搜索",
+      "definition": "推理解码方法；翻译使用beam size 4与长度惩罚α=0.6，句法分析使用beam size 21与α=0.3。",
+      "anchors": [
+        {
+          "page": 10,
+          "block_id": "p10_b003",
+          "artifact": "document_attention.json",
+          "quote": "We used a beam size of 21 and α = 0.3"
+        }
+      ]
+    },
+    {
+      "term": "Perplexity (PPL)",
+      "zh": "困惑度",
+      "definition": "表3按BPE word-piece计算的指标，论文明确提醒不可与按词计算的困惑度直接比较。",
+      "anchors": [
+        {
+          "page": 9,
+          "block_id": "p9_b001",
+          "artifact": "document_attention.json",
+          "quote": "should not be compared to\nper-word perplexities."
+        }
+      ]
+    },
+    {
+      "term": "English Constituency Parsing",
+      "zh": "英语成分句法分析",
+      "definition": "预测具有强结构约束的句法成分树任务；本文以WSJ Section 23 F1评估泛化。",
+      "anchors": [
+        {
+          "page": 10,
+          "block_id": "p10_b001",
+          "artifact": "document_attention.json",
+          "quote": "The Transformer generalizes well to English constituency parsing"
+        }
+      ]
+    },
+    {
+      "term": "Restricted Self-Attention",
+      "zh": "受限自注意力",
+      "definition": "只关注以输出位置为中心、大小r的输入邻域，用于探索超长序列效率；最大路径长度变为O(n/r)，本文留作未来工作。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b001",
+          "artifact": "document_attention.json",
+          "quote": "self-attention could be restricted to considering only a neighborhood of size r"
+        }
+      ]
+    }
+  ],
+  "uncertainty": [
+    {
+      "issue": "英法big模型BLEU冲突",
+      "detail": "摘要p1_b016与表2/p8_t01为41.8，6.1正文p8_b018为41.0；解析产物未提供解释或勘误，因此两处均保留，不擅自裁定。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b016",
+          "artifact": "document_attention.json",
+          "quote": "state-of-the-art BLEU score of 41.8"
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b018",
+          "artifact": "document_attention.json",
+          "quote": "a BLEU score of 41.0"
+        }
+      ]
+    },
+    {
+      "issue": "第8页正则化文本提取错序",
+      "detail": "p8_t01把表2、Residual Dropout和Label Smoothing混入表格文本。相关含义已用page_0008.png核对，但锚点quote仍严格保留源块的破碎文本，未把预览中的辨认文字伪装成源块原文。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b016",
+          "artifact": "document_attention.json",
+          "quote": "We employ three types of regularization during training:"
+        }
+      ]
+    },
+    {
+      "issue": "公式由多个块拆分",
+      "detail": "注意力、多头投影、位置编码与学习率公式在源块中分行或分块；笔记以可读数学形式合并，但仅作为公式转写，锚点指向对应组成块。",
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b008",
+          "artifact": "document_attention.json",
+          "quote": "Attention(Q, K, V ) = softmax(QKT"
+        }
+      ]
+    },
+    {
+      "issue": "章节覆盖范围",
+      "detail": "严格按document_attention.json检测的25节组织，最后一节为References。第13—15页Attention Visualizations不在该25节目录中，未另增第26节；其定性作用在第4节Why Self-Attention的结论中依据正文p7_b003概括。"
+    }
+  ],
+  "change_records": [
+    {
+      "date": "2026-12-06",
+      "action": "generate_baseline_structured_notes",
+      "description": "不重新解析PDF；依据既有Markdown、JSON与证据JSONL生成25节中文笔记、论文卡片、16条知识点和16条术语，并加入逐字锚点、冲突与不确定性记录。"
+    }
+  ],
+  "development_only": true,
+  "development_note": "Compact public-paper comparison result; document evidence is reproducible from source.json and is not a formal case answer."
+}

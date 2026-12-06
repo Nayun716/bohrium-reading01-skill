@@ -1,0 +1,21 @@
+{
+  "section_notes": [],
+  "paper_card": {},
+  "knowledge_points": [],
+  "case_id": "dev-synthetic-notes-001",
+  "status": "partial",
+  "status_reason": "Initialized before extraction; no source has yet been parsed or summarized.",
+  "sources": [],
+  "uncertainty": [
+    {
+      "what": "All requested note fields",
+      "why": "Development run has not started."
+    }
+  ],
+  "change_records": [
+    {
+      "step": "initialize",
+      "detail": "Created an honest minimal development result before implementation."
+    }
+  ]
+}

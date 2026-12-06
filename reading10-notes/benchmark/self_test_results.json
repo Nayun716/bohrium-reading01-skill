@@ -1,0 +1,27 @@
+{
+  "valid": true,
+  "recorded_at": "2026-12-06T02:31:02.790598+00:00",
+  "python": "3.12.10",
+  "pymupdf": "1.28.2",
+  "passed": [
+    "contract_preservation_and_validation",
+    "two_column_running_matter_and_table",
+    "merged_cells_and_formula_number",
+    "external_ocr_coordinate_conversion",
+    "mixed_scan_still_uses_ocr",
+    "same_named_multi_pdf_isolation",
+    "encrypted_pdf_refusal",
+    "poppler_bbox_fallback",
+    "page_selection_and_parse_contract",
+    "dotted_filename_artifacts",
+    "cross_column_and_formula_guards",
+    "benchmark_metric_guards",
+    "notes_prepare_merge_and_anchor_verification",
+    "notes_budget_dedup_and_conflict",
+    "embedded_heading_split_and_numeric_row_guard",
+    "deadline_checkpoint",
+    "no_document_is_honest"
+  ],
+  "failed": [],
+  "data": "Synthetic fixtures generated in a temporary directory; no formal cases or model calls."
+}

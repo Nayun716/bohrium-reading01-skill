@@ -1,0 +1,9 @@
+{
+  "research_question": {"text": "", "anchors": []},
+  "data": {"items": [{"name": "", "description": "", "size": null, "anchors": []}]},
+  "method": {"items": [{"name": "", "conditions": [], "anchors": []}]},
+  "findings": {"items": [{"id": "finding_001", "claim": "", "evidence": "", "strength": "reported | inferred", "anchors": []}]},
+  "limitations": {"items": [{"text": "", "anchors": []}]},
+  "preconditions": {"items": [{"text": "", "type": "scope | sample | condition | assumption | control", "applies_to": "finding_001 or method name", "anchors": []}]},
+  "field_notes": {}
+}

@@ -1,0 +1,1350 @@
+{
+  "section_notes": [
+    {
+      "section_id": "s1",
+      "title": "Abstract",
+      "purpose": "概括抗微生物药物耐药（AMR）的公共卫生背景，并提出以数学模型、计算模型和合成基因网络共同推进耐药研究的观点。",
+      "method": "观点性综述的摘要性归纳：汇集克隆细胞群体中的基因表达波动、非遗传异质性、部分杀伤与遗传耐药演化等研究线索；摘要未报告系统文献检索流程或新的统一实验数据集。",
+      "result": "基因调控网络调节的表达波动可产生非遗传异质性，使微生物群体仅被部分杀伤，并可提高获得遗传耐药突变的概率。数学模型被概括为可揭示一般原理、预测耐药演化和指导实验；携带合成耐药调控网络的工程细胞则提供可控、定量的实验系统。",
+      "conclusion": "文章的核心主张是联合定量模型与合成生物学，以理解多阶段耐药过程并辅助发现针对耐药感染的疗法；摘要本身不给出效应量或新的实验统计结果。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b001_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Fluctuations in gene \nexpression, modulated by gene regulatory networks, can lead to non-genetic heterogeneity that \nresults in the fractional killing of microbial populations causing drug therapies to fail; this non-\ngenetic drug resistance can enhance the probability of acquiring genetic drug resistance \nmutations."
+        },
+        {
+          "page": 1,
+          "block_id": "p1_b001_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Cells genetically engineered to carry synthetic gene networks regulating drug \nresistance genes allow for controlled, quantitative experiments on the role of non-genetic \nheterogeneity in the development of drug resistance."
+        }
+      ]
+    },
+    {
+      "section_id": "s2",
+      "title": "Introduction",
+      "purpose": "界定 AMR 及其负担，区分遗传与非遗传耐药，说明二者可能构成连续的多阶段过程，并论证引入定量模型和合成生物学的必要性。",
+      "method": "叙述性文献回顾与概念梳理：引用 AMR 死亡和经济负担估计、水平基因转移与突变机制、酵母外排泵及酵母 PDR1–PDR5 调控实例，并比较天然耐药网络与可控合成网络的研究条件。",
+      "result": "非遗传应激耐受可来自克隆群体的基因表达波动；其调控受网络结构影响，并可能逃过标准实验室检测、关联治疗失败。作者强调急性非遗传耐药可促进永久遗传耐药，但二者相互作用仍需更多研究。天然病原体网络高度互联且尚未完全知晓，使定量建模和验证困难；合成网络被提出作为更可控的替代系统。",
+      "conclusion": "需要新的定量工具来研究耐药过程、发现药物并设计延长药物有效寿命的策略。2050 年死亡与经济损失数字在原文中同时被标注为可能高估，不能当作无争议预测。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "AMR arises when bacteria, fungi, viruses or other \nmicrobes no longer respond to the antimicrobial drugs used to treat them."
+        },
+        {
+          "page": 2,
+          "block_id": "p2_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "The emerging paradigm is that drug resistance is \na multi-stage process and that acute, non-genetic drug resistance can facilitate the evolution of \npermanent, genetic drug resistance (Figure 1C)"
+        },
+        {
+          "page": 3,
+          "block_id": "p3_b002",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Furthermore, unlike \nsynthetic drug resistance networks, native resistance networks are still not known completely."
+        },
+        {
+          "page": 2,
+          "block_id": "p2_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Though it has \nbeen argued that these figures may be over-estimates (de Kraker et al., 2016), there is \nundoubtedly a large and increasing clinical and public health burden associated with AMR."
+        }
+      ]
+    },
+    {
+      "section_id": "s3",
+      "title": "Mathematical Modeling of Non-Genetic Antimicrobial Resistance",
+      "purpose": "回顾非遗传耐药的两类定量建模主线：基因表达异质性的噪声幅度与频率，以及微生物和哺乳动物细胞中网络结构、外排泵和群体动态的作用。",
+      "method": "归纳随机基因表达模型、细胞群体模拟、网络基序计算研究、实验数据拟合和随机群体动态模型；同时将模型预测与相关研究所报告的实验验证相互对照。",
+      "result": "低药浓度下低表达噪声有利，高药浓度下高表达噪声有利；当波动时间尺度足够长时，耐药可在不依赖突变的情况下形成。前馈和正反馈环可通过调节非遗传表达变异增强耐药。AcrAB-TolC 的适合度收益依赖应激诱导速率并可由数据拟合模型预测；随机群体模型还把不生长或慢生长的 persister-like 亚群识别为可遗传快速生长耐药突变体的储库。",
+      "conclusion": "模型不仅可提出耐药机制，还可把调控基因等网络节点变成候选实验靶点；但作者明确要求数学与计算模型最终接受定量耐药实验验证。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b002_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Models predicted that low gene expression noise would \nbe beneficial under low drug concentrations and that high gene expression noise would be \nbeneficial under high drug concentrations (Figure 1B, inset) (Blake et al., 2006; Zhuravel et al., \n2009); these predictions were confirmed experimentally in the same studies."
+        },
+        {
+          "page": 3,
+          "block_id": "p3_b002_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Importantly, using this \nquantitative framework it was hypothesized that drug resistance can develop independently of \nmutation, provided that the fluctuation timescales are sufficiently long."
+        },
+        {
+          "page": 3,
+          "block_id": "p3_b002_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Charlebois et al. showed that feedforward and positive feedback loops, \nthe same network motifs that have been found to be imbedded in some gene networks regulating \nAMR in pathogenic yeast (Kolaczkowski et al., 1998) and human cancer cells (Misra et al., \n2005), enhance drug resistance in silico."
+        },
+        {
+          "page": 4,
+          "block_id": "p4_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "The stochastic \npopulation model predicted that gene network motifs facilitate the development of acute drug \nresistance and that non- or slow-growing subpopulations of “persister-like” cells (see Brauner et \nal., 2016, Rosenberg et al., 2018, and Berman and Krysan, 2020 for the distinction between \n“tolerance”, “heteroresistance” or “persistence”, and “resistance”) that do not succumb are \ncritical reservoirs for the development of fast growing, heritably drug-resistant mutants enabling \nlonger-term drug resistance."
+        },
+        {
+          "page": 4,
+          "block_id": "p4_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Ultimately, mathematical and computation models of AMR must be validated by performing \nquantitative drug resistance experiments;"
+        }
+      ]
+    },
+    {
+      "section_id": "s4",
+      "title": "Synthetic Drug Resistance Gene Networks & Antimicrobial Resistance Experiments",
+      "purpose": "说明如何构建可控合成耐药基因网络，并用酵母与哺乳动物细胞实验检验表达噪声、网络反馈、药物浓度和适应机制之间的关系。",
+      "method": "方法包括重组分子克隆、Gibson 组装和 CRISPR-Cas9；用化学诱导剂调节表达均值与噪声。微生物实例涵盖 Zeocin 抗性双基因正反馈网络、PDR5 负反馈网络和模拟 PDR/MDR1 的网络；哺乳动物实例在同一 CHO 基因组位点整合低噪声 mNF 与高噪声 mPF 回路，匹配 PuroR 平均表达后做药物处理，并结合回路测序、表达和存活监测及撤药/撤诱导剂观察。",
+      "result": "酵母研究展示了表达成本与收益平衡形成的适合度最优点，以及网络经回路内和回路外突变发生的进化调节。PDR5 外排形成第二层负反馈并以模型可预测的方式改变剂量反应。CHO 实验中，低噪声 mNF 更有利于低药浓度适应，高噪声 mPF 更有利于高浓度 puromycin 耐药；mNF 的自抑制常经回路内突变破坏并产生较高、不可逆耐药，而 mPF 未检测到回路内突变，其高表达和耐药在撤诱导剂后可逆。",
+      "conclusion": "在遗传背景一致且平均表达匹配的条件下，合成回路可把噪声从均值和遗传背景中解耦，从而检验非遗传异质性如何先维持存活、再促进遗传耐药。细胞间异质性仍可能使回路偏离设计行为，因此设计与统计可靠性是前提。",
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b001_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Common \nmethods used to engineer synthetic gene networks include recombinant molecular cloning, \nGibson assembly (Gibson et al., 2009; Santos-Moreno and Schaerli, 2019), and CRISPR-Cas9 \ngene editing (Nissim et al., 2014)."
+        },
+        {
+          "page": 5,
+          "block_id": "p5_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "The authors found an optimum on the fitness landscape that balances the costs and benefits of \nexpressing a drug resistance gene in various experimental antibiotic inducer and drug conditions."
+        },
+        {
+          "page": 5,
+          "block_id": "p5_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "This study found that the addition of a second layer of negative feedback (resulting \nfrom pumping doxycycline out of the cell by the PDR5 protein) altered the dose-responses of the \noriginal gene circuits in a manner that was predictable by mathematical modeling."
+        },
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "When inducing the two circuits in mammalian CHO cells to express \nthe same PuroR mean expression level (Figure 2F) and treating the cells with various \nconcentrations of puromycin, the authors found that adaptation to low concentrations of drug was \nfavored for the mNF circuit with low gene expression noise. On the other hand, high gene \nexpression noise from the mPF circuit facilitated puromycin resistance under high drug \nconcentrations."
+        },
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "In \nthe mNF circuit, the self-repression from the hTetR regulator tended to break down through \nintra-circuit mutations, leading to higher PuroR expression and irreversible resistance to \npuromycin. In the mPF circuit, no intra-circuit mutations were found despite PuroR expression \nlevels remaining elevated above pre-treatment mean expression levels, which was reversible and \nled to re-sensitization to puromycin after inducer removal."
+        }
+      ]
+    },
+    {
+      "section_id": "s5",
+      "title": "Discussion",
+      "purpose": "综合定量模型与合成生物学的研究价值，提出预测非遗传耐药如何影响遗传耐药演化及发展新治疗策略的目标，并明确临床与病原体转化障碍。",
+      "method": "前瞻性观点综合：把前述模型和实验证据连接到潜伏 HIV、结核 persister、细菌代谢和癌症表型切换等候选干预方向；未给出新的比较实验或临床试验。",
+      "result": "作者认为一个融合多尺度定量模型与工程化基因网络的交叉领域正在形成。候选策略包括用增噪药物协同激活潜伏 HIV、联合用药靶向非增殖结核分枝杆菌、以代谢工程清除细菌 persister，以及把表观遗传调节剂与靶向治疗联用。",
+      "conclusion": "主要未决问题是如何把合成系统中的模型与发现迁移到高度互联的病原体网络，并在分子和单细胞层面阐明遗传与非遗传机制的互动。文章明确承认这些定量模型系统的发现最终能否转化到病原体和癌症仍待观察。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Moving forward, a challenge that must be addressed is how to adapt the mathematical models \nand translate the experimental discoveries made using synthetic systems to pathogens with \ncomplex and highly interconnected gene regulatory networks."
+        },
+        {
+          "page": 7,
+          "block_id": "p7_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Overall, combining mathematical models and synthetic gene networks is leading to new \nquantitative model systems for drug resistance research, which are desperately needed to \nadvance our fundamental understanding of the multi-stage drug resistance process."
+        },
+        {
+          "page": 7,
+          "block_id": "p7_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Ultimately it \nremains to be seen how discoveries made using these quantitative model systems will translate to \npathogens and cancer."
+        }
+      ]
+    },
+    {
+      "section_id": "s6",
+      "title": "Author Contributions",
+      "purpose": "披露三位作者在研究构思、监督、文献回顾、图件制作和写作中的分工。",
+      "method": "作者贡献声明，不涉及实验或计算方法。",
+      "result": "DC 负责构思与监督；KF、HF、DC 均参与文献回顾；HF 与 DC 制作图件；KF 与 DC 撰写稿件。",
+      "conclusion": "该节提供责任归属信息，不提出新的科学结论。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "DC conceptualized and supervised the study. KF, HF, and DC all contributed to the literature \nreview. HF and DC developed the figures. KF and DC wrote the manuscript."
+        }
+      ]
+    },
+    {
+      "section_id": "s7",
+      "title": "Funding",
+      "purpose": "披露本文的间接与直接经费支持来源。",
+      "method": "经费声明，不涉及实验或计算方法。",
+      "result": "Precision 通过雇用 KF 提供间接支持，未另行资助本文；DC 获加拿大 SSHRC 的 New Frontiers in Research Fund 部分支持，项目号为 NFRFE-2019-01208。",
+      "conclusion": "该节说明资助边界，不报告科学发现。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_b001_h03",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Precision provided indirect funding support for this paper by way of employment of KF. No \nadditional funding was provided for this paper by Precision or any other entity."
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b001_h03",
+          "artifact": "document_drug_resistance.json",
+          "quote": "DC is supported in part by funding from the Social Sciences and Humanities Research Council \n(SSHRC) of Canada’s New Frontiers in Research Fund (NFRFE-2019-01208)."
+        }
+      ]
+    },
+    {
+      "section_id": "s8",
+      "title": "Conflict of Interest",
+      "purpose": "披露可能影响研究公正性的商业或财务关系。",
+      "method": "利益冲突声明，不涉及实验或计算方法。",
+      "result": "作者声明研究不存在可被视为潜在利益冲突的商业或财务关系，同时明确 KF 受雇于 Precision for Medicine。",
+      "conclusion": "应把一般性无冲突声明与 KF 的雇佣关系同时保留，不能省略后者。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_b001_h05",
+          "artifact": "document_drug_resistance.json",
+          "quote": "The authors declare that the research was conducted in the absence of any commercial or \nfinancial relationships that could be construed as a potential conflict of interest. \n \nKF was employed by Precision for Medicine."
+        }
+      ]
+    },
+    {
+      "section_id": "s9",
+      "title": "Acknowledgments",
+      "purpose": "致谢对稿件评论和文献回顾提供帮助的人员。",
+      "method": "致谢声明，不涉及实验或计算方法。",
+      "result": "作者感谢 Gábor Balázsi 教授对稿件的有益评论，并感谢 Mark Igmen 协助文献回顾。",
+      "conclusion": "该节仅说明非作者贡献，不提出新的研究结论。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_b001_h07",
+          "artifact": "document_drug_resistance.json",
+          "quote": "We are grateful to Prof. Gábor Balázsi for helpful comments on the manuscript. We thank Mr. \nMark Igmen for assisting with the literature review."
+        }
+      ]
+    },
+    {
+      "section_id": "s10",
+      "title": "References",
+      "purpose": "列出正文引用的论文、学位论文和报告，为耐药机制、数学模型、合成基因网络、实验研究及治疗策略提供可追溯出处。",
+      "method": "按作者字母顺序组织书目，并附期刊信息、DOI 或网址；本节不展开文献质量评价。",
+      "result": "书目支撑正文的概念界定、模型与实验实例以及讨论中的候选干预方向。",
+      "conclusion": "参考文献节的功能是来源追溯，本身不提出新的实验结果或结论。",
+      "anchors": [
+        {
+          "page": 9,
+          "block_id": "p9_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "References  "
+        },
+        {
+          "page": 9,
+          "block_id": "p9_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Acar, M., Mettetal, J. T., and van Oudenaarden, A. (2008). Stochastic switching as a survival \nstrategy in fluctuating environments. Nat. Genet. 40: 471-475. doi: 10.1038/ng.110"
+        }
+      ]
+    }
+  ],
+  "paper_card": {
+    "research_question": {
+      "summary": "核心问题是：基因调控网络造成的非遗传表达异质性如何影响耐药形成，急性非遗传耐药又如何促进永久遗传耐药；数学/计算模型与合成基因网络能否提供可预测、可控制且可实验验证的研究框架。文章同时关注这一框架能否帮助发现新药物和治疗策略。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b001_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Mathematical models of gene networks can elucidate general principles underlying \ndrug resistance, predict the evolution of resistance, and guide drug resistance experiments in the \nlaboratory."
+        },
+        {
+          "page": 2,
+          "block_id": "p2_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Though, more research is \nneeded to elucidate the interplay between non-genetic and genetic forms of drug resistance."
+        }
+      ]
+    },
+    "data": {
+      "summary": "本文为 Perspective Article，数据基础是所引文献中的理论结果和实验观察，而非本文新采集的统一数据集。定量事实包括文中转述的 AMR 负担估计；实验材料实例包括酿酒酵母合成回路、E. coli AcrAB-TolC、中国仓鼠卵巢（CHO）细胞的 mNF/mPF 回路，以及 doxycycline、Zeocin、puromycin 等诱导或筛选条件。原文未提供系统检索式、纳入排除标准、样本量汇总或可供再分析的原始数据表，因此不能进行元分析或统一的效应量比较。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "PERSPECTIVE ARTICLE "
+        },
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "In Chinese Hamster Ovary (CHO) cells with a Flp-In landing pad (Wirth and Hauser, 2004), \nFarquhar et al. designed, constructed, and integrated into the landing pad a mammalian negative \nfeedback (mNF) synthetic gene circuit (Figure 2C) (Farquhar et al., 2019)"
+        },
+        {
+          "page": 2,
+          "block_id": "p2_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "As of 2016, 700,000 \ndeaths per year are attributed to AMR (O’Neill and The Review on Antimicrobial Resistance, \n2016)."
+        }
+      ]
+    },
+    "method": {
+      "summary": "采用叙述性、观点性文献综合，把随机基因表达与群体动态模型、网络基序计算、实验数据拟合，与工程化酵母和哺乳动物细胞实验对应起来。关键实验策略是在一致遗传背景下用合成反馈回路和化学诱导剂控制表达均值与噪声，再比较不同药浓度下的适应、存活和遗传变化；模型预测需由定量实验验证。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b002_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "For instance, a stochastic model of gene expression \nwas combined with a population simulation algorithm to computationally investigate the \nevolution of gene expression noise (Charlebois, 2015)."
+        },
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "This \napproach allows synthetic gene circuits to separate key biological variables contributing to \nresistance from other confounding variables like mean expression and genetic background."
+        }
+      ]
+    },
+    "findings": [
+      {
+        "statement": "表达噪声的适合度效应具有药物浓度依赖性：低噪声利于低药浓度，高噪声利于高药浓度。",
+        "anchors": [
+          {
+            "page": 3,
+            "block_id": "p3_b002_h02",
+            "artifact": "document_drug_resistance.json",
+            "quote": "Models predicted that low gene expression noise would \nbe beneficial under low drug concentrations and that high gene expression noise would be \nbeneficial under high drug concentrations"
+          }
+        ]
+      },
+      {
+        "statement": "足够长的表达波动时间尺度可使耐药在不依赖突变的情况下发生；非遗传耐药又可作为后续遗传耐药演化的短期桥梁。",
+        "anchors": [
+          {
+            "page": 3,
+            "block_id": "p3_b002_h02",
+            "artifact": "document_drug_resistance.json",
+            "quote": "drug resistance can develop independently of \nmutation, provided that the fluctuation timescales are sufficiently long."
+          },
+          {
+            "page": 14,
+            "block_id": "p14_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "The evolution of longer-term, genetic drug \nresistance is facilitated by shorter-term, non-genetic drug resistance; the ultimate outcome will be \ndetermined based on the condition-dependent relative fitness of each subpopulation."
+          }
+        ]
+      },
+      {
+        "statement": "前馈和正反馈基序可通过增强快速、自持的基因表达激活与非遗传变异来提高细胞在细胞毒性药物下的存活；外排泵引入的负反馈也会改变回路剂量反应。",
+        "anchors": [
+          {
+            "page": 5,
+            "block_id": "p5_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "the authors found that feedforward and positive feedback \nnetwork motifs enabled rapid, self-sustained activation of gene expression leading to enhanced \ncell survival in the presence of a cytotoxic drug."
+          },
+          {
+            "page": 4,
+            "block_id": "p4_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "incorporating negative feedback via drug efflux pumps into synthetic gene \nnetworks can increase the response of the gene network at low antibiotic inducer concentrations"
+          }
+        ]
+      },
+      {
+        "statement": "不生长或慢生长的 persister-like 亚群可在急性期存活，并成为快速生长、可遗传耐药突变体的储库。",
+        "anchors": [
+          {
+            "page": 4,
+            "block_id": "p4_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "non- or slow-growing subpopulations of “persister-like” cells"
+          },
+          {
+            "page": 4,
+            "block_id": "p4_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "critical reservoirs for the development of fast growing, heritably drug-resistant mutants enabling \nlonger-term drug resistance."
+          }
+        ]
+      },
+      {
+        "statement": "CHO 细胞中，mNF 与 mPF 在相同 PuroR 平均表达下呈剂量依赖的相反噪声优势；二者后续适应机制不同，mNF 常见回路内突变和不可逆耐药，mPF 则表现为未检测到回路内突变的可逆高表达。",
+        "anchors": [
+          {
+            "page": 6,
+            "block_id": "p6_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "adaptation to low concentrations of drug was \nfavored for the mNF circuit with low gene expression noise."
+          },
+          {
+            "page": 6,
+            "block_id": "p6_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "high gene \nexpression noise from the mPF circuit facilitated puromycin resistance under high drug \nconcentrations."
+          },
+          {
+            "page": 6,
+            "block_id": "p6_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "In the mPF circuit, no intra-circuit mutations were found despite PuroR expression \nlevels remaining elevated above pre-treatment mean expression levels, which was reversible and \nled to re-sensitization to puromycin after inducer removal."
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      {
+        "statement": "文章是观点性综述，未报告系统综述检索与筛选流程，也未提供统一原始数据、样本量汇总或元分析；不同研究间的定量可比性有限。",
+        "anchors": [
+          {
+            "page": 1,
+            "block_id": "p1_b001_h02",
+            "artifact": "document_drug_resistance.json",
+            "quote": "In this perspective article, we emphasize the \ncontributions that mathematical, computational, and synthetic gene network models play in \nadvancing our understanding of antimicrobial resistance"
+          }
+        ]
+      },
+      {
+        "statement": "合成系统到天然病原体和癌症的转化尚未确定，复杂且高度互联的天然调控网络是主要障碍。",
+        "anchors": [
+          {
+            "page": 7,
+            "block_id": "p7_b001_h01",
+            "artifact": "document_drug_resistance.json",
+            "quote": "Ultimately it \nremains to be seen how discoveries made using these quantitative model systems will translate to \npathogens and cancer."
+          }
+        ]
+      },
+      {
+        "statement": "天然耐药网络尚未完全知晓，且耐药基因与宿主基因组高度连接，限制了病原体中的模型开发和实验验证。",
+        "anchors": [
+          {
+            "page": 3,
+            "block_id": "p3_b002",
+            "artifact": "document_drug_resistance.json",
+            "quote": "At \npresent, it is extremely challenging to develop and experimentally validate mathematical models \nusing pathogens, where drug resistance genes have evolved to be highly connected to the host \ngenome;"
+          }
+        ]
+      },
+      {
+        "statement": "细胞间异质性可能使合成回路偏离预期行为，因此回路行为并非仅由设计图决定。",
+        "anchors": [
+          {
+            "page": 4,
+            "block_id": "p4_b001_h02",
+            "artifact": "document_drug_resistance.json",
+            "quote": "Cell-to-cell heterogeneity may cause unexpected deviation \nfrom intended synthetic gene circuit behavior (Beach et al., 2017)."
+          }
+        ]
+      },
+      {
+        "statement": "AMR 的 2050 年负担预测存在高估争议，原文并未把相关数字作为确定结果。",
+        "anchors": [
+          {
+            "page": 2,
+            "block_id": "p2_b001_h01",
+            "artifact": "document_drug_resistance.json",
+            "quote": "Though it has \nbeen argued that these figures may be over-estimates (de Kraker et al., 2016)"
+          }
+        ]
+      }
+    ],
+    "preconditions": [
+      {
+        "statement": "噪声优势的比较必须区分低药浓度与高药浓度，不能脱离剂量把高噪声或低噪声概括为普遍有利。",
+        "anchors": [
+          {
+            "page": 14,
+            "block_id": "p14_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "A high level of non-genetic variability is advantageous at high drug concentrations and a low \nlevel of non-genetic variability is advantageous at low drug concentrations"
+          }
+        ]
+      },
+      {
+        "statement": "不依赖突变的耐药预测以表达波动时间尺度足够长为条件。",
+        "anchors": [
+          {
+            "page": 3,
+            "block_id": "p3_b002_h02",
+            "artifact": "document_drug_resistance.json",
+            "quote": "provided that the fluctuation timescales are sufficiently long."
+          }
+        ]
+      },
+      {
+        "statement": "CHO 的噪声因果比较依赖同基因细胞、相同整合位点和相同 PuroR 平均表达；若均值或遗传背景不一致，混杂不能被同样排除。",
+        "anchors": [
+          {
+            "page": 6,
+            "block_id": "p6_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "integrated into the same CHO genomic locus as the mNF circuit"
+          },
+          {
+            "page": 6,
+            "block_id": "p6_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "which were required to decouple noise from \nmean drug resistance gene expression in isogenic cells;"
+          }
+        ]
+      },
+      {
+        "statement": "用诱导剂独立调节均值和噪声要求回路设计适当，且诱导剂不对携带网络的微生物产生不良影响。",
+        "anchors": [
+          {
+            "page": 4,
+            "block_id": "p4_b001_h02",
+            "artifact": "document_drug_resistance.json",
+            "quote": "With proper design, synthetic gene networks can be precisely tuned to control gene expression "
+          },
+          {
+            "page": 5,
+            "block_id": "p5_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "mean and noise levels using chemical inducers that do not adversely affect the micro-organisms \nharboring these networks."
+          }
+        ]
+      },
+      {
+        "statement": "数学和计算模型的机制或治疗预测在用于研究决策前仍需定量耐药实验验证。",
+        "anchors": [
+          {
+            "page": 4,
+            "block_id": "p4_b001",
+            "artifact": "document_drug_resistance.json",
+            "quote": "Ultimately, mathematical and computation models of AMR must be validated by performing \nquantitative drug resistance experiments;"
+          }
+        ]
+      }
+    ]
+  },
+  "knowledge_points": [
+    {
+      "id": "KP01",
+      "title": "非遗传异质性与部分杀伤",
+      "content": "相同基因型、相同环境中的细胞仍可因基因表达波动而不同；调控网络介导的波动可形成非遗传耐药并造成群体部分杀伤，且可能提高后续获得遗传耐药突变的概率。",
+      "keywords": [
+        "非遗传异质性",
+        "克隆群体",
+        "部分杀伤",
+        "基因表达波动"
+      ],
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b001_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Research over the last decade has demonstrated that the differences between genetically \nidentical cells in the same environment can lead to drug resistance."
+        }
+      ]
+    },
+    {
+      "id": "KP02",
+      "title": "噪声幅度的剂量依赖效应",
+      "content": "表达噪声没有脱离环境的单一优劣：低药浓度下低噪声更有利，高药浓度下高噪声更有利；低于耐药基因表达阈值的细胞会死亡。",
+      "keywords": [
+        "基因表达噪声",
+        "药物浓度",
+        "表达阈值",
+        "适合度"
+      ],
+      "anchors": [
+        {
+          "page": 14,
+          "block_id": "p14_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "A high level of non-genetic variability is advantageous at high drug concentrations and a low \nlevel of non-genetic variability is advantageous at low drug concentrations (cells with resistance gene \nexpression levels below a given drug threshold perish)."
+        }
+      ]
+    },
+    {
+      "id": "KP03",
+      "title": "噪声频率与无突变耐药",
+      "content": "除噪声幅度外，噪声频率也决定适应；足够长的表达波动时间尺度是无突变耐药理论预测的关键条件。",
+      "keywords": [
+        "噪声频率",
+        "波动时间尺度",
+        "无突变耐药"
+      ],
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b002_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Subsequently, a \nmore general theoretical framework was developed that incorporated the frequency of gene \nexpression noise, as well as the amplitude (Charlebois et al., 2011)."
+        },
+        {
+          "page": 3,
+          "block_id": "p3_b002_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "provided that the fluctuation timescales are sufficiently long."
+        }
+      ]
+    },
+    {
+      "id": "KP04",
+      "title": "前馈和正反馈基序增强耐药",
+      "content": "计算研究及相关实验表明，前馈和正反馈环可通过非遗传表达变异以及快速、自持的激活提高耐药和药物下存活，提示调控基因也可能成为治疗靶点。",
+      "keywords": [
+        "前馈环",
+        "正反馈",
+        "网络基序",
+        "调控基因"
+      ],
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "feedforward and positive feedback \nnetwork motifs enabled rapid, self-sustained activation of gene expression leading to enhanced \ncell survival in the presence of a cytotoxic drug."
+        },
+        {
+          "page": 4,
+          "block_id": "p4_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "targeting regulator genes in the network, rather than the drug resistance genes they control"
+        }
+      ]
+    },
+    {
+      "id": "KP05",
+      "title": "外排泵反馈改变回路功能",
+      "content": "AcrAB-TolC 的适合度收益随应激诱导速率而变；在 PDR5 合成回路中，药物外排形成第二层负反馈，并以数学模型可预测的方式改变剂量反应。",
+      "keywords": [
+        "AcrAB-TolC",
+        "PDR5",
+        "外排泵",
+        "负反馈",
+        "剂量反应"
+      ],
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "the cellular fitness benefit of AcrAB-TolC, a \nwell-known multi-drug resistance pump in E. coli, depended on the rate of stress induction;"
+        },
+        {
+          "page": 5,
+          "block_id": "p5_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "the addition of a second layer of negative feedback (resulting \nfrom pumping doxycycline out of the cell by the PDR5 protein) altered the dose-responses of the \noriginal gene circuits in a manner that was predictable by mathematical modeling."
+        }
+      ]
+    },
+    {
+      "id": "KP06",
+      "title": "Persister-like 亚群连接急性与长期耐药",
+      "content": "随机群体模型预测，不生长或慢生长的 persister-like 细胞在急性期存活，并可成为快速生长、可遗传耐药突变体的储库。",
+      "keywords": [
+        "persister-like",
+        "慢生长",
+        "储库",
+        "遗传耐药"
+      ],
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "critical reservoirs for the development of fast growing, heritably drug-resistant mutants enabling \nlonger-term drug resistance."
+        }
+      ]
+    },
+    {
+      "id": "KP07",
+      "title": "合成耐药网络的构建与校准",
+      "content": "重组分子克隆、Gibson 组装和 CRISPR-Cas9 可用于构建耐药回路；适当设计与统计工具有助于提高可靠性，化学诱导剂可在不危害宿主的条件下调节表达均值和噪声。",
+      "keywords": [
+        "Gibson assembly",
+        "CRISPR-Cas9",
+        "重组克隆",
+        "化学诱导剂"
+      ],
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b001_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "However, statistical tools can \nenhance the design process and reliability of synthetic gene networks (Sakurai and Hori, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "KP08",
+      "title": "酵母正反馈回路的适合度景观与进化",
+      "content": "Zeocin 抗性双基因正反馈回路呈现表达成本与收益平衡的适合度最优点；后续进化可通过回路内和回路外 DNA 突变调节噪声反应，回路功能还可在特定药物选择条件下恢复。",
+      "keywords": [
+        "Zeocin",
+        "适合度景观",
+        "intra-circuit",
+        "extra-circuit",
+        "进化"
+      ],
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "the synthetic gene network was fine-tuned by evolution to modulate the network’s \nnoisy response and optimize fitness via specific “intra-circuit” and “extra-circuit” DNA \nmutations (González et al., 2015), which can lead to loss of gene circuit function that can be \nregained in certain conditions under drug selection (Gouda et al., 2019)."
+        }
+      ]
+    },
+    {
+      "id": "KP09",
+      "title": "哺乳动物细胞中解耦噪声与均值",
+      "content": "mNF 与 mPF 回路可在相同遗传背景和相同 PuroR 平均表达下产生低噪声与高噪声，从而把噪声从平均表达和遗传背景等混杂因素中分离。",
+      "keywords": [
+        "mNF",
+        "mPF",
+        "CHO",
+        "PuroR",
+        "变量解耦"
+      ],
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Synthetic gene circuits integrated in mammalian cells can be designed \nto precisely control gene expression noise for drug resistance genes, while keeping the mean \nexpression levels the same (Figure 2F) (Aranda-Díaz et al., 2017; Farquhar et al., 2019)."
+        }
+      ]
+    },
+    {
+      "id": "KP10",
+      "title": "mNF 与 mPF 的不同适应路径",
+      "content": "低噪声 mNF 在低药浓度下更有利且可经回路内突变形成不可逆耐药；高噪声 mPF 在高药浓度下更有利，未检测到回路内突变的高表达状态可在撤诱导剂后逆转并重新敏感。",
+      "keywords": [
+        "低噪声",
+        "高噪声",
+        "不可逆耐药",
+        "重新敏感",
+        "撤药"
+      ],
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "DNA sequencing of the gene circuits after adaptation and monitoring expression and survival \nafter temporary removal of drug helped reveal adaptation mechanisms (Farquhar et al., 2019)."
+        },
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "led to re-sensitization to puromycin after inducer removal."
+        }
+      ]
+    },
+    {
+      "id": "KP11",
+      "title": "多阶段耐药与条件依赖适合度",
+      "content": "短期非遗传耐药可促进长期遗传耐药，但最终结果由各亚群在具体条件下的相对适合度决定，因此不能把急性存活等同于必然的永久耐药。",
+      "keywords": [
+        "多阶段耐药",
+        "相对适合度",
+        "急性耐药",
+        "永久耐药"
+      ],
+      "anchors": [
+        {
+          "page": 14,
+          "block_id": "p14_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "The evolution of longer-term, genetic drug \nresistance is facilitated by shorter-term, non-genetic drug resistance; the ultimate outcome will be \ndetermined based on the condition-dependent relative fitness of each subpopulation."
+        }
+      ]
+    },
+    {
+      "id": "KP12",
+      "title": "PDR 网络包含多种调控关系",
+      "content": "酵母多效耐药网络同时含 PDR3 自激活的正反馈、PDR5 外排诱导药物形成的负反馈、PDR1 经 PDR3 间接激活 PDR5 的前馈，以及 PDR1 对 PDR5 的直接激活。",
+      "keywords": [
+        "PDR1",
+        "PDR3",
+        "PDR5",
+        "多效耐药",
+        "网络结构"
+      ],
+      "anchors": [
+        {
+          "page": 15,
+          "block_id": "p15_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Imbedded in this gene network structure are positive feedback \nregulation (self-activation of PDR3), negative feedback regulation (efflux of gene network-\ninducing drug by PDR5), and feedforward regulation (PDR1 indirectly activates PDR5 through \nPDR3) and direct activation (PDR1 activates PDR5)."
+        }
+      ]
+    },
+    {
+      "id": "KP13",
+      "title": "治疗转化方向与证据边界",
+      "content": "讨论列举了增噪激活潜伏 HIV、联合治疗结核 persister、代谢工程清除细菌 persister，以及表观遗传调节剂联合癌症靶向治疗等方向；这些是作者提出的有前景路径，不是本文验证的临床疗效。",
+      "keywords": [
+        "潜伏 HIV",
+        "结核",
+        "代谢工程",
+        "表观遗传调节剂",
+        "转化"
+      ],
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Several promising approaches include synergistically using noise-enhancing compounds \nto reactivate latent HIV to increase sensitivity to existing antiviral drugs (Dar et al., 2014), using \ncombined drug treatment regimens to target non-proliferating M. tuberculosis persisters to \nreduce treatment times (Zhang et al., 2012), eliminating bacterial persisters using engineering \napproaches that target bacterial metabolism (Allison et al., 2011), and the use of epigenetic \nmodifiers in combination with targeted therapies to reduce the ability of a cancerous cell to \nswitch phenotypes to acquire a drug-resistant state (Salgia and Kulkarni, 2018)."
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "抗微生物药物耐药（AMR）",
+      "definition": "细菌、真菌、病毒或其他微生物不再对用于治疗它们的抗微生物药物产生反应的状态。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "AMR arises when bacteria, fungi, viruses or other \nmicrobes no longer respond to the antimicrobial drugs used to treat them."
+        }
+      ]
+    },
+    {
+      "term": "非遗传异质性（non-genetic heterogeneity）",
+      "definition": "基因型相同且处于相同环境的细胞之间仍存在的表达或表型差异；在本文语境中可由基因表达波动产生并导致耐药。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b001_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "the differences between genetically \nidentical cells in the same environment can lead to drug resistance."
+        }
+      ]
+    },
+    {
+      "term": "基因表达噪声（gene expression noise）",
+      "definition": "耐药基因表达围绕均值的随机波动，可从幅度和频率两个维度描述；其适合度效应随药物浓度而变。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b002_h02",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Early work on non-genetic drug resistance focused on the amplitude of fluctuations or “noise” in \nthe expression of drug resistance genes."
+        }
+      ]
+    },
+    {
+      "term": "遗传耐药（genetic drug resistance）",
+      "definition": "由微生物 DNA 的永久突变或通过水平基因转移等方式获得耐药基因所形成的耐药；与短期非遗传状态相区别。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "drug resistance can develop through genetic mutation (Figure 1A) that \ncauses a permanent change in a micro-organism’s DNA or through the acquisition of a drug \nresistance gene (e.g., horizontal gene transfer that occurs in bacteria)"
+        }
+      ]
+    },
+    {
+      "term": "多阶段耐药（multi-stage drug resistance）",
+      "definition": "急性、短期非遗传耐药先帮助细胞存活，随后促进永久遗传耐药形成的过程框架；最终结局取决于亚群相对适合度。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "drug resistance is \na multi-stage process and that acute, non-genetic drug resistance can facilitate the evolution of \npermanent, genetic drug resistance"
+        }
+      ]
+    },
+    {
+      "term": "前馈与正反馈基序（feedforward and positive feedback motifs）",
+      "definition": "基因调控网络中的连接方式：前馈含直接和间接调控路径，正反馈包含自我强化激活；本文所引研究显示它们可增强非遗传耐药和药物下存活。",
+      "anchors": [
+        {
+          "page": 15,
+          "block_id": "p15_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "feedforward regulation (PDR1 indirectly activates PDR5 through \nPDR3) and direct activation (PDR1 activates PDR5)."
+        }
+      ]
+    },
+    {
+      "term": "负反馈（negative feedback）",
+      "definition": "系统输出反过来抑制自身或调节因子的调控结构；在本文 PDR5 实例中，外排 doxycycline 构成额外负反馈并改变剂量反应。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "the addition of a second layer of negative feedback (resulting \nfrom pumping doxycycline out of the cell by the PDR5 protein)"
+        }
+      ]
+    },
+    {
+      "term": "药物外排泵（drug efflux pump）",
+      "definition": "把抗微生物药物或诱导剂泵出细胞的蛋白系统，如酵母 PDR5 和 E. coli AcrAB-TolC；既影响耐药，也反馈调节基因网络功能与适合度。",
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Mathematical modeling and computer simulations have been used to predict how drug efflux \npump proteins affect gene network function and fitness in prokaryotic and eukaryotic organisms."
+        }
+      ]
+    },
+    {
+      "term": "Persister-like 细胞",
+      "definition": "不生长或慢生长、在药物作用下不死亡的亚群；本文模型把它们视为后续可遗传耐药突变体的储库。该称呼不等同于把 tolerance、heteroresistance、persistence 与 resistance 混为一谈。",
+      "anchors": [
+        {
+          "page": 4,
+          "block_id": "p4_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "non- or slow-growing subpopulations of “persister-like” cells"
+        },
+        {
+          "page": 4,
+          "block_id": "p4_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "for the distinction between \n“tolerance”, “heteroresistance” or “persistence”, and “resistance”"
+        }
+      ]
+    },
+    {
+      "term": "PDR 网络（pleiotropic drug resistance network）",
+      "definition": "酵母多效耐药调控网络；本文以 PDR1、PDR3、PDR5 为例说明正反馈、负反馈、前馈和直接激活的组合。",
+      "anchors": [
+        {
+          "page": 15,
+          "block_id": "p15_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Yeast pleiotropic drug \nresistance (PDR) gene network."
+        }
+      ]
+    },
+    {
+      "term": "mNF / mPF",
+      "definition": "分别为哺乳动物负反馈与正反馈合成基因回路。二者在 CHO 同一基因组位点表达 PuroR，用于在匹配平均表达时比较低噪声和高噪声条件下的耐药适应。",
+      "anchors": [
+        {
+          "page": 15,
+          "block_id": "p15_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Schematic of the mammalian negative feedback (mNF) gene network"
+        },
+        {
+          "page": 15,
+          "block_id": "p15_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Schematic of the mammalian positive feedback (mPF) gene network"
+        }
+      ]
+    },
+    {
+      "term": "PuroR 与 doxycycline",
+      "definition": "PuroR 是 puromycin 耐药基因；doxycycline 在所述酵母和哺乳动物回路中作为化学诱导剂，并可通过 PDR5 外排参与反馈。",
+      "anchors": [
+        {
+          "page": 15,
+          "block_id": "p15_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "the puromycin resistance gene \n(PuroR)"
+        },
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "doxycycline-inducible expression of a purmoycin drug resistance gene (PuroR)"
+        }
+      ]
+    },
+    {
+      "term": "Flp-In landing pad",
+      "definition": "CHO 细胞中的预定基因组整合位点；Farquhar 等把 mNF 和 mPF 整合到相同位点，以减少整合位置差异对噪声比较的影响。",
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "In Chinese Hamster Ovary (CHO) cells with a Flp-In landing pad (Wirth and Hauser, 2004)"
+        },
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "integrated into the same CHO genomic locus as the mNF circuit"
+        }
+      ]
+    },
+    {
+      "term": "同基因细胞（isogenic cells）",
+      "definition": "遗传背景一致的细胞。本文在相同遗传背景下解耦表达噪声与耐药基因平均表达，以研究非遗传异质性的独立作用。",
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "which were required to decouple noise from \nmean drug resistance gene expression in isogenic cells;"
+        }
+      ]
+    }
+  ],
+  "case_id": "dev-P2-drug-resistance",
+  "status": "complete",
+  "status_reason": "已仅基于既有 document_drug_resistance.md、document_drug_resistance.json 与证据 JSONL 完成中文结构化笔记；按检测到的 10 个源章节顺序覆盖全部章节，保留逐字引文锚点，并显式记录文章与解析局限。未重新解析 PDF。",
+  "input": {
+    "pdf_paths": [
+      "<workspace>\\runs\\P2\\input\\drug_resistance.pdf"
+    ],
+    "case_path": "<workspace>\\runs\\P2\\input\\case.json",
+    "task_path": "<workspace>\\runs\\P2\\input\\task.md",
+    "requested_pages": null,
+    "pages": 16,
+    "processed_pages": 16,
+    "has_text_layer": true,
+    "encrypted": false,
+    "scanned": false,
+    "current_pdf": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf"
+  },
+  "sources": [
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 1,
+      "block_id": "p1_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        508.595,
+        206.598
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 2,
+      "block_id": "p2_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        140.589,
+        85.878
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 3,
+      "block_id": "p3_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        543.245,
+        113.478
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 4,
+      "block_id": "p4_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        542.44,
+        555.078
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 5,
+      "block_id": "p5_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        541.423,
+        706.758
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 6,
+      "block_id": "p6_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        543.123,
+        706.758
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 7,
+      "block_id": "p7_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        129.263,
+        85.878
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 8,
+      "block_id": "p8_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        187.599,
+        85.878
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 9,
+      "block_id": "p9_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        134.209,
+        85.878
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 10,
+      "block_id": "p10_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        542.805,
+        706.758
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 11,
+      "block_id": "p11_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        543.146,
+        691.878
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 12,
+      "block_id": "p12_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        540.411,
+        706.758
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 13,
+      "block_id": "p13_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        541.833,
+        706.758
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 14,
+      "block_id": "p14_b001",
+      "bbox": [
+        58.746,
+        363.474,
+        588.666,
+        553.398
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 15,
+      "block_id": "p15_b001",
+      "bbox": [
+        72.246,
+        442.914,
+        570.066,
+        715.638
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_drug_resistance.json",
+      "source_path": "<workspace>\\runs\\P2\\input\\drug_resistance.pdf",
+      "page": 16,
+      "block_id": "p16_b001",
+      "bbox": [
+        72.246,
+        72.594,
+        538.778,
+        113.478
+      ],
+      "source_tool": "pymupdf"
+    }
+  ],
+  "uncertainty": [
+    {
+      "type": "article_scope",
+      "detail": "原文为 Perspective Article，未报告系统综述检索式、纳入排除标准、统一原始数据或元分析；本笔记因此只综合原文明确转述的发现，不补造样本量、效应量或统计显著性。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "PERSPECTIVE ARTICLE "
+        }
+      ]
+    },
+    {
+      "type": "reported_estimate_conflict",
+      "detail": "2050 年 AMR 死亡和经济损失估计在原文中被提示可能高估；本笔记保留该争议，不把数字视为确定预测。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "these figures may be over-estimates (de Kraker et al., 2016)"
+        }
+      ]
+    },
+    {
+      "type": "translation_uncertainty",
+      "detail": "定量模型和合成系统中的发现能否转化至病原体与癌症，原文明确表示仍待观察。",
+      "anchors": [
+        {
+          "page": 7,
+          "block_id": "p7_b001_h01",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Ultimately it \nremains to be seen how discoveries made using these quantitative model systems will translate to \npathogens and cancer."
+        }
+      ]
+    },
+    {
+      "type": "figure_extraction_limit",
+      "detail": "本次按任务要求未重新解析 PDF，也未依赖图像像素识别；图 1、图 2 的信息仅依据既有文本图注，未对图中视觉细节作额外断言。",
+      "anchors": [
+        {
+          "page": 14,
+          "block_id": "p14_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Figure 1. Schematic depicting the development of non-genetic and genetic drug resistance."
+        },
+        {
+          "page": 15,
+          "block_id": "p15_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Figure 2. Synthetic gene networks engineered to mimic natural drug resistance gene networks \nand study the effects of non-genetic heterogeneity on AMR."
+        }
+      ]
+    },
+    {
+      "type": "section_assignment_limit",
+      "detail": "既有解析把第 14–16 页图注列入 References 的 block_ids；本结果遵循检测到的 10 个一级章节及其顺序，References 节仅概括书目功能，图注仅用于相应的图相关知识点。",
+      "anchors": [
+        {
+          "page": 15,
+          "block_id": "p15_b001",
+          "artifact": "document_drug_resistance.json",
+          "quote": "Figure 2. Synthetic gene networks engineered to mimic natural drug resistance gene networks"
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "field_notes": {},
+  "change_records": [
+    {
+      "step": "initialize",
+      "detail": "Created an honest partial result before parsing.",
+      "time": "2026-12-06T01:52:40.971790+00:00"
+    },
+    {
+      "step": "environment_probe",
+      "detail": "Recorded actual Python, PDF and OCR tool availability in run_manifest.json.",
+      "time": "2026-12-06T01:52:41.149070+00:00"
+    },
+    {
+      "step": "text_checkpoint",
+      "detail": "Wrote preliminary structure and evidence for drug_resistance.pdf before OCR.",
+      "time": "2026-12-06T01:52:42.249534+00:00"
+    },
+    {
+      "step": "pdf_extraction",
+      "detail": "Extracted 16 pages from drug_resistance.pdf into document_drug_resistance.json.",
+      "time": "2026-12-06T01:52:42.409331+00:00"
+    },
+    {
+      "step": "extraction_complete",
+      "detail": "Wrote structured JSON, readable Markdown, evidence JSONL, and an updated partial result.",
+      "time": "2026-12-06T01:52:42.409331+00:00"
+    },
+    {
+      "step": "baseline_structured_notes",
+      "detail": "Filled all output_contract fields in Chinese from existing parsing artifacts; covered 10 detected sections in source order and verified 96 verbatim evidence anchors.",
+      "time": "2026-12-06T01:56:51.3213569Z"
+    }
+  ],
+  "metrics": {
+    "pages": 16,
+    "processed_pages": 16,
+    "characters": 40095,
+    "blocks": 36,
+    "tables": 1,
+    "formulas": 0,
+    "ocr_pages": 0,
+    "reordered_text_blocks": 0,
+    "evidence_locator_coverage": 1.0,
+    "elapsed_s": 1.454
+  },
+  "partial_artifacts": [
+    "<workspace>\\runs\\P2\\shared_current\\document_drug_resistance.partial.json"
+  ],
+  "development_only": true,
+  "development_note": "Compact public-paper comparison result; document evidence is reproducible from source.json and is not a formal case answer."
+}

@@ -1,0 +1,23 @@
+{
+  "case_id": "dev-synthetic-notes-001",
+  "pdf_path": "synthetic.pdf",
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "section_notes": {
+        "type": "array"
+      },
+      "paper_card": {
+        "type": "object"
+      },
+      "knowledge_points": {
+        "type": "array"
+      }
+    },
+    "required": [
+      "section_notes",
+      "paper_card",
+      "knowledge_points"
+    ]
+  }
+}

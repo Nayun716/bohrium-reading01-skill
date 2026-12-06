@@ -1,0 +1,5314 @@
+{
+  "section_notes": [
+    {
+      "section_id": "s1",
+      "title": "Abstract",
+      "title_zh": "摘要",
+      "purpose": "提出 BERT，目标是利用无标注文本预训练深层双向语言表示，并以极少的任务特定结构改动服务多类自然语言处理任务。",
+      "method": "在各层联合利用左侧与右侧上下文进行深层双向预训练；下游使用时，在预训练模型上增加一个输出层并微调。",
+      "result": "作者报告 GLUE score 80.5%、MultiNLI accuracy 86.7%、SQuAD v1.1 Test F1 93.2、SQuAD v2.0 Test F1 83.1，并称在十一项任务上取得新的最佳结果。",
+      "conclusion": "摘要主张 BERT 兼具概念简洁性与实证效果，双向预训练表示可迁移到句子级和词元级任务。",
+      "transition": "下一节从既有特征式与微调式方法的限制出发，展开研究动机、技术方案和贡献。",
+      "anchors": [
+        {
+          "anchor_id": "p1_s1_b005",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "BERT is designed to pre-\ntrain deep bidirectional representations from\nunlabeled text by jointly conditioning on both\nleft and right context in all layers."
+        },
+        {
+          "anchor_id": "p1_s1_b005",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the pre-trained BERT model can be ﬁne-\ntuned with just one additional output layer\nto create state-of-the-art models for a wide\nrange of tasks"
+        },
+        {
+          "anchor_id": "p1_s1_b006",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "It obtains new state-of-the-art re-\nsults on eleven natural language processing\ntasks, including pushing the GLUE score to\n80.5% (7.7% point absolute improvement),\nMultiNLI accuracy to 86.7% (4.6% absolute\nimprovement), SQuAD v1.1 question answer-\ning Test F1 to 93.2 (1.5 point absolute im-\nprovement) and SQuAD v2.0 Test F1 to 83.1\n(5.1 point absolute improvement)."
+        }
+      ]
+    },
+    {
+      "section_id": "s2",
+      "title": "Introduction",
+      "title_zh": "引言",
+      "purpose": "说明语言模型预训练对句子级与词元级任务的价值，并指出单向预训练对模型架构和双向上下文利用的限制。",
+      "method": "比较特征式与微调式迁移路线；提出以 masked language model 融合左右上下文，并辅以 next sentence prediction 联合学习文本对表示。",
+      "result": "作者将贡献概括为证明双向预训练的重要性、减少对重度任务特定架构的依赖，以及在广泛任务上推进最佳表现。",
+      "conclusion": "BERT 的核心论点是：深层双向表示比单向模型或独立双向模型的浅层拼接更适合统一迁移。",
+      "transition": "下一节回顾无监督特征式、无监督微调式及监督数据迁移等相关工作，以定位这一论点。",
+      "anchors": [
+        {
+          "anchor_id": "p1_s2_b009",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "There are two existing strategies for apply-\ning pre-trained language representations to down-\nstream tasks: feature-based and ﬁne-tuning."
+        },
+        {
+          "anchor_id": "p1_s2_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The ma-\njor limitation is that standard language models are\nunidirectional, and this limits the choice of archi-\ntectures that can be used during pre-training."
+        },
+        {
+          "anchor_id": "p1_s2_b011",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "BERT alleviates the previously mentioned unidi-\nrectionality constraint by using a “masked lan-\nguage model” (MLM) pre-training objective"
+        },
+        {
+          "anchor_id": "p2_s2_b001",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Unlike left-to-\nright language model pre-training, the MLM ob-\njective enables the representation to fuse the left\nand the right context, which allows us to pre-\ntrain a deep bidirectional Transformer. In addi-\ntion to the masked language model, we also use\na “next sentence prediction” task that jointly pre-\ntrains text-pair representations."
+        },
+        {
+          "anchor_id": "p2_s2_b003",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "pre-trained representations reduce\nthe need for many heavily-engineered task-\nspeciﬁc architectures."
+        }
+      ]
+    },
+    {
+      "section_id": "s3",
+      "title": "Related Work",
+      "title_zh": "相关工作",
+      "purpose": "回顾通用语言表示预训练，重点梳理无监督特征式方法从词嵌入到上下文表示的发展。",
+      "method": "按表示粒度与训练目标组织文献：词、句子和段落嵌入，以及下一候选句排序、下一词生成、去噪自编码和双向 LSTM 上下文预测。",
+      "result": "ELMo 将独立训练的左到右与右到左语言模型表示拼接为上下文特征，并在多类基准上有效；作者同时指出这类方法并非深层双向。",
+      "conclusion": "既有特征式方法提供了重要基础，但其架构与迁移方式不同于本文追求的全层联合双向表示。",
+      "transition": "下一小节转向无监督微调方法，并补充监督数据迁移与 BERT 的总体预训练—微调框架。",
+      "anchors": [
+        {
+          "anchor_id": "p2_s3_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "To pre-\ntrain word embedding vectors, left-to-right lan-\nguage modeling objectives have been used"
+        },
+        {
+          "anchor_id": "p2_s3_b009",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "These approaches have been generalized to\ncoarser granularities, such as sentence embed-\ndings"
+        },
+        {
+          "anchor_id": "p2_s3_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "They extract\ncontext-sensitive features from a left-to-right and a\nright-to-left language model. The contextual rep-\nresentation of each token is the concatenation of\nthe left-to-right and right-to-left representations."
+        },
+        {
+          "anchor_id": "p2_s3_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Similar to ELMo, their model is\nfeature-based and not deeply bidirectional."
+        }
+      ]
+    },
+    {
+      "section_id": "s4",
+      "title": "Unsupervised Fine-tuning Approaches",
+      "title_zh": "无监督微调方法",
+      "purpose": "回顾从无标注文本预训练再到监督下游任务微调的路线，并说明监督数据迁移的相关背景。",
+      "method": "既有工作预训练词嵌入、句子或文档编码器，再针对监督任务微调；图一展示 BERT 预训练与微调共享主体架构和参数初始化，微调时更新全部参数。",
+      "result": "作者指出该路线只需从零学习较少参数，OpenAI GPT 曾据此在多项句子级任务上取得当时的最佳结果；监督自然语言推断、机器翻译和视觉预训练也显示迁移价值。",
+      "conclusion": "无监督预训练后统一微调具有参数效率与跨任务迁移潜力，为本文模型设计提供直接背景。",
+      "transition": "下一节正式给出 BERT 的两阶段框架、模型结构和输入输出表示。",
+      "anchors": [
+        {
+          "anchor_id": "p2_s4_b013",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "sentence or document encoders\nwhich produce contextual token representations\nhave been pre-trained from unlabeled text and\nﬁne-tuned for a supervised downstream task"
+        },
+        {
+          "anchor_id": "p2_s4_b013",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The advantage of these approaches\nis that few parameters need to be learned from\nscratch."
+        },
+        {
+          "anchor_id": "p3_s4_b028",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Apart from output layers, the same architec-\ntures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initialize\nmodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned."
+        },
+        {
+          "anchor_id": "p3_s4_b031",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "There has also been work showing effective trans-\nfer from supervised tasks with large datasets"
+        }
+      ]
+    },
+    {
+      "section_id": "s5",
+      "title": "BERT",
+      "title_zh": "BERT 模型",
+      "purpose": "定义 BERT 的预训练—微调框架、统一任务架构、模型规模及单句和句对的输入输出表示。",
+      "method": "主体为多层双向 Transformer encoder。BERTBASE 采用 L=12、H=768、A=12、110M 参数，BERTLARGE 采用 L=24、H=1024、A=16、340M 参数。输入使用 30,000 token 的 WordPiece 词表，以 [CLS] 聚合分类表示、[SEP] 分隔句子，并将 token、segment 与 position embeddings 相加。",
+      "result": "本节确立结构与表示约定，不报告下游实验结果；BERT 与 GPT 的关键结构差异是前者使用双向 self-attention，后者仅关注左侧上下文。",
+      "conclusion": "同一预训练主体可通过替换任务输入和输出迁移到不同任务，各任务分别微调但共享预训练参数初始化。",
+      "transition": "下一节详述用于获得这些预训练参数的 masked LM 与 next sentence prediction 任务及预训练语料。",
+      "anchors": [
+        {
+          "anchor_id": "p3_s5_b033",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "There are two steps in our\nframework: pre-training and ﬁne-tuning."
+        },
+        {
+          "anchor_id": "p3_s5_b038",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "BERTBASE (L=12, H=768, A=12, Total Param-\neters=110M) and BERTLARGE (L=24, H=1024,\nA=16, Total Parameters=340M)."
+        },
+        {
+          "anchor_id": "p3_s5_b039",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the BERT Transformer uses\nbidirectional self-attention, while the GPT Trans-\nformer uses constrained self-attention where every\ntoken can only attend to context to its left."
+        },
+        {
+          "anchor_id": "p4_s5_b002",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We use WordPiece embeddings (Wu et al.,\n2016) with a 30,000 token vocabulary. The ﬁrst\ntoken of every sequence is always a special clas-\nsiﬁcation token ([CLS])."
+        },
+        {
+          "anchor_id": "p4_s5_b002",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "First, we separate them with a special\ntoken ([SEP]). Second, we add a learned embed-\nding to every token indicating whether it belongs\nto sentence A or sentence B."
+        },
+        {
+          "anchor_id": "p4_s5_b003",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "its input representation is\nconstructed by summing the corresponding token,\nsegment, and position embeddings."
+        }
+      ]
+    },
+    {
+      "section_id": "s6",
+      "title": "Pre-training BERT",
+      "title_zh": "预训练 BERT",
+      "purpose": "通过无监督任务学习深层双向表示和句间关系，避免传统单向语言模型只能利用单侧上下文的约束。",
+      "method": "Masked LM 随机选择 15% 的 WordPiece 位置进行预测；被选位置按 80% [MASK]、10% 随机词元、10% 原词元处理。NSP 中 50% 为真实下一句、50% 为语料随机句。语料为 BooksCorpus（800M words）和 English Wikipedia（2,500M words），Wikipedia 仅保留正文段落。",
+      "result": "MLM 使模型能够进行双向预训练，NSP 被作者认为有助于问答与自然语言推断；附录式的说明还指出，混合替换用于缓解 [MASK] 不出现在微调阶段所造成的差异。",
+      "conclusion": "预训练依赖文档级连续文本而非打乱句级语料，以获得长连续序列； masked LM 只预测被遮掩位置而不重构整个输入。",
+      "transition": "下一节说明如何在该预训练模型上替换任务输入输出并进行端到端微调。",
+      "anchors": [
+        {
+          "anchor_id": "p4_s6_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "In all of our\nexperiments, we mask 15% of all WordPiece to-\nkens in each sequence at random."
+        },
+        {
+          "anchor_id": "p4_s6_b009",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "If the i-th token is chosen, we replace\nthe i-th token with (1) the [MASK] token 80% of\nthe time (2) a random token 10% of the time (3)\nthe unchanged i-th token 10% of the time."
+        },
+        {
+          "anchor_id": "p4_s6_b009",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we\nare creating a mismatch between pre-training and\nﬁne-tuning, since the [MASK] token does not ap-\npear during ﬁne-tuning."
+        },
+        {
+          "anchor_id": "p4_s6_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "50% of the time B is the actual\nnext sentence that follows A (labeled as IsNext),\nand 50% of the time it is a random sentence from\nthe corpus (labeled as NotNext)."
+        },
+        {
+          "anchor_id": "p5_s6_b007",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "For the pre-training corpus we\nuse the BooksCorpus (800M words) (Zhu et al.,\n2015) and English Wikipedia (2,500M words).\nFor Wikipedia we extract only the text passages\nand ignore lists, tables, and headers."
+        },
+        {
+          "anchor_id": "p5_s6_b007",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "It is criti-\ncal to use a document-level corpus rather than a\nshufﬂed sentence-level corpus"
+        }
+      ]
+    },
+    {
+      "section_id": "s7",
+      "title": "Fine-tuning BERT",
+      "title_zh": "微调 BERT",
+      "purpose": "说明如何将统一预训练模型适配到单文本、文本对、句子级分类和词元级预测任务。",
+      "method": "把任务特定输入输出接入 BERT 并端到端微调全部参数；拼接文本对的 self-attention 同时完成编码与双向交叉注意，[CLS] 表示用于分类，词元表示用于序列标注或问答。",
+      "result": "作者称从同一预训练模型出发，论文结果可在单个 Cloud TPU 上最多 1 hour 复现，或在 GPU 上用数小时复现，微调成本相对预训练较低。",
+      "conclusion": "BERT 以共享主体和少量任务特定参数覆盖多类下游任务。",
+      "transition": "下一节进入实验，分别报告 GLUE、SQuAD 和 SWAG 上的微调表现。",
+      "anchors": [
+        {
+          "anchor_id": "p5_s7_b009",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "encoding a concatenated text\npair with self-attention effectively includes bidi-\nrectional cross attention between two sentences."
+        },
+        {
+          "anchor_id": "p5_s7_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "For each task, we simply plug in the task-\nspeciﬁc inputs and outputs into BERT and ﬁne-\ntune all the parameters end-to-end."
+        },
+        {
+          "anchor_id": "p5_s7_b011",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the token rep-\nresentations are fed into an output layer for token-\nlevel tasks"
+        },
+        {
+          "anchor_id": "p5_s7_b012",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "All of the results in the pa-\nper can be replicated in at most 1 hour on a sin-\ngle Cloud TPU, or a few hours on a GPU, starting\nfrom the exact same pre-trained model."
+        }
+      ]
+    },
+    {
+      "section_id": "s8",
+      "title": "Experiments",
+      "title_zh": "实验",
+      "purpose": "总起下游实验部分，检验 BERT 微调在多类自然语言处理任务上的表现。",
+      "method": "采用统一预训练模型后按任务微调；具体设置和结果在各任务小节展开。",
+      "result": "本节说明实验覆盖 11 NLP tasks，但未在总起段给出单项数值。",
+      "conclusion": "实验部分用于支持统一表示跨任务迁移的主张。",
+      "transition": "首先报告 GLUE 基准的方法、测试成绩和模型间比较。",
+      "anchors": [
+        {
+          "anchor_id": "p5_s8_b014",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "In this section, we present BERT ﬁne-tuning re-\nsults on 11 NLP tasks."
+        }
+      ]
+    },
+    {
+      "section_id": "s9",
+      "title": "GLUE",
+      "title_zh": "GLUE 基准",
+      "purpose": "评估 BERT 在一组多样自然语言理解任务上的单模型、单任务微调表现。",
+      "method": "单句或句对均按统一输入表示编码，以首个 [CLS] 词元的最终隐藏向量作为聚合表示，仅增加分类层权重并计算标准分类损失。",
+      "result": "BERTLARGE 在 MNLI-(m/mm) 上为 86.7/85.9，在 QQP、QNLI 上分别为 72.1、92.7；排除 WNLI 的表内 Average 为 82.1。QQP 与 MRPC 报 F1，STS-B 报 Spearman 相关，其余任务报准确率。",
+      "conclusion": "表中 BERTLARGE 的各列结果构成作者关于统一表示能够有效迁移到 GLUE 任务的主要证据；Average 与官方 GLUE score 口径不同。",
+      "transition": "下一节转向 SQuAD 抽取式问答，考察答案跨度预测与数据增广。",
+      "anchors": [
+        {
+          "anchor_id": "p5_s9_b017",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "use the ﬁnal hid-\nden vector C ∈RH corresponding to the ﬁrst\ninput token ([CLS]) as the aggregate representa-\ntion. The only new parameters introduced during\nﬁne-tuning are classiﬁcation layer weights"
+        },
+        {
+          "anchor_id": "p6_s9_p6_b001_s25",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "86.7/85.9\n72.1\n92.7"
+        },
+        {
+          "anchor_id": "p6_s9_p6_b001_s27",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "89.3\n70.1\n82.1"
+        },
+        {
+          "anchor_id": "p6_s9_b002",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The “Average” column is slightly different\nthan the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single-\nmodel, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and\naccuracy scores are reported for the other tasks."
+        }
+      ]
+    },
+    {
+      "section_id": "s10",
+      "title": "SQuAD v1.1",
+      "title_zh": "SQuAD v1.1 问答",
+      "purpose": "在含标准答案的抽取式问答任务上评估 BERT，并与排行榜和已发表系统比较。",
+      "method": "数据为 100k 个人工众包问答对；为与允许使用公开数据的排行榜系统比较，作者采用先在 TriviaQA 上微调、再在 SQuAD 上微调的适度数据增广。",
+      "result": "BERTLARGE（Ens.+TriviaQA）取得 Dev EM/F1 86.2/92.2、Test EM/F1 87.4/93.2；不使用 TriviaQA 微调数据时，作者称仅下降 0.1-0.4 F1。",
+      "conclusion": "最佳系统超过此前排行榜系统，且单模型与集成模型均显示较强问答表现。",
+      "transition": "下一节扩展到允许问题无答案的问答版本，并修改空答案表示与判别方式。",
+      "anchors": [
+        {
+          "anchor_id": "p6_s10_b006",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "(SQuAD v1.1) is a collection of 100k crowd-\nsourced question/answer pairs"
+        },
+        {
+          "anchor_id": "p6_s9_b013",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We therefore use modest data augmentation in\nour system by ﬁrst ﬁne-tuning on TriviaQA"
+        },
+        {
+          "anchor_id": "p7_s10_p7_b004_s8",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "84.2 91.1 85.1 91.8\nBERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2"
+        },
+        {
+          "anchor_id": "p7_s10_b011",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "tuning data, we only lose 0.1-0.4 F1, still outper-\nforming all existing systems by a wide margin."
+        }
+      ]
+    },
+    {
+      "section_id": "s11",
+      "title": "SQuAD v2.0",
+      "title_zh": "SQuAD v2.0 问答",
+      "purpose": "将抽取式问答扩展到段落中可能不存在短答案的情形，使任务更接近真实应用。",
+      "method": "把无答案问题表示为起点和终点均位于 [CLS] 的答案跨度，并将该位置纳入起止位置概率空间；预测时比较空答案跨度与最佳非空跨度的得分。",
+      "result": "摘要报告 SQuAD v2.0 Test F1 为 83.1，对应 5.1 point absolute improvement。",
+      "conclusion": "在统一 BERT 表示上加入空答案跨度即可处理不可回答问题，并取得作者报告的最佳结果。",
+      "transition": "下一节评估面向情境常识推理的 SWAG 四选一续写任务。",
+      "anchors": [
+        {
+          "anchor_id": "p7_s11_b013",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "allowing for the possibility\nthat no short answer exists in the provided para-\ngraph"
+        },
+        {
+          "anchor_id": "p7_s11_b014",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We treat ques-\ntions that do not have an answer as having an an-\nswer span with start and end at the [CLS] to-\nken."
+        },
+        {
+          "anchor_id": "p7_s11_b014",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "For prediction, we\ncompare the score of the no-answer span"
+        },
+        {
+          "anchor_id": "p1_s1_b006",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "SQuAD v2.0 Test F1 to 83.1\n(5.1 point absolute improvement)."
+        }
+      ]
+    },
+    {
+      "section_id": "s12",
+      "title": "SWAG",
+      "title_zh": "SWAG 情境推理",
+      "purpose": "评估模型在对抗生成候选中选择最合理后续句的接地常识推理能力。",
+      "method": "SWAG 含 113k 个句对补全样本；为四个候选分别拼接原句与续写形成输入，以向量与 [CLS] 表示的点积打分并经 softmax 归一化。微调 3 epochs，learning rate 2e-5，batch size 16。",
+      "result": "BERTLARGE 相对 ESIM+ELMo 提升 +27.1%，相对 OpenAI GPT 提升 8.3%；表中 Dev/Test accuracy 为 86.6/86.3。",
+      "conclusion": "统一句对表示与微调在常识续写选择上也优于作者所列基线。",
+      "transition": "下一节通过消融实验分离预训练任务、模型规模和特征式迁移等因素的贡献。",
+      "anchors": [
+        {
+          "anchor_id": "p7_s12_b024",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "(SWAG) dataset contains 113k sentence-pair com-\npletion examples"
+        },
+        {
+          "anchor_id": "p7_s12_b025",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we\nconstruct four input sequences, each containing\nthe concatenation of the given sentence"
+        },
+        {
+          "anchor_id": "p7_s12_b026",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We ﬁne-tune the model for 3 epochs with a\nlearning rate of 2e-5 and a batch size of 16."
+        },
+        {
+          "anchor_id": "p7_s12_b026",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "BERTLARGE out-\nperforms the authors’ baseline ESIM+ELMo sys-\ntem by +27.1% and OpenAI GPT by 8.3%."
+        },
+        {
+          "anchor_id": "p7_s11_b018",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "BERTBASE\n81.6\n-\nBERTLARGE\n86.6 86.3"
+        }
+      ]
+    },
+    {
+      "section_id": "s13",
+      "title": "Ablation Studies",
+      "title_zh": "消融研究",
+      "purpose": "分析 BERT 各组成因素的相对重要性，而非仅报告最终系统性能。",
+      "method": "在 BERTBASE 架构上比较完整模型、去除 NSP、采用 LTR 且去除 NSP、以及在后者之上微调时增加随机初始化 BiLSTM 的设置，并在多项开发集任务上评估。",
+      "result": "本节总起段和表格给出消融设置与结果矩阵，具体趋势在后续小节解释；更多消融位于附录。",
+      "conclusion": "消融设计将双向目标、句间任务和附加循环网络的影响区分开来。",
+      "transition": "下一小节先解释预训练任务与深层双向性的影响。",
+      "anchors": [
+        {
+          "anchor_id": "p7_s13_b028",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we perform ablation experiments\nover a number of facets of BERT in order to better\nunderstand their relative importance."
+        },
+        {
+          "anchor_id": "p8_s13_b004",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "“No NSP” is trained without\nthe next sentence prediction task. “LTR & No NSP” is\ntrained as a left-to-right LM without the next sentence\nprediction"
+        },
+        {
+          "anchor_id": "p8_s13_b004",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "“+ BiLSTM” adds a ran-\ndomly initialized BiLSTM on top of the “LTR + No\nNSP” model during ﬁne-tuning."
+        }
+      ]
+    },
+    {
+      "section_id": "s14",
+      "title": "Effect of Pre-training Tasks",
+      "title_zh": "预训练任务的影响",
+      "purpose": "在相同预训练数据、微调方案和超参数下，分离 NSP 与深层双向表示对下游性能的贡献。",
+      "method": "设置仅 MLM 而无 NSP 的双向模型，以及采用 LTR、无 NSP 的左上下文模型；后者的左向约束在微调时也保留，以避免预训练—微调不一致。另在 LTR 模型上增加随机初始化 BiLSTM 作为强化对照。",
+      "result": "去除 NSP 显著损害 QNLI、MNLI 和 SQuAD 1.1；LTR 模型在所有任务上均逊于 MLM 模型，MRPC 与 SQuAD 降幅较大。BiLSTM 改善 SQuAD 但仍远逊于双向预训练模型，并损害 GLUE 任务。",
+      "conclusion": "结果支持 NSP 与全层双向条件化的重要性；独立 LTR/RTL 表示拼接成本更高，且不具备每层联合利用左右上下文的能力。",
+      "transition": "下一小节固定训练流程，进一步考察层数、隐藏维度和注意力头数等模型规模因素。",
+      "anchors": [
+        {
+          "anchor_id": "p8_s14_b007",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "using exactly the same pre-\ntraining data, ﬁne-tuning scheme, and hyperpa-\nrameters as BERTBASE"
+        },
+        {
+          "anchor_id": "p8_s14_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The left-only constraint\nwas also applied at ﬁne-tuning, because removing\nit introduced a pre-train/ﬁne-tune mismatch that\ndegraded downstream performance."
+        },
+        {
+          "anchor_id": "p8_s14_b009",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "removing NSP\nhurts performance signiﬁcantly on QNLI, MNLI,\nand SQuAD 1.1."
+        },
+        {
+          "anchor_id": "p8_s14_b009",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The LTR\nmodel performs worse than the MLM model on all\ntasks, with large drops on MRPC and SQuAD."
+        },
+        {
+          "anchor_id": "p8_s14_b011",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "results are still far worse than those of the pre-\ntrained bidirectional models. The BiLSTM hurts\nperformance on the GLUE tasks."
+        },
+        {
+          "anchor_id": "p8_s14_b012",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "this it is strictly less powerful\nthan a deep bidirectional model, since it can use\nboth left and right context at every layer."
+        }
+      ]
+    },
+    {
+      "section_id": "s15",
+      "title": "Effect of Model Size",
+      "title_zh": "模型规模的影响",
+      "purpose": "考察层数、隐藏单元数和注意力头数变化对微调任务准确率的影响。",
+      "method": "训练多种规模的 BERT，其他超参数与训练过程保持不变；报告 5 random restarts 的开发集平均准确率。",
+      "result": "更大模型在所选四个数据集上均严格提高准确率，包括仅有 3,600 个标注训练样本且与预训练任务差异较大的 MRPC。作者对比 BERTBASE 的 110M 与 BERTLARGE 的 340M 参数规模。",
+      "conclusion": "作者认为，小规模下游任务也能从极大模型中显著受益，前提是模型经过充分预训练；其解释是直接微调仅需少量随机初始化新增参数，因而能利用更具表达力的预训练表示。",
+      "transition": "下一小节改而固定 BERT 参数，比较特征式迁移与端到端微调。",
+      "anchors": [
+        {
+          "anchor_id": "p8_s15_b014",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "while otherwise\nusing the same hyperparameters and training pro-\ncedure as described previously."
+        },
+        {
+          "anchor_id": "p8_s15_b015",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we report the average Dev\nSet accuracy from 5 random restarts of ﬁne-tuning."
+        },
+        {
+          "anchor_id": "p8_s15_b015",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "larger models lead to a strict ac-\ncuracy improvement across all four datasets, even\nfor MRPC which only has 3,600 labeled train-\ning examples"
+        },
+        {
+          "anchor_id": "p8_s15_b015",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "BERTBASE\ncontains 110M parameters and BERTLARGE con-\ntains 340M parameters."
+        },
+        {
+          "anchor_id": "p8_s15_b016",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "scaling to extreme model sizes also\nleads to large improvements on very small scale\ntasks, provided that the model has been sufﬁ-\nciently pre-trained."
+        },
+        {
+          "anchor_id": "p9_s15_b001",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "when the\nmodel is ﬁne-tuned directly on the downstream\ntasks and uses only a very small number of ran-\ndomly initialized additional parameters, the task-\nspeciﬁc models can beneﬁt from the larger, more\nexpressive pre-trained representations"
+        }
+      ]
+    },
+    {
+      "section_id": "s16",
+      "title": "Feature-based Approach with BERT",
+      "title_zh": "基于 BERT 的特征式方法",
+      "purpose": "比较固定预训练特征与端到端微调，并说明特征式方法在任务架构受限和重复实验计算成本方面的优势。",
+      "method": "在 CoNLL-2003 NER 上比较两种路线；输入采用保留大小写的 WordPiece 和数据允许的最大文档上下文，按标注任务处理且不使用 CRF。特征式路线从预训练模型提取固定表示，不联合微调 BERT 参数。",
+      "result": "表中 Concat Last Four Hidden 的特征式 BERTBASE Dev F1 为 96.1；微调 BERTBASE 与 BERTLARGE 分别为 96.4、96.6。各结果为选定超参数后 5 random restarts 的平均分。",
+      "conclusion": "最佳特征式配置的开发集结果接近微调结果，说明 BERT 表示不仅可用于端到端微调，也可作为固定特征输入任务模型。",
+      "transition": "下一节总结无监督深层双向预训练对广泛语言理解任务的贡献。",
+      "anchors": [
+        {
+          "anchor_id": "p9_s16_b004",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "CoNLL-2003 Named\nEntity Recognition (NER) task"
+        },
+        {
+          "anchor_id": "p9_s16_b003",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the feature-based approach,\nwhere ﬁxed features are extracted from the pre-\ntrained model, has certain advantages."
+        },
+        {
+          "anchor_id": "p9_s16_b004",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we\nuse a case-preserving WordPiece model, and we\ninclude the maximal document context provided\nby the data."
+        },
+        {
+          "anchor_id": "p9_s16_b004",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we for-\nmulate this as a tagging task but do not use a CRF"
+        },
+        {
+          "anchor_id": "p9_s16_p9_b014_s10",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "96.1\n-"
+        },
+        {
+          "anchor_id": "p9_s16_p9_b012_s2",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "96.6\n92.8"
+        },
+        {
+          "anchor_id": "p9_s16_p9_b012_s4",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "96.4\n92.4"
+        },
+        {
+          "anchor_id": "p9_s16_b015",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The reported Dev and Test scores are averaged over\n5 random restarts using those hyperparameters."
+        }
+      ]
+    },
+    {
+      "section_id": "s17",
+      "title": "Conclusion",
+      "title_zh": "结论",
+      "purpose": "总结语言模型迁移学习和无监督预训练的研究意义，以及本文相对单向架构的推进。",
+      "method": "本节为综合性总结，不引入新方法或实验。",
+      "result": "作者将主要贡献定位为把低资源任务受益于深层单向架构的发现推广到深层双向架构。",
+      "conclusion": "同一深层双向预训练模型能够成功处理广泛的自然语言处理任务，丰富的无监督预训练是语言理解系统的重要组成部分。",
+      "transition": "正文之后列出参考文献，并附录实现细节、实验设置和额外消融。",
+      "anchors": [
+        {
+          "anchor_id": "p9_s17_b020",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Our major contribution is further general-\nizing these ﬁndings to deep bidirectional architec-\ntures, allowing the same pre-trained model to suc-\ncessfully tackle a broad set of NLP tasks."
+        },
+        {
+          "anchor_id": "p9_s17_b020",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "rich, unsupervised pre-training is an integral\npart of many language understanding systems."
+        }
+      ]
+    },
+    {
+      "section_id": "s18",
+      "title": "References",
+      "title_zh": "参考文献及附录实现细节",
+      "purpose": "列出论文引文，并在后续附录材料中补充预训练任务示例、训练过程、模型比较和不同任务的微调图示。该解析章节同时容纳参考文献与附录开头，笔记按实际内容合并且不另造章节。",
+      "method": "附录示例说明 mixed masking 与 NSP。预训练句对合并长度≤512 tokens，masking rate 15%；batch size 256 sequences，训练 1,000,000 steps。Adam learning rate 1e-4、β1=0.9、β2=0.999、L2 weight decay 0.01，warmup 10,000 steps，dropout 0.1。微调搜索 batch size 16/32、learning rate 5e-5/3e-5/2e-5、epochs 2/3/4，并按开发集选择。",
+      "result": "附录指出 MLM 收敛略慢于 LTR，但实证收益超过增加的训练成本；模型比较强调 BERT 的全层双向表示，以及 BERT/GPT 的微调式路线与 ELMo 的特征式路线之差异。大数据集对微调超参数选择较不敏感。",
+      "conclusion": "作者将多数实证提升归因于双向性和两个预训练任务，同时承认 BERT 与 GPT 在语料、特殊词元学习、训练批量和学习率选择等方面仍有差别。",
+      "transition": "后续材料继续 GLUE 数据集说明和任务微调图示，再进入训练步数与掩码策略的附加消融。",
+      "anchors": [
+        {
+          "anchor_id": "p12_s18_b021",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We organize the appendix into three sections:"
+        },
+        {
+          "anchor_id": "p13_s18_b037",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "They are sampled such that the com-\nbined length is ≤512 tokens. The LM masking is\napplied after WordPiece tokenization with a uni-\nform masking rate of 15%"
+        },
+        {
+          "anchor_id": "p13_s18_b038",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We train with batch size of 256 sequences (256\nsequences * 512 tokens = 128,000 tokens/batch)\nfor 1,000,000 steps"
+        },
+        {
+          "anchor_id": "p13_s18_b039",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We\nuse Adam with learning rate of 1e-4, β1 = 0.9,\nβ2 = 0.999, L2 weight decay of 0.01, learning\nrate warmup over the ﬁrst 10,000 steps, and linear\ndecay of the learning rate. We use a dropout prob-\nability of 0.1 on all layers."
+        },
+        {
+          "anchor_id": "p13_s18_b044",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "• Batch size: 16, 32"
+        },
+        {
+          "anchor_id": "p14_s18_b001",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "• Learning rate (Adam): 5e-5, 3e-5, 2e-5\n• Number of epochs: 2, 3, 4"
+        },
+        {
+          "anchor_id": "p14_s18_b002",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "large data sets (e.g.,\n100k+ labeled training examples) were far less\nsensitive to hyperparameter choice than small data\nsets."
+        },
+        {
+          "anchor_id": "p13_s18_b028",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "MLM does converge marginally slower than a left-\nto-right model (which predicts every token), but\nthe empirical improvements of the MLM model\nfar outweigh the increased training cost."
+        },
+        {
+          "anchor_id": "p13_s18_b027",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Among the three, only BERT representations are jointly\nconditioned on both left and right context in all layers. In addition to the architecture differences, BERT and\nOpenAI GPT are ﬁne-tuning approaches, while ELMo is a feature-based approach."
+        },
+        {
+          "anchor_id": "p14_s18_b005",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we do note that there are several other differences\nbetween how BERT and GPT were trained:"
+        },
+        {
+          "anchor_id": "p14_s18_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the majority of the improvements\nare in fact coming from the two pre-training tasks\nand the bidirectionality they enable."
+        }
+      ]
+    },
+    {
+      "section_id": "s19",
+      "title": "results",
+      "title_zh": "结果来源、GLUE 任务说明与附加消融引言",
+      "purpose": "补充 GLUE 各数据集的任务定义、结果来源、任务微调图示和公平比较处理，并引出附加消融。原解析标题仅为句内片段，笔记保留原标题且按实际内容说明。",
+      "method": "分别说明 MNLI、QQP、QNLI、SST-2、CoLA、STS-B、MRPC、RTE 与 WNLI 的输入和预测目标；图示句子对与单句分类、问答跨度预测和序列标注的输出形式。",
+      "result": "因 WNLI 的构造问题及多数类基线表现，作者在 GLUE 比较中排除该集并对提交结果预测多数类。论文仅报告单任务微调，但作者观察到 MNLI 多任务训练可显著改善 RTE，提示多任务路线仍有潜力。",
+      "conclusion": "这些补充界定了基准结果的任务范围与比较口径，并说明统一架构如何映射到句子级和词元级输出。",
+      "transition": "附加消融首先询问大规模预训练步数是否确实必要。",
+      "anchors": [
+        {
+          "anchor_id": "p15_s19_b057",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "SST-2\nThe Stanford Sentiment Treebank"
+        },
+        {
+          "anchor_id": "p14_s19_b016",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Given a pair of\nsentences, the goal is to predict whether the sec-\nond sentence is an entailment, contradiction, or\nneutral with respect to the ﬁrst one."
+        },
+        {
+          "anchor_id": "p14_s19_b017",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the goal is to determine if two\nquestions asked on Quora are semantically equiv-\nalent"
+        },
+        {
+          "anchor_id": "p15_s19_b056",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Figure 4: Illustrations of Fine-tuning BERT on Different Tasks."
+        },
+        {
+          "anchor_id": "p15_s19_b063",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The GLUE webpage notes that there are issues\nwith the construction of this dataset"
+        },
+        {
+          "anchor_id": "p15_s19_b063",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We therefore ex-\nclude this set to be fair to OpenAI GPT."
+        },
+        {
+          "anchor_id": "p15_s19_b064",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we only report single-task ﬁne-tuning results\nin this paper. A multitask ﬁne-tuning approach could poten-\ntially push the performance even further. For example, we\ndid observe substantial improvements on RTE from multi-\ntask training with MNLI."
+        },
+        {
+          "anchor_id": "p16_s19_b004",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Figure 5 presents MNLI Dev accuracy after ﬁne-\ntuning from a checkpoint that has been pre-trained\nfor k steps."
+        }
+      ]
+    },
+    {
+      "section_id": "s20",
+      "title": "Question:",
+      "title_zh": "问题：大量预训练是否必要",
+      "purpose": "检验高微调准确率是否依赖 128,000 words/batch * 1,000,000 steps 的大规模预训练。",
+      "method": "比较 BERTBASE 在 1M steps 与 500k steps 预训练检查点上微调后的 MNLI 准确率。",
+      "result": "作者回答肯定：1M steps 相比 500k steps 在 MNLI 上带来几乎 1.0% 的额外准确率。",
+      "conclusion": "在该对照范围内，延长预训练对最终微调表现仍有实际收益。",
+      "transition": "下一问题进一步比较 MLM 与 LTR 的收敛速度和绝对准确率，并消融掩码策略。",
+      "anchors": [
+        {
+          "anchor_id": "p16_s20_b005_h01",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Does BERT really need such\na large amount of pre-training (128,000\nwords/batch * 1,000,000 steps) to achieve\nhigh ﬁne-tuning accuracy?\nAnswer: Yes, BERTBASE achieves almost\n1.0% additional accuracy on MNLI when\ntrained on 1M steps compared to 500k steps."
+        }
+      ]
+    },
+    {
+      "section_id": "s21",
+      "title": "Question: Does MLM pre-training converge",
+      "title_zh": "问题：MLM 预训练是否收敛更慢及掩码策略消融",
+      "purpose": "比较 MLM 与 LTR 的收敛过程，并检验不同目标词元替换策略对微调及特征式迁移的影响。",
+      "method": "针对每批仅预测 15% 词元的 MLM，比较训练步数对应的 MNLI 微调准确率；另在 MNLI 与 NER 开发集上比较 MASK、SAME、RND 的不同混合比例。NER 同时评估微调与特征式方法，后者拼接 BERT 最后 4 层作为特征。",
+      "result": "MLM 收敛略慢，但绝对准确率几乎立即开始超过 LTR。微调对不同掩码策略表现出较强鲁棒性；仅使用 MASK 会妨碍特征式 NER，仅使用 RND 也明显逊于作者的混合策略。",
+      "conclusion": "混合替换策略主要缓解预训练与微调间的不一致，对无法通过微调调整表示的特征式路线尤其重要。",
+      "transition": "这是所给材料的最后一个解析章节，无后续章节承接。",
+      "anchors": [
+        {
+          "anchor_id": "p16_s21_b006_h01",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "slower than LTR pre-training, since only 15%\nof words are predicted in each batch rather\nthan every word?\nAnswer: The MLM model does converge\nslightly slower than the LTR model. How-\never, in terms of absolute accuracy the MLM\nmodel begins to outperform the LTR model\nalmost immediately."
+        },
+        {
+          "anchor_id": "p16_s21_b019",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We report the\nDev results for both MNLI and NER. For NER,\nwe report both ﬁne-tuning and feature-based ap-\nproaches"
+        },
+        {
+          "anchor_id": "p16_s21_b024",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "MASK means that we replace the target token with\nthe [MASK] symbol for MLM; SAME means that\nwe keep the target token as is; RND means that\nwe replace the target token with another random\ntoken."
+        },
+        {
+          "anchor_id": "p16_s21_b025",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "For the feature-based approach,\nwe concatenate the last 4 layers of BERT as the\nfeatures"
+        },
+        {
+          "anchor_id": "p16_s21_b026",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "ﬁne-tuning is\nsurprisingly robust to different masking strategies.\nHowever, as expected, using only the MASK strat-\negy was problematic when applying the feature-\nbased approach to NER. Interestingly, using only\nthe RND strategy performs much worse than our\nstrategy as well."
+        },
+        {
+          "anchor_id": "p16_s21_b019",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the purpose of the masking strategies\nis to reduce the mismatch between pre-training\nand ﬁne-tuning"
+        }
+      ]
+    }
+  ],
+  "paper_card": {
+    "research_question": {
+      "text": "能否通过联合左右上下文的深层双向预训练，获得可统一微调并迁移到句子级与词元级任务的语言表示，从而减少单向架构和重度任务特定结构的限制？",
+      "anchors": [
+        {
+          "anchor_id": "p1_s2_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The ma-\njor limitation is that standard language models are\nunidirectional, and this limits the choice of archi-\ntectures that can be used during pre-training."
+        },
+        {
+          "anchor_id": "p2_s2_b001",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the MLM ob-\njective enables the representation to fuse the left\nand the right context, which allows us to pre-\ntrain a deep bidirectional Transformer."
+        },
+        {
+          "anchor_id": "p2_s2_b003",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "pre-trained representations reduce\nthe need for many heavily-engineered task-\nspeciﬁc architectures."
+        }
+      ]
+    },
+    "data": {
+      "items": [
+        {
+          "name": "BooksCorpus and English Wikipedia",
+          "description": "BERT 的无标注预训练语料；Wikipedia 仅抽取正文段落并忽略列表、表格和标题，使用文档级连续文本。",
+          "size": "800M words；2,500M words",
+          "anchors": [
+            {
+              "anchor_id": "p5_s6_b007",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "For the pre-training corpus we\nuse the BooksCorpus (800M words) (Zhu et al.,\n2015) and English Wikipedia (2,500M words).\nFor Wikipedia we extract only the text passages\nand ignore lists, tables, and headers."
+            }
+          ]
+        },
+        {
+          "name": "General Language Understanding Evaluation (GLUE)",
+          "description": "多样自然语言理解任务集合，本文按单模型、单任务微调评估；表内 Average 排除 WNLI。",
+          "size": null,
+          "anchors": [
+            {
+              "anchor_id": "p5_s9_b016",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "The General Language Understanding Evaluation\n(GLUE) benchmark"
+            },
+            {
+              "anchor_id": "p6_s9_b002",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "The “Average” column is slightly different\nthan the ofﬁcial GLUE score, since we exclude the problematic WNLI set."
+            }
+          ]
+        },
+        {
+          "name": "SQuAD v1.1",
+          "description": "根据 Wikipedia 段落与问题预测答案文本跨度的众包问答数据。",
+          "size": "100k question/answer pairs",
+          "anchors": [
+            {
+              "anchor_id": "p6_s10_b006",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "(SQuAD v1.1) is a collection of 100k crowd-\nsourced question/answer pairs"
+            }
+          ]
+        },
+        {
+          "name": "SQuAD v2.0",
+          "description": "在 SQuAD v1.1 基础上允许段落不存在短答案的问答任务。",
+          "size": null,
+          "anchors": [
+            {
+              "anchor_id": "p7_s11_b013",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "The SQuAD 2.0 task extends the SQuAD 1.1\nproblem deﬁnition by allowing for the possibility\nthat no short answer exists in the provided para-\ngraph"
+            }
+          ]
+        },
+        {
+          "name": "Situations With Adversarial Generations (SWAG)",
+          "description": "从四个候选中选择最合理续写的接地常识推理句对补全数据。",
+          "size": "113k sentence-pair completion examples",
+          "anchors": [
+            {
+              "anchor_id": "p7_s12_b024",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "(SWAG) dataset contains 113k sentence-pair com-\npletion examples that evaluate grounded common-\nsense inference"
+            },
+            {
+              "anchor_id": "p7_s12_b024",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "the task is to choose the most plausible con-\ntinuation among four choices."
+            }
+          ]
+        },
+        {
+          "name": "CoNLL-2003 Named Entity Recognition",
+          "description": "用于比较微调与固定特征路线的命名实体识别任务；采用保留大小写的 WordPiece 与最大文档上下文。",
+          "size": null,
+          "anchors": [
+            {
+              "anchor_id": "p9_s16_b004",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "applying BERT to the CoNLL-2003 Named\nEntity Recognition (NER) task"
+            },
+            {
+              "anchor_id": "p9_s16_b004",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "we\nuse a case-preserving WordPiece model, and we\ninclude the maximal document context provided\nby the data."
+            }
+          ]
+        }
+      ]
+    },
+    "method": {
+      "items": [
+        {
+          "name": "BERT pre-training",
+          "conditions": [
+            "MLM 随机预测 15% 的 WordPiece 位置；选中位置采用 80% [MASK]、10% 随机词元、10% 原词元。",
+            "NSP 以 50% 真实下一句和 50% 随机句构造二分类句对。",
+            "使用 BooksCorpus 800M words 与 English Wikipedia 2,500M words 的文档级语料。"
+          ],
+          "anchors": [
+            {
+              "anchor_id": "p4_s6_b009",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "The training data generator\nchooses 15% of the token positions at random for\nprediction."
+            },
+            {
+              "anchor_id": "p4_s6_b009",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "(1) the [MASK] token 80% of\nthe time (2) a random token 10% of the time (3)\nthe unchanged i-th token 10% of the time."
+            },
+            {
+              "anchor_id": "p4_s6_b010",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "50% of the time B is the actual\nnext sentence that follows A (labeled as IsNext),\nand 50% of the time it is a random sentence from\nthe corpus (labeled as NotNext)."
+            },
+            {
+              "anchor_id": "p5_s6_b007",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "BooksCorpus (800M words)"
+            },
+            {
+              "anchor_id": "p5_s6_b007",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "English Wikipedia (2,500M words)"
+            }
+          ]
+        },
+        {
+          "name": "BERT model architecture",
+          "conditions": [
+            "多层双向 Transformer encoder；token、segment、position embeddings 相加。",
+            "BERTBASE：L=12、H=768、A=12、110M 参数；BERTLARGE：L=24、H=1024、A=16、340M 参数。"
+          ],
+          "anchors": [
+            {
+              "anchor_id": "p3_s5_b036",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "BERT’s model architec-\nture is a multi-layer bidirectional Transformer en-\ncoder"
+            },
+            {
+              "anchor_id": "p4_s5_b003",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "summing the corresponding token,\nsegment, and position embeddings."
+            },
+            {
+              "anchor_id": "p3_s5_b038",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "BERTBASE (L=12, H=768, A=12, Total Param-\neters=110M) and BERTLARGE (L=24, H=1024,\nA=16, Total Parameters=340M)."
+            }
+          ]
+        },
+        {
+          "name": "Fine-tuning BERT",
+          "conditions": [
+            "替换任务特定输入输出并端到端微调全部参数。",
+            "[CLS] 用于句子级分类，词元隐藏表示用于序列标注与问答。"
+          ],
+          "anchors": [
+            {
+              "anchor_id": "p5_s7_b010",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "we simply plug in the task-\nspeciﬁc inputs and outputs into BERT and ﬁne-\ntune all the parameters end-to-end."
+            },
+            {
+              "anchor_id": "p5_s7_b011",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "the token rep-\nresentations are fed into an output layer for token-\nlevel tasks"
+            },
+            {
+              "anchor_id": "p5_s7_b011",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "the [CLS] representation is fed\ninto an output layer for classiﬁcation"
+            }
+          ]
+        },
+        {
+          "name": "SQuAD v2.0 no-answer adaptation",
+          "conditions": [
+            "无答案问题的起止位置均设为 [CLS]，并比较空答案跨度与最佳非空跨度得分。"
+          ],
+          "anchors": [
+            {
+              "anchor_id": "p7_s11_b013",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "The SQuAD 2.0 task extends the SQuAD 1.1\nproblem deﬁnition"
+            },
+            {
+              "anchor_id": "p7_s11_b014",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "We treat ques-\ntions that do not have an answer as having an an-\nswer span with start and end at the [CLS] to-\nken."
+            },
+            {
+              "anchor_id": "p7_s11_b014",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "compare the score of the no-answer span"
+            }
+          ]
+        },
+        {
+          "name": "Feature-based NER",
+          "conditions": [
+            "在 CoNLL-2003 NER 上提取固定 BERT 表示，不联合微调 BERT；保留大小写并使用最大文档上下文。"
+          ],
+          "anchors": [
+            {
+              "anchor_id": "p9_s16_b004",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "CoNLL-2003 Named\nEntity Recognition (NER) task"
+            },
+            {
+              "anchor_id": "p9_s16_b003",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "ﬁxed features are extracted from the pre-\ntrained model"
+            },
+            {
+              "anchor_id": "p9_s16_b004",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "case-preserving WordPiece model"
+            },
+            {
+              "anchor_id": "p9_s16_b004",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "maximal document context provided\nby the data"
+            }
+          ]
+        }
+      ]
+    },
+    "findings": {
+      "items": [
+        {
+          "id": "finding_001",
+          "claim": "深层双向 MLM 表示优于左上下文 LTR 表示；LTR 模型在所有消融任务上均更差。",
+          "evidence": "在相同数据、微调方案和超参数下比较 No NSP 与 LTR & No NSP，MRPC 和 SQuAD 的下降尤其大。",
+          "strength": "reported",
+          "anchors": [
+            {
+              "anchor_id": "p8_s14_b007",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "using exactly the same pre-\ntraining data, ﬁne-tuning scheme, and hyperpa-\nrameters as BERTBASE"
+            },
+            {
+              "anchor_id": "p8_s14_b009",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "The LTR\nmodel performs worse than the MLM model on all\ntasks, with large drops on MRPC and SQuAD."
+            }
+          ]
+        },
+        {
+          "id": "finding_002",
+          "claim": "NSP 对句间关系任务有贡献，去除 NSP 会显著损害 QNLI、MNLI 和 SQuAD 1.1。",
+          "evidence": "作者在预训练任务消融中直接比较完整双向模型与无 NSP 的双向模型。",
+          "strength": "reported",
+          "anchors": [
+            {
+              "anchor_id": "p8_s14_b009",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "removing NSP\nhurts performance signiﬁcantly on QNLI, MNLI,\nand SQuAD 1.1."
+            }
+          ]
+        },
+        {
+          "id": "finding_003",
+          "claim": "增大模型规模在四个所选开发集上均严格提高准确率，包括仅 3,600 个标注训练样本的 MRPC。",
+          "evidence": "结果为 5 random restarts 的开发集平均准确率；作者将小规模任务收益限定为模型经过充分预训练的情形。",
+          "strength": "reported",
+          "anchors": [
+            {
+              "anchor_id": "p8_s15_b015",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "average Dev\nSet accuracy from 5 random restarts"
+            },
+            {
+              "anchor_id": "p8_s15_b015",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "larger models lead to a strict ac-\ncuracy improvement across all four datasets, even\nfor MRPC which only has 3,600 labeled train-\ning examples"
+            },
+            {
+              "anchor_id": "p8_s15_b016",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "provided that the model has been sufﬁ-\nciently pre-trained."
+            }
+          ]
+        },
+        {
+          "id": "finding_004",
+          "claim": "BERTLARGE 在 GLUE 的 MNLI-(m/mm) 上达到 86.7/85.9，排除 WNLI 的表内 Average 为 82.1。",
+          "evidence": "测试成绩由 GLUE evaluation server 评分；该 Average 与官方 GLUE score 口径不同。",
+          "strength": "reported",
+          "anchors": [
+            {
+              "anchor_id": "p6_s9_p6_b001_s25",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "86.7/85.9\n72.1\n92.7"
+            },
+            {
+              "anchor_id": "p6_s9_p6_b001_s27",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "89.3\n70.1\n82.1"
+            },
+            {
+              "anchor_id": "p6_s9_b002",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "Table 1: GLUE Test results, scored by the evaluation server"
+            },
+            {
+              "anchor_id": "p6_s9_b002",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "The “Average” column is slightly different\nthan the ofﬁcial GLUE score, since we exclude the problematic WNLI set."
+            }
+          ]
+        },
+        {
+          "id": "finding_005",
+          "claim": "作者报告 SQuAD v1.1 Test F1 93.2 和 SQuAD v2.0 Test F1 83.1。",
+          "evidence": "摘要分别给出 1.5 point 与 5.1 point absolute improvement；最佳 v1.1 集成系统使用 TriviaQA 增广。",
+          "strength": "reported",
+          "anchors": [
+            {
+              "anchor_id": "p1_s1_b006",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "SQuAD v1.1 question answer-\ning Test F1 to 93.2 (1.5 point absolute im-\nprovement) and SQuAD v2.0 Test F1 to 83.1\n(5.1 point absolute improvement)."
+            },
+            {
+              "anchor_id": "p6_s9_b013",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "ﬁrst ﬁne-tuning on TriviaQA"
+            }
+          ]
+        },
+        {
+          "id": "finding_006",
+          "claim": "NER 上 Concat Last Four Hidden 的特征式 BERTBASE Dev F1 为 96.1，接近微调 BERTBASE 的 96.4 和 BERTLARGE 的 96.6。",
+          "evidence": "表中数值为选择超参数后 5 random restarts 的平均分。",
+          "strength": "reported",
+          "anchors": [
+            {
+              "anchor_id": "p9_s16_p9_b014_s10",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "96.1\n-"
+            },
+            {
+              "anchor_id": "p9_s16_p9_b012_s2",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "96.6\n92.8"
+            },
+            {
+              "anchor_id": "p9_s16_p9_b012_s4",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "96.4\n92.4"
+            },
+            {
+              "anchor_id": "p9_s16_b015",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "averaged over\n5 random restarts using those hyperparameters."
+            }
+          ]
+        },
+        {
+          "id": "finding_007",
+          "claim": "SWAG 上 BERTLARGE 相对 ESIM+ELMo 提升 +27.1%，相对 OpenAI GPT 提升 8.3%。",
+          "evidence": "表中 BERTLARGE Dev/Test accuracy 为 86.6/86.3。",
+          "strength": "reported",
+          "anchors": [
+            {
+              "anchor_id": "p7_s12_b026",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "BERTLARGE out-\nperforms the authors’ baseline ESIM+ELMo sys-\ntem by +27.1% and OpenAI GPT by 8.3%."
+            },
+            {
+              "anchor_id": "p7_s11_b018",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "BERTLARGE\n86.6 86.3"
+            }
+          ]
+        }
+      ]
+    },
+    "limitations": {
+      "items": [
+        {
+          "text": "MLM 会造成预训练—微调不一致，因为 [MASK] 在微调阶段不出现；混合替换只是缓解该问题。",
+          "anchors": [
+            {
+              "anchor_id": "p4_s6_b009",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "a downside is that we\nare creating a mismatch between pre-training and\nﬁne-tuning, since the [MASK] token does not ap-\npear during ﬁne-tuning. To mitigate this"
+            }
+          ]
+        },
+        {
+          "text": "作者脚注明确指出，[CLS] 向量 C 因 NSP 训练而在未经微调时不是有意义的句子表示。",
+          "anchors": [
+            {
+              "anchor_id": "p4_s6_b011",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "The vector C is not a meaningful sentence representation\nwithout ﬁne-tuning, since it was trained with NSP."
+            }
+          ]
+        },
+        {
+          "text": "注意力计算随序列长度呈二次成本，较长序列的预训练代价不成比例地增加。",
+          "anchors": [
+            {
+              "anchor_id": "p13_s18_b041",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "Longer sequences are disproportionately expen-\nsive because attention is quadratic to the sequence\nlength."
+            }
+          ]
+        },
+        {
+          "text": "预训练—微调不一致在特征式路线中可能更明显，因为模型没有机会通过微调调整表示。",
+          "anchors": [
+            {
+              "anchor_id": "p16_s21_b019",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "we expect the mismatch will be am-\npliﬁed for the feature-based approach as the model\nwill not have the chance to adjust the representa-\ntions."
+            }
+          ]
+        }
+      ]
+    },
+    "preconditions": {
+      "items": [
+        {
+          "text": "预训练使用文档级语料而非打乱句级语料，以抽取长连续序列。",
+          "type": "condition",
+          "applies_to": "BERT pre-training",
+          "anchors": [
+            {
+              "anchor_id": "p5_s6_b007",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "It is criti-\ncal to use a document-level corpus rather than a\nshufﬂed sentence-level corpus"
+            }
+          ]
+        },
+        {
+          "text": "MLM 选择 15% 的位置，并采用 80% [MASK]、10% 随机词元、10% 原词元的混合替换。",
+          "type": "condition",
+          "applies_to": "BERT pre-training",
+          "anchors": [
+            {
+              "anchor_id": "p4_s6_b009",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "chooses 15% of the token positions at random for\nprediction."
+            },
+            {
+              "anchor_id": "p4_s6_b009",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "(1) the [MASK] token 80% of\nthe time (2) a random token 10% of the time (3)\nthe unchanged i-th token 10% of the time."
+            }
+          ]
+        },
+        {
+          "text": "NSP 训练例以 50% IsNext 与 50% NotNext 构造。",
+          "type": "sample",
+          "applies_to": "BERT pre-training",
+          "anchors": [
+            {
+              "anchor_id": "p4_s6_b010",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "50% of the time B is the actual\nnext sentence that follows A (labeled as IsNext),\nand 50% of the time it is a random sentence from\nthe corpus (labeled as NotNext)."
+            }
+          ]
+        },
+        {
+          "text": "预训练任务消融使用与 BERTBASE 完全相同的预训练数据、微调方案和超参数。",
+          "type": "control",
+          "applies_to": "finding_001; finding_002",
+          "anchors": [
+            {
+              "anchor_id": "p8_s14_b007",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "using exactly the same pre-\ntraining data, ﬁne-tuning scheme, and hyperpa-\nrameters as BERTBASE"
+            }
+          ]
+        },
+        {
+          "text": "LTR 对照在微调时也保留左向约束，因为移除该约束会造成预训练—微调不一致并降低性能。",
+          "type": "control",
+          "applies_to": "finding_001",
+          "anchors": [
+            {
+              "anchor_id": "p8_s14_b008",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "The left-only constraint\nwas also applied at ﬁne-tuning, because removing\nit introduced a pre-train/ﬁne-tune mismatch that\ndegraded downstream performance."
+            }
+          ]
+        },
+        {
+          "text": "极小下游任务从极大模型获益的结论是模型已经充分预训练。",
+          "type": "scope",
+          "applies_to": "finding_003",
+          "anchors": [
+            {
+              "anchor_id": "p8_s15_b016",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "provided that the model has been sufﬁ-\nciently pre-trained."
+            }
+          ]
+        },
+        {
+          "text": "SWAG 结果为 3 epochs、learning rate 2e-5、batch size 16 的微调设置。",
+          "type": "condition",
+          "applies_to": "finding_007",
+          "anchors": [
+            {
+              "anchor_id": "p7_s12_b026",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "We ﬁne-tune the model for 3 epochs with a\nlearning rate of 2e-5 and a batch size of 16."
+            }
+          ]
+        },
+        {
+          "text": "论文报告的是单任务微调结果；多任务微调被作者视为可能进一步提升的方向，而非本文主结果。",
+          "type": "scope",
+          "applies_to": "finding_004; finding_005; finding_007",
+          "anchors": [
+            {
+              "anchor_id": "p15_s19_b064",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "we only report single-task ﬁne-tuning results\nin this paper. A multitask ﬁne-tuning approach could poten-\ntially push the performance even further."
+            }
+          ]
+        },
+        {
+          "text": "所用 TriviaQA-Wiki 段落截取文档开头 400 tokens，并要求至少含一个给定候选答案。",
+          "type": "sample",
+          "applies_to": "finding_005",
+          "anchors": [
+            {
+              "anchor_id": "p7_s11_b015",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "TriviaQA-Wiki formed of the ﬁrst 400 tokens in documents,\nthat contain at least one of the provided possible answers."
+            }
+          ]
+        },
+        {
+          "text": "附加掩码消融中的特征式路线拼接 BERT 最后 4 层作为特征。",
+          "type": "condition",
+          "applies_to": "Feature-based NER",
+          "anchors": [
+            {
+              "anchor_id": "p16_s21_b025",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "we concatenate the last 4 layers of BERT as the\nfeatures"
+            }
+          ]
+        },
+        {
+          "text": "微调超参数按任务选择，并在开发集上选取表现最好的模型。",
+          "type": "condition",
+          "applies_to": "Fine-tuning BERT",
+          "anchors": [
+            {
+              "anchor_id": "p14_s18_b002",
+              "artifact": "document_bert.json",
+              "level": "L1",
+              "quote": "run an exhaustive search over\nthe above parameters and choose the model that\nperforms best on the development set."
+            }
+          ]
+        }
+      ]
+    },
+    "field_notes": {
+      "data": "GLUE、SQuAD v2.0 与 CoNLL-2003 的总规模未在当前可锚定材料中统一报告，故 size 为 null；这不表示这些数据没有规模信息。",
+      "limitations": "仅收录作者明确说明的限制、失配或计算代价；未将读者推断写成作者结论。",
+      "preconditions": "候选扫描仅用于定位；此处保留的条目均已回到对应原文块核实，未采纳断裂或语义不完整的候选文本。"
+    }
+  },
+  "knowledge_points": [
+    {
+      "id": "kp_001",
+      "term": "Bidirectional Encoder Representations from Transformers",
+      "aliases": [
+        "BERT",
+        "来自 Transformer 的双向编码器表示"
+      ],
+      "type": "model",
+      "definition": "从无标注文本预训练深层双向表示的模型，在各层联合利用左右上下文，并可通过增加输出层适配下游任务。",
+      "anchors": [
+        {
+          "anchor_id": "p1_s1_b005",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Bidirectional Encoder Representations from\nTransformers."
+        },
+        {
+          "anchor_id": "p1_s1_b005",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "pre-\ntrain deep bidirectional representations from\nunlabeled text by jointly conditioning on both\nleft and right context in all layers."
+        }
+      ]
+    },
+    {
+      "id": "kp_002",
+      "term": "masked language model",
+      "aliases": [
+        "masked LM",
+        "MLM",
+        "掩码语言模型",
+        "Cloze task"
+      ],
+      "type": "method",
+      "definition": "随机遮掩部分输入词元并预测原词元的预训练目标，使表示能够融合左右上下文；只预测被遮掩位置而非重构整个输入。",
+      "anchors": [
+        {
+          "anchor_id": "p4_s6_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "mask some percentage of the input\ntokens at random, and then predict those masked\ntokens."
+        },
+        {
+          "anchor_id": "p4_s6_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We refer to this procedure as a “masked\nLM” (MLM), although it is often referred to as a\nCloze task"
+        },
+        {
+          "anchor_id": "p4_s6_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we\nonly predict the masked words rather than recon-\nstructing the entire input."
+        }
+      ]
+    },
+    {
+      "id": "kp_003",
+      "term": "Next Sentence Prediction",
+      "aliases": [
+        "NSP",
+        "下一句预测"
+      ],
+      "type": "method",
+      "definition": "判断句对中第二句是第一句的真实下一句还是语料随机句的二分类预训练任务，用于学习句间关系。",
+      "anchors": [
+        {
+          "anchor_id": "p4_s6_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Next Sentence Prediction (NSP)"
+        },
+        {
+          "anchor_id": "p4_s6_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "B is the actual\nnext sentence that follows A (labeled as IsNext)"
+        },
+        {
+          "anchor_id": "p4_s6_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "it is a random sentence from\nthe corpus (labeled as NotNext)"
+        }
+      ]
+    },
+    {
+      "id": "kp_004",
+      "term": "bidirectional Transformer encoder",
+      "aliases": [
+        "Transformer encoder",
+        "双向 Transformer 编码器"
+      ],
+      "type": "architecture",
+      "definition": "BERT 的多层主体架构，通过双向 self-attention 在每个词元表示中利用左右上下文。",
+      "anchors": [
+        {
+          "anchor_id": "p3_s5_b036",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "a multi-layer bidirectional Transformer en-\ncoder"
+        },
+        {
+          "anchor_id": "p3_s5_b039",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the BERT Transformer uses\nbidirectional self-attention"
+        }
+      ]
+    },
+    {
+      "id": "kp_005",
+      "term": "WordPiece embeddings",
+      "aliases": [
+        "WordPiece",
+        "词片嵌入"
+      ],
+      "type": "representation",
+      "definition": "BERT 的子词输入嵌入；本文使用 30,000 token vocabulary，并在该词元化之后实施掩码。",
+      "anchors": [
+        {
+          "anchor_id": "p4_s5_b002",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We use WordPiece embeddings (Wu et al.,\n2016) with a 30,000 token vocabulary."
+        },
+        {
+          "anchor_id": "p13_s18_b037",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The LM masking is\napplied after WordPiece tokenization"
+        }
+      ]
+    },
+    {
+      "id": "kp_006",
+      "term": "[CLS]",
+      "aliases": [
+        "special classification token",
+        "特殊分类词元"
+      ],
+      "type": "token",
+      "definition": "每个输入序列开头的特殊分类词元，其最终隐藏状态作为分类任务的聚合序列表示。",
+      "anchors": [
+        {
+          "anchor_id": "p4_s5_b002",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The ﬁrst\ntoken of every sequence is always a special clas-\nsiﬁcation token ([CLS]). The ﬁnal hidden state\ncorresponding to this token is used as the ag-\ngregate sequence representation for classiﬁcation\ntasks."
+        }
+      ]
+    },
+    {
+      "id": "kp_007",
+      "term": "[SEP]",
+      "aliases": [
+        "special separator token",
+        "特殊分隔词元"
+      ],
+      "type": "token",
+      "definition": "用于分隔非连续文本序列或句对的特殊词元。",
+      "anchors": [
+        {
+          "anchor_id": "p3_s4_b028",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "[SEP] is a special separator token"
+        },
+        {
+          "anchor_id": "p4_s5_b002",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "First, we separate them with a special\ntoken ([SEP])."
+        }
+      ]
+    },
+    {
+      "id": "kp_008",
+      "term": "fine-tuning approach",
+      "aliases": [
+        "fine-tuning",
+        "微调方法"
+      ],
+      "type": "method",
+      "definition": "以预训练参数初始化下游模型，接入任务特定输入输出并用标注数据端到端更新全部参数。",
+      "anchors": [
+        {
+          "anchor_id": "p3_s5_b033",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the BERT model is ﬁrst initialized with\nthe pre-trained parameters, and all of the param-\neters are ﬁne-tuned using labeled data from the\ndownstream tasks."
+        },
+        {
+          "anchor_id": "p5_s7_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "plug in the task-\nspeciﬁc inputs and outputs into BERT"
+        }
+      ]
+    },
+    {
+      "id": "kp_009",
+      "term": "feature-based approach",
+      "aliases": [
+        "feature-based",
+        "特征式方法"
+      ],
+      "type": "method",
+      "definition": "从预训练模型提取固定特征，再将其输入任务特定架构，而不联合微调全部预训练参数。",
+      "anchors": [
+        {
+          "anchor_id": "p9_s16_b003",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the feature-based approach,\nwhere ﬁxed features are extracted from the pre-\ntrained model"
+        },
+        {
+          "anchor_id": "p1_s2_b009",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "uses task-speciﬁc architectures that\ninclude the pre-trained representations as addi-\ntional features."
+        }
+      ]
+    },
+    {
+      "id": "kp_010",
+      "term": "General Language Understanding Evaluation",
+      "aliases": [
+        "GLUE",
+        "通用语言理解评估"
+      ],
+      "type": "benchmark",
+      "definition": "由多样自然语言理解任务组成的基准集合。",
+      "anchors": [
+        {
+          "anchor_id": "p5_s9_b016",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The General Language Understanding Evaluation\n(GLUE) benchmark"
+        },
+        {
+          "anchor_id": "p5_s9_b016",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "a col-\nlection of diverse natural language understanding\ntasks."
+        }
+      ]
+    },
+    {
+      "id": "kp_011",
+      "term": "Stanford Question Answering Dataset",
+      "aliases": [
+        "SQuAD v1.1",
+        "斯坦福问答数据集"
+      ],
+      "type": "dataset",
+      "definition": "包含 100k 个众包问答对的抽取式问答数据集，要求根据问题和 Wikipedia 段落预测答案文本跨度。",
+      "anchors": [
+        {
+          "anchor_id": "p6_s10_b006",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The\nStanford\nQuestion\nAnswering\nDataset\n(SQuAD v1.1) is a collection of 100k crowd-\nsourced question/answer pairs"
+        }
+      ]
+    },
+    {
+      "id": "kp_012",
+      "term": "SQuAD v2.0",
+      "aliases": [
+        "SQuAD 2.0",
+        "斯坦福问答数据集第二版"
+      ],
+      "type": "dataset",
+      "definition": "允许所给段落不存在短答案的 SQuAD 扩展版本。",
+      "anchors": [
+        {
+          "anchor_id": "p7_s11_b013",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The SQuAD 2.0 task extends the SQuAD 1.1\nproblem deﬁnition by allowing for the possibility\nthat no short answer exists in the provided para-\ngraph"
+        }
+      ]
+    },
+    {
+      "id": "kp_013",
+      "term": "Situations With Adversarial Generations",
+      "aliases": [
+        "SWAG",
+        "对抗生成情境数据集"
+      ],
+      "type": "dataset",
+      "definition": "包含 113k 个句对补全样本的接地常识推理数据集，要求从四个候选中选择最合理续写。",
+      "anchors": [
+        {
+          "anchor_id": "p7_s12_b024",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The Situations With Adversarial Generations\n(SWAG) dataset contains 113k sentence-pair com-\npletion examples"
+        },
+        {
+          "anchor_id": "p7_s12_b024",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "choose the most plausible con-\ntinuation among four choices."
+        }
+      ]
+    },
+    {
+      "id": "kp_014",
+      "term": "Left-to-Right",
+      "aliases": [
+        "LTR",
+        "left-to-right LM",
+        "左到右语言模型"
+      ],
+      "type": "method",
+      "definition": "仅利用左侧上下文的标准单向语言模型路线，在本文消融中与 MLM 双向预训练进行对照。",
+      "anchors": [
+        {
+          "anchor_id": "p8_s14_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "A left-context-only model which\nis trained using a standard Left-to-Right (LTR)\nLM, rather than an MLM."
+        }
+      ]
+    },
+    {
+      "id": "kp_015",
+      "term": "Named Entity Recognition",
+      "aliases": [
+        "NER",
+        "命名实体识别"
+      ],
+      "type": "task",
+      "definition": "本文以 CoNLL-2003 数据评估的词元级序列标注任务，用于比较微调与特征式路线。",
+      "anchors": [
+        {
+          "anchor_id": "p9_s16_b004",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "CoNLL-2003 Named\nEntity Recognition (NER) task"
+        },
+        {
+          "anchor_id": "p9_s16_b004",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we for-\nmulate this as a tagging task"
+        }
+      ]
+    },
+    {
+      "id": "kp_016",
+      "term": "Natural Language Inference",
+      "aliases": [
+        "NLI",
+        "自然语言推断"
+      ],
+      "type": "task",
+      "definition": "需要理解两个句子之间关系的下游任务，是作者用于说明 NSP 动机的重要任务类型。",
+      "anchors": [
+        {
+          "anchor_id": "p4_s6_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Natural Language Infer-\nence (NLI) are based on understanding the rela-\ntionship between two sentences"
+        }
+      ]
+    },
+    {
+      "id": "kp_017",
+      "term": "MASK / SAME / RND",
+      "aliases": [
+        "掩码替换策略",
+        "masking strategies"
+      ],
+      "type": "method",
+      "definition": "MLM 目标词元的三类处理：MASK 替换为 [MASK]，SAME 保留原词元，RND 替换为另一随机词元。",
+      "anchors": [
+        {
+          "anchor_id": "p16_s21_b024",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "MASK means that we replace the target token with\nthe [MASK] symbol for MLM; SAME means that\nwe keep the target token as is; RND means that\nwe replace the target token with another random\ntoken."
+        }
+      ]
+    },
+    {
+      "id": "kp_018",
+      "term": "no-answer span",
+      "aliases": [
+        "空答案跨度",
+        "null answer span"
+      ],
+      "type": "representation",
+      "definition": "SQuAD v2.0 中对不可回答问题的表示，将答案起点与终点都置于 [CLS]，并与最佳非空跨度比较得分。",
+      "anchors": [
+        {
+          "anchor_id": "p7_s11_b013",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The SQuAD 2.0 task extends the SQuAD 1.1\nproblem deﬁnition"
+        },
+        {
+          "anchor_id": "p7_s11_b014",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "an-\nswer span with start and end at the [CLS] to-\nken."
+        },
+        {
+          "anchor_id": "p7_s11_b014",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "compare the score of the no-answer span"
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term_id": "kp_001",
+      "term": "Bidirectional Encoder Representations from Transformers",
+      "aliases": [
+        "BERT",
+        "来自 Transformer 的双向编码器表示"
+      ],
+      "type": "model",
+      "anchors": [
+        {
+          "anchor_id": "p1_s1_b005",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Bidirectional Encoder Representations from\nTransformers."
+        },
+        {
+          "anchor_id": "p1_s1_b005",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "pre-\ntrain deep bidirectional representations from\nunlabeled text by jointly conditioning on both\nleft and right context in all layers."
+        }
+      ]
+    },
+    {
+      "term_id": "kp_002",
+      "term": "masked language model",
+      "aliases": [
+        "masked LM",
+        "MLM",
+        "掩码语言模型",
+        "Cloze task"
+      ],
+      "type": "method",
+      "anchors": [
+        {
+          "anchor_id": "p4_s6_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "mask some percentage of the input\ntokens at random, and then predict those masked\ntokens."
+        },
+        {
+          "anchor_id": "p4_s6_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We refer to this procedure as a “masked\nLM” (MLM), although it is often referred to as a\nCloze task"
+        },
+        {
+          "anchor_id": "p4_s6_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we\nonly predict the masked words rather than recon-\nstructing the entire input."
+        }
+      ]
+    },
+    {
+      "term_id": "kp_003",
+      "term": "Next Sentence Prediction",
+      "aliases": [
+        "NSP",
+        "下一句预测"
+      ],
+      "type": "method",
+      "anchors": [
+        {
+          "anchor_id": "p4_s6_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Next Sentence Prediction (NSP)"
+        },
+        {
+          "anchor_id": "p4_s6_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "B is the actual\nnext sentence that follows A (labeled as IsNext)"
+        },
+        {
+          "anchor_id": "p4_s6_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "it is a random sentence from\nthe corpus (labeled as NotNext)"
+        }
+      ]
+    },
+    {
+      "term_id": "kp_004",
+      "term": "bidirectional Transformer encoder",
+      "aliases": [
+        "Transformer encoder",
+        "双向 Transformer 编码器"
+      ],
+      "type": "architecture",
+      "anchors": [
+        {
+          "anchor_id": "p3_s5_b036",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "a multi-layer bidirectional Transformer en-\ncoder"
+        },
+        {
+          "anchor_id": "p3_s5_b039",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the BERT Transformer uses\nbidirectional self-attention"
+        }
+      ]
+    },
+    {
+      "term_id": "kp_005",
+      "term": "WordPiece embeddings",
+      "aliases": [
+        "WordPiece",
+        "词片嵌入"
+      ],
+      "type": "representation",
+      "anchors": [
+        {
+          "anchor_id": "p4_s5_b002",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "We use WordPiece embeddings (Wu et al.,\n2016) with a 30,000 token vocabulary."
+        },
+        {
+          "anchor_id": "p13_s18_b037",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The LM masking is\napplied after WordPiece tokenization"
+        }
+      ]
+    },
+    {
+      "term_id": "kp_006",
+      "term": "[CLS]",
+      "aliases": [
+        "special classification token",
+        "特殊分类词元"
+      ],
+      "type": "token",
+      "anchors": [
+        {
+          "anchor_id": "p4_s5_b002",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The ﬁrst\ntoken of every sequence is always a special clas-\nsiﬁcation token ([CLS]). The ﬁnal hidden state\ncorresponding to this token is used as the ag-\ngregate sequence representation for classiﬁcation\ntasks."
+        }
+      ]
+    },
+    {
+      "term_id": "kp_007",
+      "term": "[SEP]",
+      "aliases": [
+        "special separator token",
+        "特殊分隔词元"
+      ],
+      "type": "token",
+      "anchors": [
+        {
+          "anchor_id": "p3_s4_b028",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "[SEP] is a special separator token"
+        },
+        {
+          "anchor_id": "p4_s5_b002",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "First, we separate them with a special\ntoken ([SEP])."
+        }
+      ]
+    },
+    {
+      "term_id": "kp_008",
+      "term": "fine-tuning approach",
+      "aliases": [
+        "fine-tuning",
+        "微调方法"
+      ],
+      "type": "method",
+      "anchors": [
+        {
+          "anchor_id": "p3_s5_b033",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the BERT model is ﬁrst initialized with\nthe pre-trained parameters, and all of the param-\neters are ﬁne-tuned using labeled data from the\ndownstream tasks."
+        },
+        {
+          "anchor_id": "p5_s7_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "plug in the task-\nspeciﬁc inputs and outputs into BERT"
+        }
+      ]
+    },
+    {
+      "term_id": "kp_009",
+      "term": "feature-based approach",
+      "aliases": [
+        "feature-based",
+        "特征式方法"
+      ],
+      "type": "method",
+      "anchors": [
+        {
+          "anchor_id": "p9_s16_b003",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "the feature-based approach,\nwhere ﬁxed features are extracted from the pre-\ntrained model"
+        },
+        {
+          "anchor_id": "p1_s2_b009",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "uses task-speciﬁc architectures that\ninclude the pre-trained representations as addi-\ntional features."
+        }
+      ]
+    },
+    {
+      "term_id": "kp_010",
+      "term": "General Language Understanding Evaluation",
+      "aliases": [
+        "GLUE",
+        "通用语言理解评估"
+      ],
+      "type": "benchmark",
+      "anchors": [
+        {
+          "anchor_id": "p5_s9_b016",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The General Language Understanding Evaluation\n(GLUE) benchmark"
+        },
+        {
+          "anchor_id": "p5_s9_b016",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "a col-\nlection of diverse natural language understanding\ntasks."
+        }
+      ]
+    },
+    {
+      "term_id": "kp_011",
+      "term": "Stanford Question Answering Dataset",
+      "aliases": [
+        "SQuAD v1.1",
+        "斯坦福问答数据集"
+      ],
+      "type": "dataset",
+      "anchors": [
+        {
+          "anchor_id": "p6_s10_b006",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The\nStanford\nQuestion\nAnswering\nDataset\n(SQuAD v1.1) is a collection of 100k crowd-\nsourced question/answer pairs"
+        }
+      ]
+    },
+    {
+      "term_id": "kp_012",
+      "term": "SQuAD v2.0",
+      "aliases": [
+        "SQuAD 2.0",
+        "斯坦福问答数据集第二版"
+      ],
+      "type": "dataset",
+      "anchors": [
+        {
+          "anchor_id": "p7_s11_b013",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The SQuAD 2.0 task extends the SQuAD 1.1\nproblem deﬁnition by allowing for the possibility\nthat no short answer exists in the provided para-\ngraph"
+        }
+      ]
+    },
+    {
+      "term_id": "kp_013",
+      "term": "Situations With Adversarial Generations",
+      "aliases": [
+        "SWAG",
+        "对抗生成情境数据集"
+      ],
+      "type": "dataset",
+      "anchors": [
+        {
+          "anchor_id": "p7_s12_b024",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The Situations With Adversarial Generations\n(SWAG) dataset contains 113k sentence-pair com-\npletion examples"
+        },
+        {
+          "anchor_id": "p7_s12_b024",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "choose the most plausible con-\ntinuation among four choices."
+        }
+      ]
+    },
+    {
+      "term_id": "kp_014",
+      "term": "Left-to-Right",
+      "aliases": [
+        "LTR",
+        "left-to-right LM",
+        "左到右语言模型"
+      ],
+      "type": "method",
+      "anchors": [
+        {
+          "anchor_id": "p8_s14_b008",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "A left-context-only model which\nis trained using a standard Left-to-Right (LTR)\nLM, rather than an MLM."
+        }
+      ]
+    },
+    {
+      "term_id": "kp_015",
+      "term": "Named Entity Recognition",
+      "aliases": [
+        "NER",
+        "命名实体识别"
+      ],
+      "type": "task",
+      "anchors": [
+        {
+          "anchor_id": "p9_s16_b004",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "CoNLL-2003 Named\nEntity Recognition (NER) task"
+        },
+        {
+          "anchor_id": "p9_s16_b004",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "we for-\nmulate this as a tagging task"
+        }
+      ]
+    },
+    {
+      "term_id": "kp_016",
+      "term": "Natural Language Inference",
+      "aliases": [
+        "NLI",
+        "自然语言推断"
+      ],
+      "type": "task",
+      "anchors": [
+        {
+          "anchor_id": "p4_s6_b010",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "Natural Language Infer-\nence (NLI) are based on understanding the rela-\ntionship between two sentences"
+        }
+      ]
+    },
+    {
+      "term_id": "kp_017",
+      "term": "MASK / SAME / RND",
+      "aliases": [
+        "掩码替换策略",
+        "masking strategies"
+      ],
+      "type": "method",
+      "anchors": [
+        {
+          "anchor_id": "p16_s21_b024",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "MASK means that we replace the target token with\nthe [MASK] symbol for MLM; SAME means that\nwe keep the target token as is; RND means that\nwe replace the target token with another random\ntoken."
+        }
+      ]
+    },
+    {
+      "term_id": "kp_018",
+      "term": "no-answer span",
+      "aliases": [
+        "空答案跨度",
+        "null answer span"
+      ],
+      "type": "representation",
+      "anchors": [
+        {
+          "anchor_id": "p7_s11_b013",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "The SQuAD 2.0 task extends the SQuAD 1.1\nproblem deﬁnition"
+        },
+        {
+          "anchor_id": "p7_s11_b014",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "an-\nswer span with start and end at the [CLS] to-\nken."
+        },
+        {
+          "anchor_id": "p7_s11_b014",
+          "artifact": "document_bert.json",
+          "level": "L1",
+          "quote": "compare the score of the no-answer span"
+        }
+      ]
+    }
+  ],
+  "case_id": "dev-P3-bert",
+  "status": "partial",
+  "status_reason": "Merged available notes with 0 verification errors, 0 excluded batches, and 9 unresolved uncertainty entries.",
+  "input": {
+    "pdf_paths": [
+      "<workspace>\\runs\\P3\\input\\bert.pdf"
+    ],
+    "case_path": "<workspace>\\runs\\P3\\input\\case.json",
+    "task_path": "<workspace>\\runs\\P3\\input\\task.md",
+    "requested_pages": null,
+    "pages": 16,
+    "processed_pages": 16,
+    "has_text_layer": true,
+    "encrypted": false,
+    "scanned": false,
+    "current_pdf": "<workspace>\\runs\\P3\\input\\bert.pdf"
+  },
+  "sources": [
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 1,
+      "block_id": "p1_b001",
+      "bbox": [
+        116.519,
+        70.682,
+        481.027,
+        85.028
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 2,
+      "block_id": "p2_b001",
+      "bbox": [
+        72.0,
+        65.494,
+        290.269,
+        184.797
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 3,
+      "block_id": "p3_b011",
+      "bbox": [
+        458.295,
+        77.656,
+        502.191,
+        84.136
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 4,
+      "block_id": "p4_b001",
+      "bbox": [
+        72.0,
+        65.394,
+        290.269,
+        198.346
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 5,
+      "block_id": "p5_b001_s1",
+      "bbox": [
+        178.041,
+        70.896,
+        190.064,
+        75.709
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 6,
+      "block_id": "p6_b001_s1",
+      "bbox": [
+        75.273,
+        68.303,
+        101.679,
+        77.269
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 7,
+      "block_id": "p7_b001",
+      "bbox": [
+        125.094,
+        66.908,
+        276.286,
+        85.837
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 8,
+      "block_id": "p8_b001_s1",
+      "bbox": [
+        198.098,
+        66.908,
+        226.513,
+        75.874
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 9,
+      "block_id": "p9_b001",
+      "bbox": [
+        72.0,
+        65.494,
+        290.269,
+        252.543
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 10,
+      "block_id": "p10_b001",
+      "bbox": [
+        72.0,
+        64.591,
+        127.544,
+        76.546
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 11,
+      "block_id": "p11_b001",
+      "bbox": [
+        72.0,
+        66.212,
+        290.271,
+        76.174
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 12,
+      "block_id": "p12_b001",
+      "bbox": [
+        82.909,
+        66.038,
+        290.271,
+        109.051
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 13,
+      "block_id": "p13_b001",
+      "bbox": [
+        111.634,
+        67.046,
+        164.484,
+        76.2
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 14,
+      "block_id": "p14_b001",
+      "bbox": [
+        85.019,
+        65.394,
+        272.148,
+        89.953
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 15,
+      "block_id": "p15_b001",
+      "bbox": [
+        182.576,
+        313.817,
+        212.129,
+        324.91
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "artifact": "document_bert.json",
+      "source_path": "<workspace>\\runs\\P3\\input\\bert.pdf",
+      "page": 16,
+      "block_id": "p16_b001",
+      "bbox": [
+        72.0,
+        65.494,
+        122.302,
+        76.403
+      ],
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s1_b005",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s1",
+      "block_id": "p1_b005",
+      "bbox": [
+        89.008,
+        245.819,
+        273.263,
+        423.155
+      ],
+      "quote": "BERT is designed to pre-\ntrain deep bidirectional representations from\nunlabeled text by jointly conditioning on both\nleft and right context in all layers.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s1_b005",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s1",
+      "block_id": "p1_b005",
+      "bbox": [
+        89.008,
+        245.819,
+        273.263,
+        423.155
+      ],
+      "quote": "the pre-trained BERT model can be ﬁne-\ntuned with just one additional output layer\nto create state-of-the-art models for a wide\nrange of tasks",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s1_b006",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s1",
+      "block_id": "p1_b006",
+      "bbox": [
+        89.008,
+        429.259,
+        273.256,
+        546.818
+      ],
+      "quote": "It obtains new state-of-the-art re-\nsults on eleven natural language processing\ntasks, including pushing the GLUE score to\n80.5% (7.7% point absolute improvement),\nMultiNLI accuracy to 86.7% (4.6% absolute\nimprovement), SQuAD v1.1 question answer-\ning Test F1 to 93.2 (1.5 point absolute im-\nprovement) and SQuAD v2.0 Test F1 to 83.1\n(5.1 point absolute improvement).",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s2_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s2",
+      "block_id": "p1_b009",
+      "bbox": [
+        307.276,
+        225.226,
+        525.545,
+        425.824
+      ],
+      "quote": "There are two existing strategies for apply-\ning pre-trained language representations to down-\nstream tasks: feature-based and ﬁne-tuning.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s2_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s2",
+      "block_id": "p1_b010",
+      "bbox": [
+        307.276,
+        428.988,
+        525.545,
+        629.586
+      ],
+      "quote": "The ma-\njor limitation is that standard language models are\nunidirectional, and this limits the choice of archi-\ntectures that can be used during pre-training.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s2_b011",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s2",
+      "block_id": "p1_b011",
+      "bbox": [
+        307.276,
+        632.75,
+        525.545,
+        765.602
+      ],
+      "quote": "BERT alleviates the previously mentioned unidi-\nrectionality constraint by using a “masked lan-\nguage model” (MLM) pre-training objective",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p2_s2_b001",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 2,
+      "section_id": "s2",
+      "block_id": "p2_b001",
+      "bbox": [
+        72.0,
+        65.494,
+        290.269,
+        184.797
+      ],
+      "quote": "Unlike left-to-\nright language model pre-training, the MLM ob-\njective enables the representation to fuse the left\nand the right context, which allows us to pre-\ntrain a deep bidirectional Transformer. In addi-\ntion to the masked language model, we also use\na “next sentence prediction” task that jointly pre-\ntrains text-pair representations.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p2_s2_b003",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 2,
+      "section_id": "s2",
+      "block_id": "p2_b003",
+      "bbox": [
+        74.11,
+        324.469,
+        290.269,
+        416.673
+      ],
+      "quote": "pre-trained representations reduce\nthe need for many heavily-engineered task-\nspeciﬁc architectures.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p2_s3_b008",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 2,
+      "section_id": "s3",
+      "block_id": "p2_b008",
+      "bbox": [
+        72.0,
+        578.553,
+        290.269,
+        765.602
+      ],
+      "quote": "To pre-\ntrain word embedding vectors, left-to-right lan-\nguage modeling objectives have been used",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p2_s3_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 2,
+      "section_id": "s3",
+      "block_id": "p2_b009",
+      "bbox": [
+        307.276,
+        65.494,
+        525.545,
+        211.895
+      ],
+      "quote": "These approaches have been generalized to\ncoarser granularities, such as sentence embed-\ndings",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p2_s3_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 2,
+      "section_id": "s3",
+      "block_id": "p2_b010",
+      "bbox": [
+        307.276,
+        216.217,
+        525.547,
+        511.659
+      ],
+      "quote": "They extract\ncontext-sensitive features from a left-to-right and a\nright-to-left language model. The contextual rep-\nresentation of each token is the concatenation of\nthe left-to-right and right-to-left representations.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p2_s3_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 2,
+      "section_id": "s3",
+      "block_id": "p2_b010",
+      "bbox": [
+        307.276,
+        216.217,
+        525.547,
+        511.659
+      ],
+      "quote": "Similar to ELMo, their model is\nfeature-based and not deeply bidirectional.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p2_s4_b013",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 2,
+      "section_id": "s4",
+      "block_id": "p2_b013",
+      "bbox": [
+        307.276,
+        605.651,
+        525.545,
+        765.602
+      ],
+      "quote": "sentence or document encoders\nwhich produce contextual token representations\nhave been pre-trained from unlabeled text and\nﬁne-tuned for a supervised downstream task",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p2_s4_b013",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 2,
+      "section_id": "s4",
+      "block_id": "p2_b013",
+      "bbox": [
+        307.276,
+        605.651,
+        525.545,
+        765.602
+      ],
+      "quote": "The advantage of these approaches\nis that few parameters need to be learned from\nscratch.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p3_s4_b028",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 3,
+      "section_id": "s4",
+      "block_id": "p3_b028",
+      "bbox": [
+        72.0,
+        259.056,
+        525.547,
+        316.84
+      ],
+      "quote": "Apart from output layers, the same architec-\ntures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initialize\nmodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p3_s4_b031",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 3,
+      "section_id": "s4",
+      "block_id": "p3_b031",
+      "bbox": [
+        72.0,
+        409.5,
+        290.269,
+        528.803
+      ],
+      "quote": "There has also been work showing effective trans-\nfer from supervised tasks with large datasets",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p3_s5_b033",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 3,
+      "section_id": "s5",
+      "block_id": "p3_b033",
+      "bbox": [
+        72.0,
+        564.654,
+        290.269,
+        738.153
+      ],
+      "quote": "There are two steps in our\nframework: pre-training and ﬁne-tuning.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p3_s5_b038",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 3,
+      "section_id": "s5",
+      "block_id": "p3_b038",
+      "bbox": [
+        307.276,
+        567.691,
+        525.548,
+        619.248
+      ],
+      "quote": "BERTBASE (L=12, H=768, A=12, Total Param-\neters=110M) and BERTLARGE (L=24, H=1024,\nA=16, Total Parameters=340M).",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p3_s5_b039",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 3,
+      "section_id": "s5",
+      "block_id": "p3_b039",
+      "bbox": [
+        307.276,
+        622.54,
+        525.548,
+        701.195
+      ],
+      "quote": "the BERT Transformer uses\nbidirectional self-attention, while the GPT Trans-\nformer uses constrained self-attention where every\ntoken can only attend to context to its left.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s5_b002",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s5",
+      "block_id": "p4_b002",
+      "bbox": [
+        72.0,
+        201.518,
+        290.273,
+        416.907
+      ],
+      "quote": "We use WordPiece embeddings (Wu et al.,\n2016) with a 30,000 token vocabulary. The ﬁrst\ntoken of every sequence is always a special clas-\nsiﬁcation token ([CLS]).",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s5_b002",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s5",
+      "block_id": "p4_b002",
+      "bbox": [
+        72.0,
+        201.518,
+        290.273,
+        416.907
+      ],
+      "quote": "First, we separate them with a special\ntoken ([SEP]). Second, we add a learned embed-\nding to every token indicating whether it belongs\nto sentence A or sentence B.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s5_b003",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s5",
+      "block_id": "p4_b003",
+      "bbox": [
+        72.0,
+        418.837,
+        290.269,
+        470.393
+      ],
+      "quote": "its input representation is\nconstructed by summing the corresponding token,\nsegment, and position embeddings.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b008",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b008",
+      "bbox": [
+        307.276,
+        65.494,
+        525.545,
+        252.543
+      ],
+      "quote": "In all of our\nexperiments, we mask 15% of all WordPiece to-\nkens in each sequence at random.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b009",
+      "bbox": [
+        307.276,
+        255.183,
+        525.549,
+        455.781
+      ],
+      "quote": "If the i-th token is chosen, we replace\nthe i-th token with (1) the [MASK] token 80% of\nthe time (2) a random token 10% of the time (3)\nthe unchanged i-th token 10% of the time.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b009",
+      "bbox": [
+        307.276,
+        255.183,
+        525.549,
+        455.781
+      ],
+      "quote": "we\nare creating a mismatch between pre-training and\nﬁne-tuning, since the [MASK] token does not ap-\npear during ﬁne-tuning.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b010",
+      "bbox": [
+        307.276,
+        471.124,
+        525.546,
+        726.018
+      ],
+      "quote": "50% of the time B is the actual\nnext sentence that follows A (labeled as IsNext),\nand 50% of the time it is a random sentence from\nthe corpus (labeled as NotNext).",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s6_b007",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s6",
+      "block_id": "p5_b007",
+      "bbox": [
+        72.0,
+        320.119,
+        290.269,
+        466.619
+      ],
+      "quote": "For the pre-training corpus we\nuse the BooksCorpus (800M words) (Zhu et al.,\n2015) and English Wikipedia (2,500M words).\nFor Wikipedia we extract only the text passages\nand ignore lists, tables, and headers.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s6_b007",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s6",
+      "block_id": "p5_b007",
+      "bbox": [
+        72.0,
+        320.119,
+        290.269,
+        466.619
+      ],
+      "quote": "It is criti-\ncal to use a document-level corpus rather than a\nshufﬂed sentence-level corpus",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s7_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s7",
+      "block_id": "p5_b009",
+      "bbox": [
+        72.0,
+        496.997,
+        290.269,
+        670.496
+      ],
+      "quote": "encoding a concatenated text\npair with self-attention effectively includes bidi-\nrectional cross attention between two sentences.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s7_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s7",
+      "block_id": "p5_b010",
+      "bbox": [
+        72.0,
+        673.398,
+        290.271,
+        765.602
+      ],
+      "quote": "For each task, we simply plug in the task-\nspeciﬁc inputs and outputs into BERT and ﬁne-\ntune all the parameters end-to-end.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s7_b011",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s7",
+      "block_id": "p5_b011",
+      "bbox": [
+        307.276,
+        227.522,
+        525.545,
+        322.362
+      ],
+      "quote": "the token rep-\nresentations are fed into an output layer for token-\nlevel tasks",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s7_b012",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s7",
+      "block_id": "p5_b012",
+      "bbox": [
+        307.276,
+        325.002,
+        525.545,
+        430.756
+      ],
+      "quote": "All of the results in the pa-\nper can be replicated in at most 1 hour on a sin-\ngle Cloud TPU, or a few hours on a GPU, starting\nfrom the exact same pre-trained model.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s8_b014",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s8",
+      "block_id": "p5_b014",
+      "bbox": [
+        307.276,
+        463.242,
+        525.545,
+        487.7
+      ],
+      "quote": "In this section, we present BERT ﬁne-tuning re-\nsults on 11 NLP tasks.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s9_b017",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s9",
+      "block_id": "p5_b017",
+      "bbox": [
+        307.276,
+        583.757,
+        525.549,
+        716.609
+      ],
+      "quote": "use the ﬁnal hid-\nden vector C ∈RH corresponding to the ﬁrst\ninput token ([CLS]) as the aggregate representa-\ntion. The only new parameters introduced during\nﬁne-tuning are classiﬁcation layer weights",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p6_s9_p6_b001_s25",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 6,
+      "section_id": "s9",
+      "block_id": "p6_b001_s25",
+      "bbox": [
+        176.39,
+        140.748,
+        287.663,
+        149.715
+      ],
+      "quote": "86.7/85.9\n72.1\n92.7",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p6_s9_p6_b001_s27",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 6,
+      "section_id": "s9",
+      "block_id": "p6_b001_s27",
+      "bbox": [
+        424.481,
+        140.748,
+        514.674,
+        149.715
+      ],
+      "quote": "89.3\n70.1\n82.1",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p6_s9_b002",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 6,
+      "section_id": "s9",
+      "block_id": "p6_b002",
+      "bbox": [
+        72.0,
+        164.744,
+        525.547,
+        222.527
+      ],
+      "quote": "The “Average” column is slightly different\nthan the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single-\nmodel, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and\naccuracy scores are reported for the other tasks.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p6_s10_b006",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 6,
+      "section_id": "s10",
+      "block_id": "p6_b006",
+      "bbox": [
+        72.0,
+        661.571,
+        290.269,
+        713.128
+      ],
+      "quote": "(SQuAD v1.1) is a collection of 100k crowd-\nsourced question/answer pairs",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p6_s9_b013",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 6,
+      "section_id": "s9",
+      "block_id": "p6_b013",
+      "bbox": [
+        307.276,
+        530.186,
+        525.545,
+        663.037
+      ],
+      "quote": "We therefore use modest data augmentation in\nour system by ﬁrst ﬁne-tuning on TriviaQA",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s10_p7_b004_s8",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s10",
+      "block_id": "p7_b004_s8",
+      "bbox": [
+        82.871,
+        212.772,
+        279.397,
+        232.779
+      ],
+      "quote": "84.2 91.1 85.1 91.8\nBERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s10_b011",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s10",
+      "block_id": "p7_b011",
+      "bbox": [
+        72.0,
+        494.297,
+        290.269,
+        518.755
+      ],
+      "quote": "tuning data, we only lose 0.1-0.4 F1, still outper-\nforming all existing systems by a wide margin.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s11_b013",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s11",
+      "block_id": "p7_b013",
+      "bbox": [
+        72.0,
+        550.449,
+        290.269,
+        602.005
+      ],
+      "quote": "allowing for the possibility\nthat no short answer exists in the provided para-\ngraph",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s11_b014",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s11",
+      "block_id": "p7_b014",
+      "bbox": [
+        72.0,
+        605.148,
+        290.27,
+        724.451
+      ],
+      "quote": "We treat ques-\ntions that do not have an answer as having an an-\nswer span with start and end at the [CLS] to-\nken.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s11_b014",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s11",
+      "block_id": "p7_b014",
+      "bbox": [
+        72.0,
+        605.148,
+        290.27,
+        724.451
+      ],
+      "quote": "For prediction, we\ncompare the score of the no-answer span",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s1_b006",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s1",
+      "block_id": "p1_b006",
+      "bbox": [
+        89.008,
+        429.259,
+        273.256,
+        546.818
+      ],
+      "quote": "SQuAD v2.0 Test F1 to 83.1\n(5.1 point absolute improvement).",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s12_b024",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s12",
+      "block_id": "p7_b024",
+      "bbox": [
+        307.276,
+        434.657,
+        525.545,
+        513.312
+      ],
+      "quote": "(SWAG) dataset contains 113k sentence-pair com-\npletion examples",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s12_b025",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s12",
+      "block_id": "p7_b025",
+      "bbox": [
+        307.276,
+        516.503,
+        525.545,
+        622.256
+      ],
+      "quote": "we\nconstruct four input sequences, each containing\nthe concatenation of the given sentence",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s12_b026",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s12",
+      "block_id": "p7_b026",
+      "bbox": [
+        307.276,
+        625.447,
+        525.545,
+        690.553
+      ],
+      "quote": "We ﬁne-tune the model for 3 epochs with a\nlearning rate of 2e-5 and a batch size of 16.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s12_b026",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s12",
+      "block_id": "p7_b026",
+      "bbox": [
+        307.276,
+        625.447,
+        525.545,
+        690.553
+      ],
+      "quote": "BERTLARGE out-\nperforms the authors’ baseline ESIM+ELMo sys-\ntem by +27.1% and OpenAI GPT by 8.3%.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s11_b018",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s11",
+      "block_id": "p7_b018",
+      "bbox": [
+        349.748,
+        117.713,
+        480.829,
+        136.916
+      ],
+      "quote": "BERTBASE\n81.6\n-\nBERTLARGE\n86.6 86.3",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s13_b028",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s13",
+      "block_id": "p7_b028",
+      "bbox": [
+        307.276,
+        727.594,
+        525.545,
+        765.602
+      ],
+      "quote": "we perform ablation experiments\nover a number of facets of BERT in order to better\nunderstand their relative importance.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s13_b004",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s13",
+      "block_id": "p8_b004",
+      "bbox": [
+        72.0,
+        155.477,
+        290.273,
+        237.171
+      ],
+      "quote": "“No NSP” is trained without\nthe next sentence prediction task. “LTR & No NSP” is\ntrained as a left-to-right LM without the next sentence\nprediction",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s13_b004",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s13",
+      "block_id": "p8_b004",
+      "bbox": [
+        72.0,
+        155.477,
+        290.273,
+        237.171
+      ],
+      "quote": "“+ BiLSTM” adds a ran-\ndomly initialized BiLSTM on top of the “LTR + No\nNSP” model during ﬁne-tuning.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s14_b007",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s14",
+      "block_id": "p8_b007",
+      "bbox": [
+        72.0,
+        310.119,
+        290.269,
+        376.169
+      ],
+      "quote": "using exactly the same pre-\ntraining data, ﬁne-tuning scheme, and hyperpa-\nrameters as BERTBASE",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s14_b008",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s14",
+      "block_id": "p8_b008",
+      "bbox": [
+        72.0,
+        386.269,
+        290.269,
+        559.868
+      ],
+      "quote": "The left-only constraint\nwas also applied at ﬁne-tuning, because removing\nit introduced a pre-train/ﬁne-tune mismatch that\ndegraded downstream performance.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s14_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s14",
+      "block_id": "p8_b009",
+      "bbox": [
+        72.0,
+        563.756,
+        290.269,
+        669.51
+      ],
+      "quote": "removing NSP\nhurts performance signiﬁcantly on QNLI, MNLI,\nand SQuAD 1.1.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s14_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s14",
+      "block_id": "p8_b009",
+      "bbox": [
+        72.0,
+        563.756,
+        290.269,
+        669.51
+      ],
+      "quote": "The LTR\nmodel performs worse than the MLM model on all\ntasks, with large drops on MRPC and SQuAD.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s14_b011",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s14",
+      "block_id": "p8_b011",
+      "bbox": [
+        307.276,
+        65.494,
+        525.545,
+        103.502
+      ],
+      "quote": "results are still far worse than those of the pre-\ntrained bidirectional models. The BiLSTM hurts\nperformance on the GLUE tasks.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s14_b012",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s14",
+      "block_id": "p8_b012",
+      "bbox": [
+        307.276,
+        107.624,
+        525.545,
+        240.476
+      ],
+      "quote": "this it is strictly less powerful\nthan a deep bidirectional model, since it can use\nboth left and right context at every layer.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s15_b014",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s15",
+      "block_id": "p8_b014",
+      "bbox": [
+        307.276,
+        277.506,
+        525.545,
+        356.161
+      ],
+      "quote": "while otherwise\nusing the same hyperparameters and training pro-\ncedure as described previously.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s15_b015",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s15",
+      "block_id": "p8_b015",
+      "bbox": [
+        307.276,
+        360.284,
+        525.545,
+        615.078
+      ],
+      "quote": "we report the average Dev\nSet accuracy from 5 random restarts of ﬁne-tuning.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s15_b015",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s15",
+      "block_id": "p8_b015",
+      "bbox": [
+        307.276,
+        360.284,
+        525.545,
+        615.078
+      ],
+      "quote": "larger models lead to a strict ac-\ncuracy improvement across all four datasets, even\nfor MRPC which only has 3,600 labeled train-\ning examples",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s15_b015",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s15",
+      "block_id": "p8_b015",
+      "bbox": [
+        307.276,
+        360.284,
+        525.545,
+        615.078
+      ],
+      "quote": "BERTBASE\ncontains 110M parameters and BERTLARGE con-\ntains 340M parameters.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s15_b016",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s15",
+      "block_id": "p8_b016",
+      "bbox": [
+        307.276,
+        619.201,
+        525.545,
+        765.602
+      ],
+      "quote": "scaling to extreme model sizes also\nleads to large improvements on very small scale\ntasks, provided that the model has been sufﬁ-\nciently pre-trained.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s15_b001",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s15",
+      "block_id": "p9_b001",
+      "bbox": [
+        72.0,
+        65.494,
+        290.269,
+        252.543
+      ],
+      "quote": "when the\nmodel is ﬁne-tuned directly on the downstream\ntasks and uses only a very small number of ran-\ndomly initialized additional parameters, the task-\nspeciﬁc models can beneﬁt from the larger, more\nexpressive pre-trained representations",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b003",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b003",
+      "bbox": [
+        72.0,
+        285.546,
+        290.269,
+        472.594
+      ],
+      "quote": "the feature-based approach,\nwhere ﬁxed features are extracted from the pre-\ntrained model, has certain advantages.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b004",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b004",
+      "bbox": [
+        72.0,
+        475.978,
+        290.269,
+        581.731
+      ],
+      "quote": "we\nuse a case-preserving WordPiece model, and we\ninclude the maximal document context provided\nby the data.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b004",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b004",
+      "bbox": [
+        72.0,
+        475.978,
+        290.269,
+        581.731
+      ],
+      "quote": "we for-\nmulate this as a tagging task but do not use a CRF",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_p9_b014_s10",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b014_s10",
+      "bbox": [
+        461.68,
+        202.891,
+        504.037,
+        211.857
+      ],
+      "quote": "96.1\n-",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_p9_b012_s2",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b012_s2",
+      "bbox": [
+        461.678,
+        127.676,
+        510.392,
+        136.642
+      ],
+      "quote": "96.6\n92.8",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_p9_b012_s4",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b012_s4",
+      "bbox": [
+        461.678,
+        137.638,
+        510.392,
+        146.604
+      ],
+      "quote": "96.4\n92.4",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b015",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b015",
+      "bbox": [
+        307.276,
+        236.17,
+        525.547,
+        281.998
+      ],
+      "quote": "The reported Dev and Test scores are averaged over\n5 random restarts using those hyperparameters.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s17_b020",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s17",
+      "block_id": "p9_b020",
+      "bbox": [
+        307.276,
+        619.201,
+        525.545,
+        752.052
+      ],
+      "quote": "Our major contribution is further general-\nizing these ﬁndings to deep bidirectional architec-\ntures, allowing the same pre-trained model to suc-\ncessfully tackle a broad set of NLP tasks.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s17_b020",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s17",
+      "block_id": "p9_b020",
+      "bbox": [
+        307.276,
+        619.201,
+        525.545,
+        752.052
+      ],
+      "quote": "rich, unsupervised pre-training is an integral\npart of many language understanding systems.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p12_s18_b021",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 12,
+      "section_id": "s18",
+      "block_id": "p12_b021",
+      "bbox": [
+        82.909,
+        716.849,
+        281.138,
+        727.758
+      ],
+      "quote": "We organize the appendix into three sections:",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p13_s18_b037",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 13,
+      "section_id": "s18",
+      "block_id": "p13_b037",
+      "bbox": [
+        72.0,
+        537.538,
+        290.269,
+        724.587
+      ],
+      "quote": "They are sampled such that the com-\nbined length is ≤512 tokens. The LM masking is\napplied after WordPiece tokenization with a uni-\nform masking rate of 15%",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p13_s18_b038",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 13,
+      "section_id": "s18",
+      "block_id": "p13_b038",
+      "bbox": [
+        72.0,
+        727.594,
+        290.269,
+        765.602
+      ],
+      "quote": "We train with batch size of 256 sequences (256\nsequences * 512 tokens = 128,000 tokens/batch)\nfor 1,000,000 steps",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p13_s18_b039",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 13,
+      "section_id": "s18",
+      "block_id": "p13_b039",
+      "bbox": [
+        307.276,
+        265.039,
+        525.547,
+        411.44
+      ],
+      "quote": "We\nuse Adam with learning rate of 1e-4, β1 = 0.9,\nβ2 = 0.999, L2 weight decay of 0.01, learning\nrate warmup over the ﬁrst 10,000 steps, and linear\ndecay of the learning rate. We use a dropout prob-\nability of 0.1 on all layers.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p13_s18_b044",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 13,
+      "section_id": "s18",
+      "block_id": "p13_b044",
+      "bbox": [
+        320.295,
+        714.124,
+        409.744,
+        725.133
+      ],
+      "quote": "• Batch size: 16, 32",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p14_s18_b001",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 14,
+      "section_id": "s18",
+      "block_id": "p14_b001",
+      "bbox": [
+        85.019,
+        65.394,
+        272.148,
+        89.953
+      ],
+      "quote": "• Learning rate (Adam): 5e-5, 3e-5, 2e-5\n• Number of epochs: 2, 3, 4",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p14_s18_b002",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 14,
+      "section_id": "s18",
+      "block_id": "p14_b002",
+      "bbox": [
+        72.0,
+        103.596,
+        290.269,
+        195.8
+      ],
+      "quote": "large data sets (e.g.,\n100k+ labeled training examples) were far less\nsensitive to hyperparameter choice than small data\nsets.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p13_s18_b028",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 13,
+      "section_id": "s18",
+      "block_id": "p13_b028",
+      "bbox": [
+        72.0,
+        265.039,
+        290.269,
+        330.145
+      ],
+      "quote": "MLM does converge marginally slower than a left-\nto-right model (which predicts every token), but\nthe empirical improvements of the MLM model\nfar outweigh the increased training cost.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p13_s18_b027",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 13,
+      "section_id": "s18",
+      "block_id": "p13_b027",
+      "bbox": [
+        72.0,
+        183.465,
+        525.547,
+        241.248
+      ],
+      "quote": "Among the three, only BERT representations are jointly\nconditioned on both left and right context in all layers. In addition to the architecture differences, BERT and\nOpenAI GPT are ﬁne-tuning approaches, while ELMo is a feature-based approach.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p14_s18_b005",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 14,
+      "section_id": "s18",
+      "block_id": "p14_b005",
+      "bbox": [
+        72.0,
+        348.187,
+        290.269,
+        508.137
+      ],
+      "quote": "we do note that there are several other differences\nbetween how BERT and GPT were trained:",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p14_s18_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 14,
+      "section_id": "s18",
+      "block_id": "p14_b010",
+      "bbox": [
+        307.276,
+        65.494,
+        525.545,
+        130.6
+      ],
+      "quote": "the majority of the improvements\nare in fact coming from the two pre-training tasks\nand the bidirectionality they enable.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p14_s19_b016",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 14,
+      "section_id": "s19",
+      "block_id": "p14_b016",
+      "bbox": [
+        307.276,
+        497.305,
+        525.545,
+        576.06
+      ],
+      "quote": "Given a pair of\nsentences, the goal is to predict whether the sec-\nond sentence is an entailment, contradiction, or\nneutral with respect to the ﬁrst one.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p14_s19_b017",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 14,
+      "section_id": "s19",
+      "block_id": "p14_b017",
+      "bbox": [
+        307.276,
+        585.302,
+        525.545,
+        636.958
+      ],
+      "quote": "the goal is to determine if two\nquestions asked on Quora are semantically equiv-\nalent",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p15_s19_b056",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 15,
+      "section_id": "s19",
+      "block_id": "p15_b056",
+      "bbox": [
+        172.417,
+        453.436,
+        425.128,
+        463.399
+      ],
+      "quote": "Figure 4: Illustrations of Fine-tuning BERT on Different Tasks.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p15_s19_b063",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 15,
+      "section_id": "s19",
+      "block_id": "p15_b063",
+      "bbox": [
+        307.276,
+        573.809,
+        525.545,
+        693.211
+      ],
+      "quote": "The GLUE webpage notes that there are issues\nwith the construction of this dataset",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p15_s19_b063",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 15,
+      "section_id": "s19",
+      "block_id": "p15_b063",
+      "bbox": [
+        307.276,
+        573.809,
+        525.545,
+        693.211
+      ],
+      "quote": "We therefore ex-\nclude this set to be fair to OpenAI GPT.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p15_s19_b064",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 15,
+      "section_id": "s19",
+      "block_id": "p15_b064",
+      "bbox": [
+        307.276,
+        703.899,
+        525.545,
+        754.257
+      ],
+      "quote": "we only report single-task ﬁne-tuning results\nin this paper. A multitask ﬁne-tuning approach could poten-\ntially push the performance even further. For example, we\ndid observe substantial improvements on RTE from multi-\ntask training with MNLI.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p16_s19_b004",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 16,
+      "section_id": "s19",
+      "block_id": "p16_b004",
+      "bbox": [
+        72.0,
+        132.604,
+        290.269,
+        184.16
+      ],
+      "quote": "Figure 5 presents MNLI Dev accuracy after ﬁne-\ntuning from a checkpoint that has been pre-trained\nfor k steps.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p16_s20_b005_h01",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 16,
+      "section_id": "s20",
+      "block_id": "p16_b005_h01",
+      "bbox": [
+        93.818,
+        199.575,
+        290.273,
+        291.779
+      ],
+      "quote": "Does BERT really need such\na large amount of pre-training (128,000\nwords/batch * 1,000,000 steps) to achieve\nhigh ﬁne-tuning accuracy?\nAnswer: Yes, BERTBASE achieves almost\n1.0% additional accuracy on MNLI when\ntrained on 1M steps compared to 500k steps.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p16_s21_b006_h01",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 16,
+      "section_id": "s21",
+      "block_id": "p16_b006_h01",
+      "bbox": [
+        93.818,
+        319.435,
+        290.269,
+        425.188
+      ],
+      "quote": "slower than LTR pre-training, since only 15%\nof words are predicted in each batch rather\nthan every word?\nAnswer: The MLM model does converge\nslightly slower than the LTR model. How-\never, in terms of absolute accuracy the MLM\nmodel begins to outperform the LTR model\nalmost immediately.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p16_s21_b019",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 16,
+      "section_id": "s21",
+      "block_id": "p16_b019",
+      "bbox": [
+        307.276,
+        65.494,
+        525.545,
+        198.346
+      ],
+      "quote": "We report the\nDev results for both MNLI and NER. For NER,\nwe report both ﬁne-tuning and feature-based ap-\nproaches",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p16_s21_b024",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 16,
+      "section_id": "s21",
+      "block_id": "p16_b024",
+      "bbox": [
+        307.276,
+        359.651,
+        525.545,
+        438.306
+      ],
+      "quote": "MASK means that we replace the target token with\nthe [MASK] symbol for MLM; SAME means that\nwe keep the target token as is; RND means that\nwe replace the target token with another random\ntoken.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p16_s21_b025",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 16,
+      "section_id": "s21",
+      "block_id": "p16_b025",
+      "bbox": [
+        307.276,
+        440.946,
+        525.545,
+        546.699
+      ],
+      "quote": "For the feature-based approach,\nwe concatenate the last 4 layers of BERT as the\nfeatures",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p16_s21_b026",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 16,
+      "section_id": "s21",
+      "block_id": "p16_b026",
+      "bbox": [
+        307.276,
+        549.34,
+        525.545,
+        641.544
+      ],
+      "quote": "ﬁne-tuning is\nsurprisingly robust to different masking strategies.\nHowever, as expected, using only the MASK strat-\negy was problematic when applying the feature-\nbased approach to NER. Interestingly, using only\nthe RND strategy performs much worse than our\nstrategy as well.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p16_s21_b019",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 16,
+      "section_id": "s21",
+      "block_id": "p16_b019",
+      "bbox": [
+        307.276,
+        65.494,
+        525.545,
+        198.346
+      ],
+      "quote": "the purpose of the masking strategies\nis to reduce the mismatch between pre-training\nand ﬁne-tuning",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p2_s2_b001",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 2,
+      "section_id": "s2",
+      "block_id": "p2_b001",
+      "bbox": [
+        72.0,
+        65.494,
+        290.269,
+        184.797
+      ],
+      "quote": "the MLM ob-\njective enables the representation to fuse the left\nand the right context, which allows us to pre-\ntrain a deep bidirectional Transformer.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s9_b016",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s9",
+      "block_id": "p5_b016",
+      "bbox": [
+        307.276,
+        516.011,
+        525.545,
+        581.117
+      ],
+      "quote": "The General Language Understanding Evaluation\n(GLUE) benchmark",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p6_s9_b002",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 6,
+      "section_id": "s9",
+      "block_id": "p6_b002",
+      "bbox": [
+        72.0,
+        164.744,
+        525.547,
+        222.527
+      ],
+      "quote": "The “Average” column is slightly different\nthan the ofﬁcial GLUE score, since we exclude the problematic WNLI set.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s11_b013",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s11",
+      "block_id": "p7_b013",
+      "bbox": [
+        72.0,
+        550.449,
+        290.269,
+        602.005
+      ],
+      "quote": "The SQuAD 2.0 task extends the SQuAD 1.1\nproblem deﬁnition by allowing for the possibility\nthat no short answer exists in the provided para-\ngraph",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s12_b024",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s12",
+      "block_id": "p7_b024",
+      "bbox": [
+        307.276,
+        434.657,
+        525.545,
+        513.312
+      ],
+      "quote": "(SWAG) dataset contains 113k sentence-pair com-\npletion examples that evaluate grounded common-\nsense inference",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s12_b024",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s12",
+      "block_id": "p7_b024",
+      "bbox": [
+        307.276,
+        434.657,
+        525.545,
+        513.312
+      ],
+      "quote": "the task is to choose the most plausible con-\ntinuation among four choices.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b004",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b004",
+      "bbox": [
+        72.0,
+        475.978,
+        290.269,
+        581.731
+      ],
+      "quote": "applying BERT to the CoNLL-2003 Named\nEntity Recognition (NER) task",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b009",
+      "bbox": [
+        307.276,
+        255.183,
+        525.549,
+        455.781
+      ],
+      "quote": "The training data generator\nchooses 15% of the token positions at random for\nprediction.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b009",
+      "bbox": [
+        307.276,
+        255.183,
+        525.549,
+        455.781
+      ],
+      "quote": "(1) the [MASK] token 80% of\nthe time (2) a random token 10% of the time (3)\nthe unchanged i-th token 10% of the time.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s6_b007",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s6",
+      "block_id": "p5_b007",
+      "bbox": [
+        72.0,
+        320.119,
+        290.269,
+        466.619
+      ],
+      "quote": "BooksCorpus (800M words)",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s6_b007",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s6",
+      "block_id": "p5_b007",
+      "bbox": [
+        72.0,
+        320.119,
+        290.269,
+        466.619
+      ],
+      "quote": "English Wikipedia (2,500M words)",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p3_s5_b036",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 3,
+      "section_id": "s5",
+      "block_id": "p3_b036",
+      "bbox": [
+        307.276,
+        377.25,
+        525.549,
+        523.751
+      ],
+      "quote": "BERT’s model architec-\nture is a multi-layer bidirectional Transformer en-\ncoder",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s5_b003",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s5",
+      "block_id": "p4_b003",
+      "bbox": [
+        72.0,
+        418.837,
+        290.269,
+        470.393
+      ],
+      "quote": "summing the corresponding token,\nsegment, and position embeddings.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s7_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s7",
+      "block_id": "p5_b010",
+      "bbox": [
+        72.0,
+        673.398,
+        290.271,
+        765.602
+      ],
+      "quote": "we simply plug in the task-\nspeciﬁc inputs and outputs into BERT and ﬁne-\ntune all the parameters end-to-end.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s7_b011",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s7",
+      "block_id": "p5_b011",
+      "bbox": [
+        307.276,
+        227.522,
+        525.545,
+        322.362
+      ],
+      "quote": "the [CLS] representation is fed\ninto an output layer for classiﬁcation",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s11_b013",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s11",
+      "block_id": "p7_b013",
+      "bbox": [
+        72.0,
+        550.449,
+        290.269,
+        602.005
+      ],
+      "quote": "The SQuAD 2.0 task extends the SQuAD 1.1\nproblem deﬁnition",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s11_b014",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s11",
+      "block_id": "p7_b014",
+      "bbox": [
+        72.0,
+        605.148,
+        290.27,
+        724.451
+      ],
+      "quote": "compare the score of the no-answer span",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b004",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b004",
+      "bbox": [
+        72.0,
+        475.978,
+        290.269,
+        581.731
+      ],
+      "quote": "CoNLL-2003 Named\nEntity Recognition (NER) task",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b003",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b003",
+      "bbox": [
+        72.0,
+        285.546,
+        290.269,
+        472.594
+      ],
+      "quote": "ﬁxed features are extracted from the pre-\ntrained model",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b004",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b004",
+      "bbox": [
+        72.0,
+        475.978,
+        290.269,
+        581.731
+      ],
+      "quote": "case-preserving WordPiece model",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b004",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b004",
+      "bbox": [
+        72.0,
+        475.978,
+        290.269,
+        581.731
+      ],
+      "quote": "maximal document context provided\nby the data",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s15_b015",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s15",
+      "block_id": "p8_b015",
+      "bbox": [
+        307.276,
+        360.284,
+        525.545,
+        615.078
+      ],
+      "quote": "average Dev\nSet accuracy from 5 random restarts",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s15_b016",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s15",
+      "block_id": "p8_b016",
+      "bbox": [
+        307.276,
+        619.201,
+        525.545,
+        765.602
+      ],
+      "quote": "provided that the model has been sufﬁ-\nciently pre-trained.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p6_s9_b002",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 6,
+      "section_id": "s9",
+      "block_id": "p6_b002",
+      "bbox": [
+        72.0,
+        164.744,
+        525.547,
+        222.527
+      ],
+      "quote": "Table 1: GLUE Test results, scored by the evaluation server",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s1_b006",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s1",
+      "block_id": "p1_b006",
+      "bbox": [
+        89.008,
+        429.259,
+        273.256,
+        546.818
+      ],
+      "quote": "SQuAD v1.1 question answer-\ning Test F1 to 93.2 (1.5 point absolute im-\nprovement) and SQuAD v2.0 Test F1 to 83.1\n(5.1 point absolute improvement).",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p6_s9_b013",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 6,
+      "section_id": "s9",
+      "block_id": "p6_b013",
+      "bbox": [
+        307.276,
+        530.186,
+        525.545,
+        663.037
+      ],
+      "quote": "ﬁrst ﬁne-tuning on TriviaQA",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b015",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b015",
+      "bbox": [
+        307.276,
+        236.17,
+        525.547,
+        281.998
+      ],
+      "quote": "averaged over\n5 random restarts using those hyperparameters.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s11_b018",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s11",
+      "block_id": "p7_b018",
+      "bbox": [
+        349.748,
+        117.713,
+        480.829,
+        136.916
+      ],
+      "quote": "BERTLARGE\n86.6 86.3",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b009",
+      "bbox": [
+        307.276,
+        255.183,
+        525.549,
+        455.781
+      ],
+      "quote": "a downside is that we\nare creating a mismatch between pre-training and\nﬁne-tuning, since the [MASK] token does not ap-\npear during ﬁne-tuning. To mitigate this",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b011",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b011",
+      "bbox": [
+        307.276,
+        733.787,
+        525.54,
+        765.132
+      ],
+      "quote": "The vector C is not a meaningful sentence representation\nwithout ﬁne-tuning, since it was trained with NSP.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p13_s18_b041",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 13,
+      "section_id": "s18",
+      "block_id": "p13_b041",
+      "bbox": [
+        307.276,
+        482.903,
+        525.545,
+        575.107
+      ],
+      "quote": "Longer sequences are disproportionately expen-\nsive because attention is quadratic to the sequence\nlength.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p16_s21_b019",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 16,
+      "section_id": "s21",
+      "block_id": "p16_b019",
+      "bbox": [
+        307.276,
+        65.494,
+        525.545,
+        198.346
+      ],
+      "quote": "we expect the mismatch will be am-\npliﬁed for the feature-based approach as the model\nwill not have the chance to adjust the representa-\ntions.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s6_b007",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s6",
+      "block_id": "p5_b007",
+      "bbox": [
+        72.0,
+        320.119,
+        290.269,
+        466.619
+      ],
+      "quote": "It is criti-\ncal to use a document-level corpus rather than a\nshufﬄed sentence-level corpus",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b009",
+      "bbox": [
+        307.276,
+        255.183,
+        525.549,
+        455.781
+      ],
+      "quote": "chooses 15% of the token positions at random for\nprediction.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p15_s19_b064",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 15,
+      "section_id": "s19",
+      "block_id": "p15_b064",
+      "bbox": [
+        307.276,
+        703.899,
+        525.545,
+        754.257
+      ],
+      "quote": "we only report single-task ﬁne-tuning results\nin this paper. A multitask ﬁne-tuning approach could poten-\ntially push the performance even further.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s11_b015",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s11",
+      "block_id": "p7_b015",
+      "bbox": [
+        72.0,
+        734.699,
+        290.27,
+        765.132
+      ],
+      "quote": "TriviaQA-Wiki formed of the ﬁrst 400 tokens in documents,\nthat contain at least one of the provided possible answers.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p16_s21_b025",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 16,
+      "section_id": "s21",
+      "block_id": "p16_b025",
+      "bbox": [
+        307.276,
+        440.946,
+        525.545,
+        546.699
+      ],
+      "quote": "we concatenate the last 4 layers of BERT as the\nfeatures",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p14_s18_b002",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 14,
+      "section_id": "s18",
+      "block_id": "p14_b002",
+      "bbox": [
+        72.0,
+        103.596,
+        290.269,
+        195.8
+      ],
+      "quote": "run an exhaustive search over\nthe above parameters and choose the model that\nperforms best on the development set.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s1_b005",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s1",
+      "block_id": "p1_b005",
+      "bbox": [
+        89.008,
+        245.819,
+        273.263,
+        423.155
+      ],
+      "quote": "Bidirectional Encoder Representations from\nTransformers.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s1_b005",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s1",
+      "block_id": "p1_b005",
+      "bbox": [
+        89.008,
+        245.819,
+        273.263,
+        423.155
+      ],
+      "quote": "pre-\ntrain deep bidirectional representations from\nunlabeled text by jointly conditioning on both\nleft and right context in all layers.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b008",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b008",
+      "bbox": [
+        307.276,
+        65.494,
+        525.545,
+        252.543
+      ],
+      "quote": "mask some percentage of the input\ntokens at random, and then predict those masked\ntokens.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b008",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b008",
+      "bbox": [
+        307.276,
+        65.494,
+        525.545,
+        252.543
+      ],
+      "quote": "We refer to this procedure as a “masked\nLM” (MLM), although it is often referred to as a\nCloze task",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b008",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b008",
+      "bbox": [
+        307.276,
+        65.494,
+        525.545,
+        252.543
+      ],
+      "quote": "we\nonly predict the masked words rather than recon-\nstructing the entire input.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b010",
+      "bbox": [
+        307.276,
+        471.124,
+        525.546,
+        726.018
+      ],
+      "quote": "Next Sentence Prediction (NSP)",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b010",
+      "bbox": [
+        307.276,
+        471.124,
+        525.546,
+        726.018
+      ],
+      "quote": "B is the actual\nnext sentence that follows A (labeled as IsNext)",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b010",
+      "bbox": [
+        307.276,
+        471.124,
+        525.546,
+        726.018
+      ],
+      "quote": "it is a random sentence from\nthe corpus (labeled as NotNext)",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p3_s5_b036",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 3,
+      "section_id": "s5",
+      "block_id": "p3_b036",
+      "bbox": [
+        307.276,
+        377.25,
+        525.549,
+        523.751
+      ],
+      "quote": "a multi-layer bidirectional Transformer en-\ncoder",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p3_s5_b039",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 3,
+      "section_id": "s5",
+      "block_id": "p3_b039",
+      "bbox": [
+        307.276,
+        622.54,
+        525.548,
+        701.195
+      ],
+      "quote": "the BERT Transformer uses\nbidirectional self-attention",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s5_b002",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s5",
+      "block_id": "p4_b002",
+      "bbox": [
+        72.0,
+        201.518,
+        290.273,
+        416.907
+      ],
+      "quote": "We use WordPiece embeddings (Wu et al.,\n2016) with a 30,000 token vocabulary.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p13_s18_b037",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 13,
+      "section_id": "s18",
+      "block_id": "p13_b037",
+      "bbox": [
+        72.0,
+        537.538,
+        290.269,
+        724.587
+      ],
+      "quote": "The LM masking is\napplied after WordPiece tokenization",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s5_b002",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s5",
+      "block_id": "p4_b002",
+      "bbox": [
+        72.0,
+        201.518,
+        290.273,
+        416.907
+      ],
+      "quote": "The ﬁrst\ntoken of every sequence is always a special clas-\nsiﬁcation token ([CLS]). The ﬁnal hidden state\ncorresponding to this token is used as the ag-\ngregate sequence representation for classiﬁcation\ntasks.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p3_s4_b028",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 3,
+      "section_id": "s4",
+      "block_id": "p3_b028",
+      "bbox": [
+        72.0,
+        259.056,
+        525.547,
+        316.84
+      ],
+      "quote": "[SEP] is a special separator token",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s5_b002",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s5",
+      "block_id": "p4_b002",
+      "bbox": [
+        72.0,
+        201.518,
+        290.273,
+        416.907
+      ],
+      "quote": "First, we separate them with a special\ntoken ([SEP]).",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p3_s5_b033",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 3,
+      "section_id": "s5",
+      "block_id": "p3_b033",
+      "bbox": [
+        72.0,
+        564.654,
+        290.269,
+        738.153
+      ],
+      "quote": "the BERT model is ﬁrst initialized with\nthe pre-trained parameters, and all of the param-\neters are ﬁne-tuned using labeled data from the\ndownstream tasks.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s7_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s7",
+      "block_id": "p5_b010",
+      "bbox": [
+        72.0,
+        673.398,
+        290.271,
+        765.602
+      ],
+      "quote": "plug in the task-\nspeciﬁc inputs and outputs into BERT",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b003",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b003",
+      "bbox": [
+        72.0,
+        285.546,
+        290.269,
+        472.594
+      ],
+      "quote": "the feature-based approach,\nwhere ﬁxed features are extracted from the pre-\ntrained model",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p1_s2_b009",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 1,
+      "section_id": "s2",
+      "block_id": "p1_b009",
+      "bbox": [
+        307.276,
+        225.226,
+        525.545,
+        425.824
+      ],
+      "quote": "uses task-speciﬁc architectures that\ninclude the pre-trained representations as addi-\ntional features.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p5_s9_b016",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 5,
+      "section_id": "s9",
+      "block_id": "p5_b016",
+      "bbox": [
+        307.276,
+        516.011,
+        525.545,
+        581.117
+      ],
+      "quote": "a col-\nlection of diverse natural language understanding\ntasks.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p6_s10_b006",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 6,
+      "section_id": "s10",
+      "block_id": "p6_b006",
+      "bbox": [
+        72.0,
+        661.571,
+        290.269,
+        713.128
+      ],
+      "quote": "The\nStanford\nQuestion\nAnswering\nDataset\n(SQuAD v1.1) is a collection of 100k crowd-\nsourced question/answer pairs",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s12_b024",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s12",
+      "block_id": "p7_b024",
+      "bbox": [
+        307.276,
+        434.657,
+        525.545,
+        513.312
+      ],
+      "quote": "The Situations With Adversarial Generations\n(SWAG) dataset contains 113k sentence-pair com-\npletion examples",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s12_b024",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s12",
+      "block_id": "p7_b024",
+      "bbox": [
+        307.276,
+        434.657,
+        525.545,
+        513.312
+      ],
+      "quote": "choose the most plausible con-\ntinuation among four choices.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p8_s14_b008",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 8,
+      "section_id": "s14",
+      "block_id": "p8_b008",
+      "bbox": [
+        72.0,
+        386.269,
+        290.269,
+        559.868
+      ],
+      "quote": "A left-context-only model which\nis trained using a standard Left-to-Right (LTR)\nLM, rather than an MLM.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p9_s16_b004",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 9,
+      "section_id": "s16",
+      "block_id": "p9_b004",
+      "bbox": [
+        72.0,
+        475.978,
+        290.269,
+        581.731
+      ],
+      "quote": "we for-\nmulate this as a tagging task",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p4_s6_b010",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 4,
+      "section_id": "s6",
+      "block_id": "p4_b010",
+      "bbox": [
+        307.276,
+        471.124,
+        525.546,
+        726.018
+      ],
+      "quote": "Natural Language Infer-\nence (NLI) are based on understanding the rela-\ntionship between two sentences",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p7_s11_b014",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 7,
+      "section_id": "s11",
+      "block_id": "p7_b014",
+      "bbox": [
+        72.0,
+        605.148,
+        290.27,
+        724.451
+      ],
+      "quote": "an-\nswer span with start and end at the [CLS] to-\nken.",
+      "source_tool": "pymupdf"
+    },
+    {
+      "anchor_id": "p15_s19_b057",
+      "level": "L1",
+      "artifact": "document_bert.json",
+      "page": 15,
+      "section_id": "s19",
+      "block_id": "p15_b057",
+      "bbox": [
+        72.0,
+        487.09,
+        290.269,
+        552.296
+      ],
+      "quote": "SST-2\nThe Stanford Sentiment Treebank",
+      "source_tool": "pymupdf"
+    }
+  ],
+  "uncertainty": [
+    {
+      "what": "Table analysis on page 6",
+      "why": "Borderless table region after 'Table 2 shows top leaderboard entries as well as results from top published syst' has no following structural boundary; verify its bottom edge.",
+      "page": 6
+    },
+    {
+      "what": "Table analysis on page 6",
+      "why": "Borderless table candidate inferred from text alignment; verify grid and headers visually.",
+      "page": 6
+    },
+    {
+      "what": "Table analysis on page 6",
+      "why": "Borderless table candidate inferred from text alignment; verify grid and headers visually.",
+      "page": 6
+    },
+    {
+      "what": "Table analysis on page 7",
+      "why": "Borderless table candidate inferred from text alignment; verify grid and headers visually.",
+      "page": 7
+    },
+    {
+      "what": "Table analysis on page 7",
+      "why": "Borderless table candidate inferred from text alignment; verify grid and headers visually.",
+      "page": 7
+    },
+    {
+      "what": "Table analysis on page 9",
+      "why": "Borderless table region after 'Table 6: Ablation over BERT model size. #L = the number of layers; #H = hidden s' has no following structural boundary; verify its bottom edge.",
+      "page": 9
+    },
+    {
+      "what": "Table analysis on page 9",
+      "why": "Borderless table candidate inferred from text alignment; verify grid and headers visually.",
+      "page": 9
+    },
+    {
+      "what": "Table analysis on page 16",
+      "why": "Borderless table region after 'Table 8: Ablation over different masking strategies.' has no following structural boundary; verify its bottom edge.",
+      "page": 16
+    },
+    {
+      "what": "Formula representation",
+      "why": "Formula candidates retain raw text and span geometry; LaTeX was intentionally not inferred."
+    }
+  ],
+  "conflicts": [],
+  "field_notes": {},
+  "change_records": [
+    {
+      "step": "initialize",
+      "detail": "Created an honest partial result before parsing.",
+      "time": "2026-12-06T01:52:44.487337+00:00"
+    },
+    {
+      "step": "environment_probe",
+      "detail": "Recorded actual Python, PDF and OCR tool availability in run_manifest.json.",
+      "time": "2026-12-06T01:52:44.650384+00:00"
+    },
+    {
+      "step": "text_checkpoint",
+      "detail": "Wrote preliminary structure and evidence for bert.pdf before OCR.",
+      "time": "2026-12-06T01:52:51.464197+00:00"
+    },
+    {
+      "step": "pdf_extraction",
+      "detail": "Extracted 16 pages from bert.pdf into document_bert.json.",
+      "time": "2026-12-06T01:52:52.651976+00:00"
+    },
+    {
+      "step": "extraction_complete",
+      "detail": "Wrote structured JSON, readable Markdown, evidence JSONL, and an updated partial result.",
+      "time": "2026-12-06T01:52:52.652976+00:00"
+    },
+    {
+      "step": "notes_prepare",
+      "detail": "Prepared 19 of 19 batches; 19 precondition and 8 terminology candidates.",
+      "time": "2026-12-06T01:53:20.691126+00:00"
+    },
+    {
+      "step": "notes_merge",
+      "detail": "Merged 21 section notes and 18 deduplicated knowledge points.",
+      "time": "2026-12-06T02:08:37.966178+00:00"
+    },
+    {
+      "step": "notes_merge",
+      "detail": "Merged 21 section notes and 18 deduplicated knowledge points.",
+      "time": "2026-12-06T02:09:52.680862+00:00"
+    }
+  ],
+  "metrics": {
+    "pages": 16,
+    "processed_pages": 16,
+    "characters": 63516,
+    "blocks": 660,
+    "tables": 21,
+    "formulas": 8,
+    "ocr_pages": 0,
+    "reordered_text_blocks": 164,
+    "evidence_locator_coverage": 1.0,
+    "elapsed_s": 8.172,
+    "notes_anchor_count": 198,
+    "notes_verification_errors": 0,
+    "notes_preconditions": 11
+  },
+  "partial_artifacts": [
+    "<workspace>\\runs\\P3\\shared_current\\document_bert.partial.json"
+  ],
+  "development_only": true,
+  "development_note": "Compact public-paper comparison result; document evidence is reproducible from source.json and is not a formal case answer."
+}

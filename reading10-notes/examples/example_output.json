@@ -1,0 +1,32 @@
+{
+  "example_only": true,
+  "case_id": "illustrative-synthetic-001",
+  "status": "success",
+  "status_reason": "Illustrative synthetic structure only; not an actual run or formal case result.",
+  "section_notes": [
+    {
+      "section_id": "s2",
+      "title": "Results",
+      "title_zh": "结果",
+      "purpose": "",
+      "method": "",
+      "result": "合成示例中的准确率为 92%。",
+      "conclusion": "该数值仅适用于合成测试集。",
+      "transition": "",
+      "anchors": [{"anchor_id": "p1_s2_b004", "artifact": "document_synthetic.json", "level": "L1", "page": 1, "section_id": "s2", "block_id": "p1_b004", "bbox": [1, 50, 240, 70], "quote": "Accuracy was 92% only on the synthetic test set."}]
+    }
+  ],
+  "paper_card": {
+    "research_question": {"text": "示意研究问题", "anchors": [{"anchor_id": "p1_s1_b002", "artifact": "document_synthetic.json", "level": "L2"}]},
+    "data": {"items": [{"name": "合成测试集", "description": "仅用于演示", "size": 100, "anchors": [{"anchor_id": "p1_s1_b002", "artifact": "document_synthetic.json", "level": "L1", "quote": "100 samples"}]}]},
+    "method": {"items": [{"name": "Graph Network", "conditions": ["合成条件"], "anchors": [{"anchor_id": "p1_s1_b002", "artifact": "document_synthetic.json", "level": "L2"}]}]},
+    "findings": {"items": [{"id": "finding_001", "claim": "合成示例准确率为 92%。", "evidence": "92%", "strength": "reported", "anchors": [{"anchor_id": "p1_s2_b004", "artifact": "document_synthetic.json", "level": "L1", "quote": "Accuracy was 92% only on the synthetic test set."}]}]},
+    "limitations": {"items": [{"text": "仅使用合成测试集。", "anchors": [{"anchor_id": "p1_s2_b004", "artifact": "document_synthetic.json", "level": "L2"}]}]},
+    "preconditions": {"items": [{"text": "92% 仅适用于合成测试集。", "type": "scope", "applies_to": "finding_001", "anchors": [{"anchor_id": "p1_s2_b004", "artifact": "document_synthetic.json", "level": "L1", "quote": "Accuracy was 92% only on the synthetic test set."}]}]},
+    "field_notes": {}
+  },
+  "knowledge_points": [{"id": "kp001", "term": "Graph Network", "aliases": ["GN", "图网络"], "type": "method", "definition": "合成示例中的方法名。", "anchors": [{"anchor_id": "p1_s1_b002", "artifact": "document_synthetic.json", "level": "L2"}]}],
+  "sources": [{"page": 1, "block_id": "p1_b004", "anchor_id": "p1_s2_b004", "quote": "Accuracy was 92% only on the synthetic test set."}],
+  "uncertainty": [],
+  "change_records": [{"step": "illustration", "detail": "Handwritten synthetic schema example; no experiment or benchmark claim."}]
+}

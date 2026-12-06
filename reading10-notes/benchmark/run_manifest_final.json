@@ -1,0 +1,37 @@
+{
+  "schema_version": "notes-development-manifest/v1",
+  "development_only": true,
+  "session_id": "84eccbf0-3a01-499b-a801-3759c1968f62",
+  "parser": {
+    "command_pattern": "python -B scripts/pdf_evidence.py --case runs/<P>/input/case.json --task runs/<P>/input/task.md --input-root runs/<P>/input --output runs/<P>/shared_current --work runs/<P>/parser_work_current --budget-seconds 300",
+    "elapsed_seconds": {
+      "P1": 4.328,
+      "P2": 1.454,
+      "P3": 8.172
+    },
+    "processed_pages": {
+      "P1": 15,
+      "P2": 16,
+      "P3": 16
+    }
+  },
+  "comparison_execution": "Six fresh child agents ran concurrently; baseline and Skill directories were isolated.",
+  "conditions": {
+    "P1": {
+      "baseline": "a4131b80-434e-4923-9a07-667b2c8445f5",
+      "skill": "212579bb-9fd4-40bf-8c40-0e61a1246c23"
+    },
+    "P2": {
+      "baseline": "4ef62983-5333-43f1-baf1-18e2f079f265",
+      "skill": "88543d27-e42e-4ad7-9aec-7afd15fbd642"
+    },
+    "P3": {
+      "baseline": "0d2a9664-eab2-4fa5-9858-d445edd48ed0",
+      "skill": "1597391d-eaf9-40f4-8f95-18bb9624e317"
+    }
+  },
+  "evaluation": "scripts/evaluate_benchmark.py with common case, source sections, anchors, candidates, 64-request and 900-second limits",
+  "regression": "17 passed; no failures in benchmark/self_test_results.json",
+  "adverse": "P3 Skill elapsed 1016.402 seconds and exceeded the 900-second contract; no efficiency gain is claimed.",
+  "formal_cases_included": false
+}

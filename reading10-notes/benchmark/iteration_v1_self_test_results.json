@@ -1,0 +1,83 @@
+{
+  "valid": false,
+  "recorded_at": "2026-12-06T01:32:21.662965+00:00",
+  "python": "3.12.10",
+  "pymupdf": "1.28.2",
+  "passed": [
+    "contract_preservation_and_validation",
+    "benchmark_metric_guards"
+  ],
+  "failed": [
+    {
+      "test": "two_column_running_matter_and_table",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\layout_input'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 152, in test_layout\n    make_basic(root / \"layout_input\" / \"synthetic.pdf\")\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 28, in make_basic\n    path.parent.mkdir(parents=True, exist_ok=True)\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\layout_input'\n"
+    },
+    {
+      "test": "merged_cells_and_formula_number",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\complex_input'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 165, in test_complex\n    make_complex(root / \"complex_input\" / \"complex.pdf\")\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 60, in make_complex\n    path.parent.mkdir(parents=True, exist_ok=True)\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\complex_input'\n"
+    },
+    {
+      "test": "external_ocr_coordinate_conversion",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\ocr_first_input'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 176, in test_ocr\n    make_scan(root / \"ocr_first_input\" / \"scan.pdf\")\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 83, in make_scan\n    path.parent.mkdir(parents=True, exist_ok=True)\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\ocr_first_input'\n"
+    },
+    {
+      "test": "mixed_scan_still_uses_ocr",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\mixed_input'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 195, in test_mixed\n    make_scan(root / \"mixed_input\" / \"mixed.pdf\", mixed=True)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 83, in make_scan\n    path.parent.mkdir(parents=True, exist_ok=True)\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\mixed_input'\n"
+    },
+    {
+      "test": "same_named_multi_pdf_isolation",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\multi_input'",
+      "traceback": "Traceback (most recent call last):\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nFileNotFoundError: [WinError 3] 系统找不到指定的路径。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\multi_input\\\\one'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 207, in test_multi\n    target = root / \"multi_input\" / folder; target.mkdir(parents=True, exist_ok=True)\n                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1315, in mkdir\n    self.parent.mkdir(parents=True, exist_ok=True)\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\multi_input'\n"
+    },
+    {
+      "test": "encrypted_pdf_refusal",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\encrypted_input'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 215, in test_encrypted\n    target = root / \"encrypted_input\"; target.mkdir(exist_ok=True)\n                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\encrypted_input'\n"
+    },
+    {
+      "test": "poppler_bbox_fallback",
+      "error": "RuntimeError: I/O Error: Couldn't open 'nameToUnicode' file '<user><c5><c4><fe><d0><f9>\\AppData\\Local\\com.bohrium.runtime\\windows-x86_64\\poppler-1279d1417811443d\\dependencies\\poppler\\share\\poppler/nameToUnicode\\Bulgarian' I/O Error: Couldn't open 'nameToUnicode' file '<user><c5><c4><fe><d0><f9>\\AppData\\Local\\com.bohrium.runtime\\windows-x86_64\\poppler-1279d1417811443d\\dependencies\\poppler\\share\\poppler/nameToUnicode\\Greek' I/O Error: Couldn't open 'nameToUnicode' file '<user><c5><c4><fe><d0><f9>\\AppData\\Local\\com.bohrium.runtime\\windows-x86_64\\poppler-1279d1417811443d\\dependencies\\poppler\\share\\poppler/nameToUnicode\\Thai' I/O Error: Couldn't open file '<user><bc><a0><e5><ae><81><e8><bd><a9>\\.bohrium\\desktop\\prod\\sessions\\84eccbf0-3a01-499b-a801-3759c1968f62\\bohrium\\_tmp\\pdf-evidence-self-test-5aaez4vj\\layout_input\\synthetic.pdf': No such file or directory.",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 225, in test_poppler\n    pages = pe.extract_pdftotext(source)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<workspace>\\reading10-notes\\scripts\\pdf_evidence.py\", line 1117, in extract_pdftotext\n    raise RuntimeError(normalized(proc.stderr) or \"pdftotext -bbox-layout failed\")\nRuntimeError: I/O Error: Couldn't open 'nameToUnicode' file '<user><c5><c4><fe><d0><f9>\\AppData\\Local\\com.bohrium.runtime\\windows-x86_64\\poppler-1279d1417811443d\\dependencies\\poppler\\share\\poppler/nameToUnicode\\Bulgarian' I/O Error: Couldn't open 'nameToUnicode' file '<user><c5><c4><fe><d0><f9>\\AppData\\Local\\com.bohrium.runtime\\windows-x86_64\\poppler-1279d1417811443d\\dependencies\\poppler\\share\\poppler/nameToUnicode\\Greek' I/O Error: Couldn't open 'nameToUnicode' file '<user><c5><c4><fe><d0><f9>\\AppData\\Local\\com.bohrium.runtime\\windows-x86_64\\poppler-1279d1417811443d\\dependencies\\poppler\\share\\poppler/nameToUnicode\\Thai' I/O Error: Couldn't open file '<user><bc><a0><e5><ae><81><e8><bd><a9>\\.bohrium\\desktop\\prod\\sessions\\84eccbf0-3a01-499b-a801-3759c1968f62\\bohrium\\_tmp\\pdf-evidence-self-test-5aaez4vj\\layout_input\\synthetic.pdf': No such file or directory.\n"
+    },
+    {
+      "test": "page_selection_and_parse_contract",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\pages_input'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 245, in test_pages\n    make_basic(root / \"pages_input\" / \"synthetic.pdf\")\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 28, in make_basic\n    path.parent.mkdir(parents=True, exist_ok=True)\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\pages_input'\n"
+    },
+    {
+      "test": "dotted_filename_artifacts",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\dotted_input'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 259, in test_dotted_filename\n    make_basic(root / \"dotted_input\" / \"1706.03762.pdf\")\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 28, in make_basic\n    path.parent.mkdir(parents=True, exist_ok=True)\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\dotted_input'\n"
+    },
+    {
+      "test": "cross_column_and_formula_guards",
+      "error": "FzErrorSystem: code=2: cannot open file '<workspace>\\_tmp\\pdf-evidence-self-test-5aaez4vj\\geometry.pdf': Permission denied",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 277, in test_geometry_guards\n    writer.save(path); writer.close()\n    ^^^^^^^^^^^^^^^^^\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\pymupdf\\__init__.py\", line 6644, in save\n    mupdf.pdf_save_document(pdf, filename, opts)\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\pymupdf\\mupdf.py\", line 60655, in pdf_save_document\n    return _mupdf.pdf_save_document(doc, filename, opts)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\npymupdf.mupdf.FzErrorSystem: code=2: cannot open file '<workspace>\\_tmp\\pdf-evidence-self-test-5aaez4vj\\geometry.pdf': Permission denied\n"
+    },
+    {
+      "test": "notes_prepare_merge_and_anchor_verification",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\notes_output'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 328, in test_notes_pipeline\n    output = root / \"notes_output\"; work = root / \"notes_work\"; output.mkdir()\n                                                                ^^^^^^^^^^^^^^\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\notes_output'\n"
+    },
+    {
+      "test": "notes_budget_dedup_and_conflict",
+      "error": "TypeError: string indices must be integers, not 'str'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 382, in test_notes_guards\n    batches, limit = np.plan_batches(sections, 6000, 13000, 2500)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<workspace>\\reading10-notes\\scripts\\notes_pipeline.py\", line 290, in plan_batches\n    chunks = [chunk for section in sections for chunk in split_section_chunks(section, char_limit)]\n                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<workspace>\\reading10-notes\\scripts\\notes_pipeline.py\", line 274, in split_section_chunks\n    flush()\n  File \"<workspace>\\reading10-notes\\scripts\\notes_pipeline.py\", line 248, in flush\n    \"source_text\": \"\\n\\n\".join(item[\"text\"] for _, item in current),\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<workspace>\\reading10-notes\\scripts\\notes_pipeline.py\", line 248, in <genexpr>\n    \"source_text\": \"\\n\\n\".join(item[\"text\"] for _, item in current),\n                               ~~~~^^^^^^^^\nTypeError: string indices must be integers, not 'str'\n"
+    },
+    {
+      "test": "deadline_checkpoint",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\deadline_input'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 392, in test_deadline\n    make_basic(root / \"deadline_input\" / \"synthetic.pdf\")\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 28, in make_basic\n    path.parent.mkdir(parents=True, exist_ok=True)\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\deadline_input'\n"
+    },
+    {
+      "test": "no_document_is_honest",
+      "error": "PermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\missing_input'",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 407, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 398, in test_missing\n    result = run_parser(root, \"missing\", {\"case_id\": \"missing\", \"pdf_path\": \"absent.pdf\", \"output_contract\": {\"answer\": {\"type\": \"string\"}}})\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 97, in run_parser\n    input_dir.mkdir(parents=True, exist_ok=True)\n  File \"<user>\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\pathlib.py\", line 1311, in mkdir\n    os.mkdir(self, mode)\nPermissionError: [WinError 5] 拒绝访问。: '<workspace>\\\\_tmp\\\\pdf-evidence-self-test-5aaez4vj\\\\missing_input'\n"
+    }
+  ],
+  "data": "Synthetic fixtures generated in a temporary directory; no formal cases or model calls."
+}

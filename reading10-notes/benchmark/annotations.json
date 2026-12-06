@@ -1,0 +1,510 @@
+{
+  "schema_version": "1.0",
+  "reviewer": "fresh Agent semantic audit; not independent human annotation",
+  "sampling_rule": "每篇每条件固定抽3条，顺序为 paper_card.research_question、第一条 finding（findings 为 summary/text 时取整个 summary/text）、第一条 precondition（preconditions 为 summary/text/list/items 时取对应首项），共18条。仅依据各项 anchors 指向的实际 document/evidence 源块判断，不用论文常识补全；correct 要求所有实质成分均有支持，长 summary 中任一成分未获所引源块支持则至多判 partly_correct。",
+  "items": [
+    {
+      "paper_id": "P1",
+      "condition": "baseline",
+      "field": "paper_card.research_question",
+      "note_excerpt": "能否完全以注意力取代循环和卷积，构建可高度并行、训练更快且保持或提升序列转导质量的编码器—解码器模型，并泛化到非翻译任务？",
+      "source_quotes": [
+        "The dominant sequence transduction models are based on complex recurrent or\nconvolutional neural networks that include an encoder and a decoder.",
+        "We propose a new simple network architecture, the Transformer,\nbased solely on attention mechanisms, dispensing with recurrence and convolutions\nentirely.",
+        "Experiments on two machine translation tasks show these models to\nbe superior in quality while being more parallelizable and requiring significantly\nless time to train.",
+        "We show that the Transformer generalizes well to\nother tasks by applying it successfully to English constituency parsing both with\nlarge and limited training data."
+      ],
+      "judgment": "correct",
+      "reason": "同一摘要源块依次给出编码器—解码器序列转导背景、纯注意力且去除循环和卷积、质量与并行性及训练时间优势，并明确以英语成分句法分析验证跨任务泛化；研究问题没有加入额外结论。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b016",
+          "artifact": "document_attention.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P1",
+      "condition": "baseline",
+      "field": "paper_card.findings.summary",
+      "note_excerpt": "英德big在newstest2014达28.4 BLEU，超过此前含集成最佳逾2点；英法big在摘要/表2为41.8、6.1正文为41.0。训练可显著并行且较快。消融支持多头、足够dk、模型规模与dropout。成分句法分析WSJ-only/半监督F1为91.3/92.7，但并非超过所有基线。",
+      "source_quotes": [
+        "Our model achieves 28.4 BLEU on the WMT 2014 English-\nto-German translation task, improving over the existing best results, including\nensembles, by over 2 BLEU.",
+        "our model establishes a new single-model state-of-the-art BLEU score of 41.8 after\ntraining for 3.5 days on eight GPUs",
+        "Our results in Table 4 show that despite the lack of task-specific tuning our model performs sur-\nprisingly well, yielding better results than all previously reported models with the exception of the\nRecurrent Neural Network Grammar [8]."
+      ],
+      "judgment": "partly_correct",
+      "reason": "28.4 BLEU、逾2点提升、摘要41.8、训练并行/较快及句法分析存在最佳模型例外均有支持。但所给两个源块不支持表2也为41.8、6.1正文为41.0，不含任何多头/dk/模型规模/dropout消融，也不含WSJ-only与半监督的91.3/92.7 F1。因此整条长 summary 不能判 correct。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b016",
+          "artifact": "document_attention.json"
+        },
+        {
+          "page": 10,
+          "block_id": "p10_b004",
+          "artifact": "document_attention.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P1",
+      "condition": "baseline",
+      "field": "paper_card.preconditions.summary",
+      "note_excerpt": "结论依赖论文给定数据划分、子词词表、约长度组批、8块P100与训练步数、优化器/正则化和束搜索配置。自注意力相对循环的每层速度优势前提是n<d；无循环/卷积时必须注入位置信息；解码器需未来掩码与输出右移来保持自回归。训练成本FLOPs是依据GPU持续单精度算力的估算，而非直接计量。",
+      "source_quotes": [
+        "Since our model contains no recurrence and no convolution, in order for the model to make use of the\norder of the sequence, we must inject some information about the relative or absolute position of the\ntokens in the sequence.",
+        "We estimate the number of floating point operations used to train a\nmodel by multiplying the training time, the number of GPUs used, and an estimate of the sustained\nsingle-precision floating-point capacity of each GPU 5."
+      ],
+      "judgment": "partly_correct",
+      "reason": "位置编码必要性和训练FLOPs估算方式被源块直接支持；但 anchors 未指向数据/词表/组批、P100与步数、优化器/正则化/束搜索配置，也未给出n<d的速度条件或解码器未来掩码和输出右移。摘要中这些额外前提不能由现有引文核实。",
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b004",
+          "artifact": "document_attention.json"
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b020",
+          "artifact": "document_attention.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P1",
+      "condition": "skill",
+      "field": "paper_card.research_question",
+      "note_excerpt": "能否以完全基于注意力、去除循环与卷积的 Transformer 建模序列转导中的全局依赖，同时提高并行性、翻译质量与训练效率，并泛化到英语成分句法分析？",
+      "source_quotes": [
+        "In this work we propose the Transformer, a model architecture eschewing recurrence and instead\nrelying entirely on an attention mechanism to draw global dependencies between input and output.",
+        "The Transformer allows for significantly more parallelization and can reach a new state of the art in\ntranslation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+        "To evaluate if the Transformer can generalize to other tasks we performed experiments on English\nconstituency parsing."
+      ],
+      "judgment": "correct",
+      "reason": "源文以 eschewing recurrence、relying entirely on an attention mechanism 和全局依赖界定纯注意力路线，并同块给出并行性、翻译质量及12小时训练条件；另一源块明确英语成分句法分析用于检验其他任务泛化。该研究问题是对这些内容的概括，未扩大为已证明的普遍优势。",
+      "anchors": [
+        {
+          "page": 2,
+          "block_id": "p2_b005",
+          "anchor_id": "p2_s2_b005",
+          "artifact": "document_attention.json"
+        },
+        {
+          "page": 9,
+          "block_id": "p9_b015",
+          "anchor_id": "p9_s22_b015",
+          "artifact": "document_attention.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P1",
+      "condition": "skill",
+      "field": "paper_card.findings.items[0]",
+      "note_excerpt": "claim: WMT 2014 英德翻译中，Transformer 大模型的 BLEU 分数为 28.4，较此前包含集成模型在内的最佳结果的 BLEU 提升 more than 2.0。\nevidence: 正文 Machine Translation 报告该分数，并记录训练为 3.5 days on 8 P100 GPUs。",
+      "source_quotes": [
+        "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big)\nin Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0\nBLEU, establishing a new state-of-the-art BLEU score of 28.4.",
+        "Training took 3.5 days on 8 P100 GPUs."
+      ],
+      "judgment": "correct",
+      "reason": "任务、big模型归属、28.4 BLEU、相对含集成既有最佳提升more than 2.0，以及3.5天和8块P100均由同一正文源块逐项支持，无数值或范围扩张。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_b017",
+          "anchor_id": "p8_s20_b017",
+          "artifact": "document_attention.json"
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b017",
+          "anchor_id": "p8_s20_b017",
+          "artifact": "document_attention.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P1",
+      "condition": "skill",
+      "field": "paper_card.preconditions.items[0]",
+      "note_excerpt": "该速度比较只在序列长度 n 小于表示维度 d 时成立，不能推广为所有序列长度的无条件优势。",
+      "source_quotes": [
+        "In terms of\ncomputational complexity, self-attention layers are faster than recurrent layers when the sequence",
+        "length n is smaller than the representation dimensionality d"
+      ],
+      "judgment": "correct",
+      "reason": "跨页两个连续源块完整给出 faster than recurrent layers 的适用条件 n<d；笔记保留了该限定，且其“不无条件推广”只是对原条件的准确重述。",
+      "anchors": [
+        {
+          "page": 6,
+          "block_id": "p6_b015",
+          "anchor_id": "p6_s13_b015",
+          "artifact": "document_attention.json"
+        },
+        {
+          "page": 7,
+          "block_id": "p7_b001",
+          "anchor_id": "p7_s13_b001",
+          "artifact": "document_attention.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P2",
+      "condition": "baseline",
+      "field": "paper_card.research_question",
+      "note_excerpt": "核心问题是：基因调控网络造成的非遗传表达异质性如何影响耐药形成，急性非遗传耐药又如何促进永久遗传耐药；数学/计算模型与合成基因网络能否提供可预测、可控制且可实验验证的研究框架。文章同时关注这一框架能否帮助发现新药物和治疗策略。",
+      "source_quotes": [
+        "Fluctuations in gene \nexpression, modulated by gene regulatory networks, can lead to non-genetic heterogeneity that \nresults in the fractional killing of microbial populations causing drug therapies to fail; this non-\ngenetic drug resistance can enhance the probability of acquiring genetic drug resistance \nmutations.",
+        "Mathematical models of gene networks can elucidate general principles underlying \ndrug resistance, predict the evolution of resistance, and guide drug resistance experiments in the \nlaboratory.",
+        "Cells genetically engineered to carry synthetic gene networks regulating drug \nresistance genes allow for controlled, quantitative experiments on the role of non-genetic \nheterogeneity in the development of drug resistance.",
+        "In order to mitigate drug resistance, we need to \nestablish new quantitative tools to study the drug resistance process, to discover new drugs, and \nto develop novel treatment strategies"
+      ],
+      "judgment": "correct",
+      "reason": "摘要直接连接表达波动、非遗传异质性与获得遗传耐药突变的概率，并分别说明模型的预测/指导实验作用和合成网络的受控定量实验作用；引言明确发现新药与治疗策略的需求。研究问题的各组成部分均有归属清晰的来源。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b001_h02",
+          "artifact": "document_drug_resistance.json"
+        },
+        {
+          "page": 2,
+          "block_id": "p2_b001_h01",
+          "artifact": "document_drug_resistance.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P2",
+      "condition": "baseline",
+      "field": "paper_card.findings[0]",
+      "note_excerpt": "表达噪声的适合度效应具有药物浓度依赖性：低噪声利于低药浓度，高噪声利于高药浓度。",
+      "source_quotes": [
+        "Models predicted that low gene expression noise would \nbe beneficial under low drug concentrations and that high gene expression noise would be \nbeneficial under high drug concentrations"
+      ],
+      "judgment": "correct",
+      "reason": "低/高表达噪声与低/高药物浓度的对应关系逐项一致，笔记没有脱离剂量作普遍化，也未改变原文对模型预测的归属。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b002_h02",
+          "artifact": "document_drug_resistance.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P2",
+      "condition": "baseline",
+      "field": "paper_card.preconditions[0]",
+      "note_excerpt": "噪声优势的比较必须区分低药浓度与高药浓度，不能脱离剂量把高噪声或低噪声概括为普遍有利。",
+      "source_quotes": [
+        "A high level of non-genetic variability is advantageous at high drug concentrations and a low \nlevel of non-genetic variability is advantageous at low drug concentrations"
+      ],
+      "judgment": "correct",
+      "reason": "图注明确把高变异性优势限定于高药浓度、低变异性优势限定于低药浓度；笔记的范围条件与原文完全对应。",
+      "anchors": [
+        {
+          "page": 14,
+          "block_id": "p14_b001",
+          "artifact": "document_drug_resistance.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P2",
+      "condition": "skill",
+      "field": "paper_card.research_question",
+      "note_excerpt": "如何结合数学、计算模型与合成基因网络，定量阐明基因表达非遗传异质性及网络结构如何产生耐药并影响遗传耐药演化，从而指导耐药实验和治疗策略研究？",
+      "source_quotes": [
+        "Fluctuations in gene \nexpression, modulated by gene regulatory networks, can lead to non-genetic heterogeneity that \nresults in the fractional killing of microbial populations causing drug therapies to fail; this non-\ngenetic drug resistance can enhance the probability of acquiring genetic drug resistance \nmutations.",
+        "Mathematical models of gene networks can elucidate general principles underlying \ndrug resistance, predict the evolution of resistance, and guide drug resistance experiments in the \nlaboratory.",
+        "In this perspective article, we emphasize the \ncontributions that mathematical, computational, and synthetic gene network models play in \nadvancing our understanding of antimicrobial resistance to discover effective therapies against \ndrug-resistant infections."
+      ],
+      "judgment": "correct",
+      "reason": "同一摘要源块支持非遗传异质性及遗传耐药突变关联、数学模型指导实验，以及数学/计算模型和合成基因网络共同服务于耐药理解与疗法发现；没有把综述观点改写成已完成实验结论。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b001_h02",
+          "anchor_id": "p1_s1_b001_h02",
+          "artifact": "document_drug_resistance.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P2",
+      "condition": "skill",
+      "field": "paper_card.findings.items[0]",
+      "note_excerpt": "claim: 表达噪声的适合度收益具有药物浓度依赖性：低噪声在低药物浓度下有利，高噪声在高药物浓度下有利。\nevidence: 所综述模型提出该预测，并在相同研究中得到实验确认。",
+      "source_quotes": [
+        "Models predicted that low gene expression noise would \nbe beneficial under low drug concentrations and that high gene expression noise would be \nbeneficial under high drug concentrations (Figure 1B, inset) (Blake et al., 2006; Zhuravel et al., \n2009); these predictions were confirmed experimentally in the same studies."
+      ],
+      "judgment": "correct",
+      "reason": "claim 的噪声—浓度关系及 evidence 的“模型预测、相同研究实验确认”均由一个完整句子直接支持，研究归属和证据强度没有被改写。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b002_h02",
+          "anchor_id": "p3_s3_b002_h02",
+          "artifact": "document_drug_resistance.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P2",
+      "condition": "skill",
+      "field": "paper_card.preconditions.items[0]",
+      "note_excerpt": "噪声收益的方向以药物浓度为范围条件：低药物浓度对应低噪声优势，高药物浓度对应高噪声优势。",
+      "source_quotes": [
+        "low gene expression noise would \nbe beneficial under low drug concentrations and that high gene expression noise would be \nbeneficial under high drug concentrations"
+      ],
+      "judgment": "correct",
+      "reason": "源文逐字给出两种药物浓度下相反的噪声优势，笔记完整保留双向对应，没有遗漏条件或改变方向。",
+      "anchors": [
+        {
+          "page": 3,
+          "block_id": "p3_b002_h02",
+          "anchor_id": "p3_s3_b002_h02",
+          "artifact": "document_drug_resistance.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P3",
+      "condition": "baseline",
+      "field": "paper_card.research_question",
+      "note_excerpt": "能否从无标注文本预训练在各层联合利用左右上下文的深层双向表示，克服单向语言模型对架构和下游微调的约束，并以几乎统一的架构服务句子级与词元级任务？",
+      "source_quotes": [
+        "The ma-\njor limitation is that standard language models are\nunidirectional, and this limits the choice of archi-\ntectures that can be used during pre-training.",
+        "Such re-\nstrictions are sub-optimal for sentence-level tasks,\nand could be very harmful when applying ﬁne-\ntuning based approaches to token-level tasks such\nas question answering",
+        "BERT is designed to pre-\ntrain deep bidirectional representations from\nunlabeled text by jointly conditioning on both\nleft and right context in all layers.",
+        "the pre-trained BERT model can be ﬁne-\ntuned with just one additional output layer\nto create state-of-the-art models for a wide\nrange of tasks"
+      ],
+      "judgment": "correct",
+      "reason": "两个摘要/引言源块共同支持无标注全层左右联合条件化、单向架构及微调限制，以及只加输出层即可覆盖广泛任务；句子级和词元级范围也在引言中明确出现。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b010",
+          "artifact": "document_bert.json"
+        },
+        {
+          "page": 1,
+          "block_id": "p1_b005",
+          "artifact": "document_bert.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P3",
+      "condition": "baseline",
+      "field": "paper_card.findings.text",
+      "note_excerpt": "论文报告11项任务新SOTA，摘要列GLUE 80.5、MultiNLI 86.7、SQuAD v1.1/v2.0 Test F1 93.2/83.1。消融显示NSP有益QNLI/MNLI/SQuAD，双向MLM全面优于LTR对照；更大模型在四个所测GLUE集上均提升，包括小数据MRPC；NER中拼接最后4层的冻结特征仅比BASE微调低0.3 Dev F1。",
+      "source_quotes": [
+        "It obtains new state-of-the-art re-\nsults on eleven natural language processing\ntasks, including pushing the GLUE score to\n80.5% (7.7% point absolute improvement),\nMultiNLI accuracy to 86.7% (4.6% absolute\nimprovement), SQuAD v1.1 question answer-\ning Test F1 to 93.2 (1.5 point absolute im-\nprovement) and SQuAD v2.0 Test F1 to 83.1\n(5.1 point absolute improvement).",
+        "In Table 5, we show that removing NSP\nhurts performance signiﬁcantly on QNLI, MNLI,\nand SQuAD 1.1.",
+        "The LTR\nmodel performs worse than the MLM model on all\ntasks, with large drops on MRPC and SQuAD.",
+        "We can see that larger models lead to a strict ac-\ncuracy improvement across all four datasets, even\nfor MRPC which only has 3,600 labeled train-\ning examples",
+        "token represent | ations from t | he top four | hidden lay- |",
+        "0.3 F1 behind | fine-tuning th | e entire m | odel."
+      ],
+      "judgment": "partly_correct",
+      "reason": "11项SOTA及四项摘要数值、NSP/LTR消融和四个数据集的规模趋势均有直接支持；p9_t01也支持拼接顶部四层及落后0.3 F1。但该表格化源块没有把0.3明确归属为BERTBASE，也没有标明这是Dev F1，笔记的BASE/Dev数值归属超出所给 anchor 的可读内容，因此长 summary 不能整体判 correct。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b006",
+          "artifact": "document_bert.json"
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b009",
+          "artifact": "document_bert.json"
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b015",
+          "artifact": "document_bert.json"
+        },
+        {
+          "page": 9,
+          "block_id": "p9_t01",
+          "artifact": "document_bert.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P3",
+      "condition": "baseline",
+      "field": "paper_card.preconditions.text",
+      "note_excerpt": "需要文档级无标注语料以采样长连续句对、WordPiece词元化与统一输入格式；预训练序列最长512 tokens，任务有标签数据用于全参数微调，并用开发集选择任务超参数。大模型收益以充分预训练为前提；[CLS]向量C未经微调并非有意义通用句子表示。论文成本陈述对应其TPU/GPU设置，不是任意硬件保证。",
+      "source_quotes": [
+        "It is criti-\ncal to use a document-level corpus rather than a\nshufﬂed sentence-level corpus such as the Billion\nWord Benchmark (Chelba et al., 2013) in order to\nextract long contiguous sequences.",
+        "They are sampled such that the com-\nbined length is ≤512 tokens. The LM masking is\napplied after WordPiece tokenization with a uni-\nform masking rate of 15%",
+        "scaling to extreme model sizes also\nleads to large improvements on very small scale\ntasks, provided that the model has been sufﬁ-\nciently pre-trained.",
+        "The vector C is not a meaningful sentence representation\nwithout ﬁne-tuning, since it was trained with NSP."
+      ],
+      "judgment": "partly_correct",
+      "reason": "文档级语料、长连续序列、WordPiece、合并长度≤512、充分预训练条件和C未经微调的局限均有支持。但所引源块不含统一输入格式的完整依据，不支持“任务有标签数据用于全参数微调并用开发集选择任务超参数”，也没有TPU/GPU成本陈述及其硬件范围。因此该 summary 仅部分可核实。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b007",
+          "artifact": "document_bert.json"
+        },
+        {
+          "page": 13,
+          "block_id": "p13_b037",
+          "artifact": "document_bert.json"
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b016",
+          "artifact": "document_bert.json"
+        },
+        {
+          "page": 4,
+          "block_id": "p4_b011",
+          "artifact": "document_bert.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P3",
+      "condition": "skill",
+      "field": "paper_card.research_question",
+      "note_excerpt": "能否通过联合左右上下文的深层双向预训练，获得可统一微调并迁移到句子级与词元级任务的语言表示，从而减少单向架构和重度任务特定结构的限制？",
+      "source_quotes": [
+        "The ma-\njor limitation is that standard language models are\nunidirectional, and this limits the choice of archi-\ntectures that can be used during pre-training.",
+        "the MLM ob-\njective enables the representation to fuse the left\nand the right context, which allows us to pre-\ntrain a deep bidirectional Transformer.",
+        "We show that pre-trained representations reduce\nthe need for many heavily-engineered task-\nspeciﬁc architectures.",
+        "BERT is the ﬁrst ﬁne-\ntuning based representation model that achieves\nstate-of-the-art performance on a large suite\nof sentence-level and token-level tasks"
+      ],
+      "judgment": "correct",
+      "reason": "源块分别支持单向限制、MLM融合左右上下文的深层双向模型、减少重度任务特定架构，以及句子级和词元级任务范围；研究问题准确保留这些关系。",
+      "anchors": [
+        {
+          "page": 1,
+          "block_id": "p1_b010",
+          "anchor_id": "p1_s2_b010",
+          "artifact": "document_bert.json"
+        },
+        {
+          "page": 2,
+          "block_id": "p2_b001",
+          "anchor_id": "p2_s2_b001",
+          "artifact": "document_bert.json"
+        },
+        {
+          "page": 2,
+          "block_id": "p2_b003",
+          "anchor_id": "p2_s2_b003",
+          "artifact": "document_bert.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P3",
+      "condition": "skill",
+      "field": "paper_card.findings.items[0]",
+      "note_excerpt": "claim: 深层双向 MLM 表示优于左上下文 LTR 表示；LTR 模型在所有消融任务上均更差。\nevidence: 在相同数据、微调方案和超参数下比较 No NSP 与 LTR & No NSP，MRPC 和 SQuAD 的下降尤其大。",
+      "source_quotes": [
+        "We demonstrate the importance of the deep bidi-\nrectionality of BERT by evaluating two pre-\ntraining objectives using exactly the same pre-\ntraining data, ﬁne-tuning scheme, and hyperpa-\nrameters as BERTBASE:",
+        "Next, we evaluate the impact\nof training bidirectional representations by com-\nparing “No NSP” to “LTR & No NSP”. The LTR\nmodel performs worse than the MLM model on all\ntasks, with large drops on MRPC and SQuAD."
+      ],
+      "judgment": "correct",
+      "reason": "claim 中所有消融任务的方向与 evidence 中相同数据/微调/超参数、具体对照和MRPC/SQuAD大幅下降均由源文明确支持，未把对照扩展到其他任务或训练设置。",
+      "anchors": [
+        {
+          "page": 8,
+          "block_id": "p8_b007",
+          "anchor_id": "p8_s14_b007",
+          "artifact": "document_bert.json"
+        },
+        {
+          "page": 8,
+          "block_id": "p8_b009",
+          "anchor_id": "p8_s14_b009",
+          "artifact": "document_bert.json"
+        }
+      ]
+    },
+    {
+      "paper_id": "P3",
+      "condition": "skill",
+      "field": "paper_card.preconditions.items[0]",
+      "note_excerpt": "预训练使用文档级语料而非打乱句级语料，以抽取长连续序列。",
+      "source_quotes": [
+        "It is criti-\ncal to use a document-level corpus rather than a\nshufﬂed sentence-level corpus such as the Billion\nWord Benchmark (Chelba et al., 2013) in order to\nextract long contiguous sequences."
+      ],
+      "judgment": "correct",
+      "reason": "文档级而非打乱句级语料及其目的“extract long contiguous sequences”与笔记逐项一致，条件、对比和目的均完整保留。",
+      "anchors": [
+        {
+          "page": 5,
+          "block_id": "p5_b007",
+          "anchor_id": "p5_s6_b007",
+          "artifact": "document_bert.json"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_items": 18,
+    "judgment_counts": {
+      "correct": 14,
+      "partly_correct": 4,
+      "unsupported": 0,
+      "cannot_determine": 0
+    },
+    "by_paper_condition": {
+      "P1.baseline": {
+        "correct": 1,
+        "partly_correct": 2,
+        "unsupported": 0,
+        "cannot_determine": 0
+      },
+      "P1.skill": {
+        "correct": 3,
+        "partly_correct": 0,
+        "unsupported": 0,
+        "cannot_determine": 0
+      },
+      "P2.baseline": {
+        "correct": 3,
+        "partly_correct": 0,
+        "unsupported": 0,
+        "cannot_determine": 0
+      },
+      "P2.skill": {
+        "correct": 3,
+        "partly_correct": 0,
+        "unsupported": 0,
+        "cannot_determine": 0
+      },
+      "P3.baseline": {
+        "correct": 1,
+        "partly_correct": 2,
+        "unsupported": 0,
+        "cannot_determine": 0
+      },
+      "P3.skill": {
+        "correct": 3,
+        "partly_correct": 0,
+        "unsupported": 0,
+        "cannot_determine": 0
+      }
+    },
+    "concerns": [
+      "P1 baseline findings.summary：引文未覆盖41.0正文值及表2归属、消融结论和91.3/92.7 F1。",
+      "P1 baseline preconditions.summary：引文只覆盖位置信息与FLOPs估算，未覆盖n<d、训练/解码配置及自回归掩码和右移。",
+      "P3 baseline findings.text：NER的0.3 F1有源块支持，但BASE与Dev归属没有由所给p9_t01明确支持。",
+      "P3 baseline preconditions.text：引文未覆盖有标签数据全参数微调、开发集选超参及TPU/GPU成本范围。"
+    ],
+    "evidence_note": "已打开各项anchors对应的实际evidence/document源块；每篇baseline与skill的同名document和evidence文件SHA-256一致。判定是语义与引文支持审计，不采用机器verification通过作为正确依据。"
+  }
+}

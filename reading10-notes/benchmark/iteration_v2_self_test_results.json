@@ -1,0 +1,31 @@
+{
+  "valid": false,
+  "recorded_at": "2026-12-06T01:33:05.255737+00:00",
+  "python": "3.12.10",
+  "pymupdf": "1.28.2",
+  "passed": [
+    "contract_preservation_and_validation",
+    "two_column_running_matter_and_table",
+    "merged_cells_and_formula_number",
+    "external_ocr_coordinate_conversion",
+    "mixed_scan_still_uses_ocr",
+    "same_named_multi_pdf_isolation",
+    "encrypted_pdf_refusal",
+    "poppler_bbox_fallback",
+    "page_selection_and_parse_contract",
+    "dotted_filename_artifacts",
+    "cross_column_and_formula_guards",
+    "benchmark_metric_guards",
+    "notes_budget_dedup_and_conflict",
+    "deadline_checkpoint",
+    "no_document_is_honest"
+  ],
+  "failed": [
+    {
+      "test": "notes_prepare_merge_and_anchor_verification",
+      "error": "AssertionError: {'status': 'partial', 'verification_errors': 2, 'contract_errors': 0, 'section_notes': 2, 'knowledge_points': 1}",
+      "traceback": "Traceback (most recent call last):\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 409, in main\n    function(root)\n  File \"<workspace>\\reading10-notes\\scripts\\self_test.py\", line 359, in test_notes_pipeline\n    assert merged[\"verification_errors\"] == 0 and merged[\"contract_errors\"] == 0, merged\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'status': 'partial', 'verification_errors': 2, 'contract_errors': 0, 'section_notes': 2, 'knowledge_points': 1}\n"
+    }
+  ],
+  "data": "Synthetic fixtures generated in a temporary directory; no formal cases or model calls."
+}
