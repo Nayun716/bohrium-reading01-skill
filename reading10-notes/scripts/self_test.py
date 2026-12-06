@@ -290,6 +290,32 @@ def main() -> int:
         opposite_number = {"text": "(9)", "page": 1, "bbox": [500, 100, 520, 110], "number": "(9)", "block_id": "right", "note": ""}
         assert pe.consolidate_formula_numbers([expression, opposite_number]) == [expression, opposite_number]
 
+    @register("borderless_table_run_in_boundary")
+    def test_run_in_table_boundary(root: Path) -> None:
+        path = root / "run_in_boundary.pdf"
+        writer = fitz.open()
+        page = writer.new_page(width=600, height=800)
+        page.insert_text((50, 100), "Table 1 Demo", fontsize=10)
+        page.insert_text((50, 150), "A  1", fontsize=10)
+        page.insert_text((50, 180), "B  2", fontsize=10)
+        page.insert_text((50, 250), "Residual Dropout", fontsize=10, fontname="hebo")
+        page.insert_text((180, 250), "We apply dropout to every synthetic sub-layer output.", fontsize=10)
+        page.insert_text((50, 270), "The ordinary prose continues with enough words to establish a body paragraph.", fontsize=10)
+        numeric = writer.new_page(width=600, height=800)
+        numeric.insert_text((50, 100), "Table 2 Numeric", fontsize=10)
+        numeric.insert_text((50, 150), "A  1", fontsize=10)
+        numeric.insert_text((50, 250), "81.2  87.9", fontsize=10, fontname="hebo")
+        numeric.insert_text((50, 270), "92.7  94.9", fontsize=10)
+        writer.save(path); writer.close()
+        reader = fitz.open(path)
+        try:
+            clip, _, bounded = pe.table_caption_clips(reader[0])[0]
+            numeric_clip, _, numeric_bounded = pe.table_caption_clips(reader[1])[0]
+        finally:
+            reader.close()
+        assert bounded and clip[3] < 250, (clip, bounded)
+        assert not numeric_bounded and numeric_clip[3] > 250, (numeric_clip, numeric_bounded)
+
     @register("benchmark_metric_guards")
     def test_metric_guards(root: Path) -> None:
         source = [{"section_id": "s1", "title": "Introduction"}, {"section_id": "s2", "title": "Results"}]
@@ -307,7 +333,10 @@ def main() -> int:
         assert check["knowledge_points"]["normalized_duplicate_count"] == 0
         paired = {"knowledge_points": [{"term": "Yeast pleiotropic drug resistance", "aliases": ["PDR"]}]}
         candidates = [{"term": "pleiotropic drug resistance", "aliases": ["PDR"]}]
-        assert eb.acronym_metrics(paired, candidates)["rate"] == 1
+        audit = eb.acronym_pairing_audit(paired, candidates)
+        assert audit["paired_in_notes"] == 1 and "rate" not in audit
+        one_each = {"paper_card": {field: {"items": [{}]} for field in eb.FIELD_NAMES}}
+        assert eb.field_item_counts(one_each) == [1, 1, 1, 1, 1, 1]
         linkage = eb.finding_precondition_linkage({"paper_card": {"findings": {"items": [{"id": "finding_001", "claim": "x"}]}, "preconditions": {"items": [{"text": "only x", "applies_to": "finding_001"}]}}})
         assert linkage["rate"] == 1
 
@@ -345,9 +374,9 @@ def main() -> int:
         write_json(output / "result.json", initial_result(case))
         import argparse
         prep = argparse.Namespace(case=str(case_path), task=str(root / "task.md"), output=str(output), work=str(work),
-                                  budget_seconds=840.0, elapsed_before_notes_s=0.0, observed_rate_s_per_section=20.0,
+                                  budget_seconds=660.0, elapsed_before_notes_s=0.0, observed_rate_s_per_section=20.0,
                                   observed_rate_supplied=False, max_batch_chars=6000, max_response_tokens=13000,
-                                  template_tokens=2500, max_batches=45)
+                                  template_tokens=2500, max_batches=30)
         summary = np.prepare(prep)
         assert summary["sections"] == 2 and summary["batches_selected"] >= 1
         notes_dir = work / "notes"
@@ -391,6 +420,10 @@ def main() -> int:
         assert np.deadline_status(599.9)["action"] == "continue_or_replan"
         assert np.deadline_status(600)["action"] == "stop_and_merge"
         assert np.deadline_status(660)["action"] == "merge_now"
+        assert np.deadline_status(100, 2, 20)["action"] == "replan_now"
+        checkpoint = np.checkpoint_report(output, work, 0)
+        assert checkpoint["elapsed_source"] == "prepare_monotonic_clock_plus_elapsed_before_notes"
+        assert checkpoint["supplied_elapsed_ignored"] and checkpoint["remaining_section_occurrences"] == 0
 
     @register("notes_budget_dedup_and_conflict")
     def test_notes_guards(root: Path) -> None:
@@ -403,8 +436,18 @@ def main() -> int:
         assert np.trim_acronym_full_name("The General Language Understanding Evaluation", "GLUE") == "General Language Understanding Evaluation"
         assert np.trim_acronym_full_name("and Natural Language Infer-\nence", "NLI") == "Natural Language Inference"
         assert np.trim_acronym_full_name("tokens when pre-training with the masked language model", "MLM") == "masked language model"
+        np.assign_section_categories(sections)
+        assert sections[1]["category"] == "findings"
         batches, limit = np.plan_batches(sections, 6000, 13000, 2500)
-        assert limit <= 4200 and all(batch["estimated_response_tokens"] <= 13000 for batch in batches)
+        assert limit == 6000 and all(batch["estimated_response_tokens"] <= 13000 for batch in batches)
+        inheritance = [
+            {"title": "Experiments", "level": 1, "blocks": [{"kind": "text"}]},
+            {"title": "Ablation details", "level": 2, "blocks": [{"kind": "text"}]},
+            {"title": "References", "level": 1, "blocks": [{"kind": "text"}]},
+            {"title": "results", "level": 1, "blocks": [{"kind": "text"}]},
+        ]
+        np.assign_section_categories(inheritance)
+        assert [item["category"] for item in inheritance] == ["findings", "findings", "references", "references"]
         merged, conflicts = np.merge_knowledge([
             {"id": "kp1", "term": "Graph Network", "aliases": ["GN"], "definition": "First definition", "anchors": [anchors[0]]},
             {"id": "kp2", "term": "graph-network", "aliases": ["图网络"], "definition": "Second definition", "anchors": [anchors[1]]},

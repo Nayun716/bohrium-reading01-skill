@@ -26,7 +26,7 @@ python "$SKILL_DIR/scripts/pdf_evidence.py" \
   --output "$OUTPUT" --work "$WORK" --budget-seconds 300
 ```
 
-该步生成 `result.json`、`document_*.json`、证据 JSONL、运行清单和真实 PNG 预览。若任务明确限定页码，加 `--pages 1-3,5`。双栏读取只使用 `ordered_block_ids`；`split_from` 是混合栏拆分线索。运行细节见 `references/evidence-schema.md`。
+该步生成 `result.json`、`document_*.json`、证据 JSONL、运行清单和真实 PNG 预览。若任务明确限定页码，加 `--pages 1-3,5`。双栏读取只使用 `ordered_block_ids`；`split_from` 是混合栏拆分线索。无边框表格候选必须在下一个编号标题、表题或“短加粗 run-in 标题 + 普通正文”前截止，数值表行不得充当标题边界；仍须用 PNG 核对表格下界。运行细节见 `references/evidence-schema.md`。
 
 扫描页按原 Skill 的 OCR 交接处理：把实际 OCR 结果写到 `WORK/ocr/<document-stem>/page_NNNN.json`，再以相同命令加 `--ocr-dir "$WORK/ocr"` 重跑。OCR 不可用时保留渲染图并标明人工接管位置。加密且无合法密码时设为 `refused`，不得编造凭据。
 
@@ -41,19 +41,19 @@ python "$SKILL_DIR/scripts/notes_pipeline.py" prepare \
   --max-batch-chars 6000 --max-batches 30
 ```
 
-读取 `OUTPUT/notes_prepare.json`、`OUTPUT/budget_plan.json` 和 `WORK/notes/batches/batch_*.json`。计划优先级为 `title/abstract/conclusion > body > captions > tables > references`，每批 1–3 个章节；响应估算为 `源字符 × 2.5 + 2500`，并按 13000 tokens 的内部上限自动减批，为 16384 tokens 响应预留推理空间。最多 30 个摘要批次，至少保留 34 次请求用于字段、知识点、重试与收尾。
+读取 `OUTPUT/notes_prepare.json`、`OUTPUT/budget_plan.json` 和 `WORK/notes/batches/batch_*.json`。计划优先级为 `title/abstract/conclusion > methods > experiments/results > body > captions > tables > references/appendix`，实验一级标题的子节继承优先级，References 之后不再提升。每批 1–3 个章节、最多 6000 源字符；响应规划为 `源字符 × 1.25 + 2500`，按 13000 tokens 的内部阈值减批，为 16384 tokens 响应预留 3384 tokens。该系数由 R2 最大实测输出 4555/5105 tokens 校准，仍是启发式而非保证。最多 30 个摘要批次，至少保留 34 次请求用于字段、知识点、重试与收尾。
 
-预算计划中的排除项不是已完成内容。若有排除批次，最终必须保持 `partial`，说明未覆盖章节和页范围。不要修改预算记录来掩盖超时。
+预算计划中的排除项不是已完成内容。首个不可承受的高优先级批次出现后停止选入后续低优先级批次，不得用 References/appendix 回填空余预算。若有排除批次，最终必须保持 `partial`，说明未覆盖章节和页范围。不要修改预算记录来掩盖超时。
 
-完成前两个批次后，用实际耗时除以已处理章节数更新速率；若投影超过 660 秒，以 `--observed-rate-s-per-section <实测值> --observed-rate-supplied` 重跑 prepare。脚本自动保存首轮计划为 `budget_plan_initial.json`，并按实测速率减少选入批次。只处理最新计划选中的批次；已有响应可复用，但取消选择的章节仍属未覆盖。
+完成前两个批次后，checkpoint 自动按已完成的 section occurrence 外推剩余耗时；返回 `replan_now` 或投影超过 600 秒时，以报告中的 `--observed-rate-s-per-section <实测值> --observed-rate-supplied` 重跑 prepare。脚本自动保存首轮计划为 `budget_plan_initial.json`，并按实测速率减少选入批次。只处理最新计划选中的批次；已有响应可复用，但取消选择的章节仍属未覆盖。
 
 每完成一个批次都运行以下检查，并遵守返回的 `action`；不得只在全部批次结束后检查时间：
 
 ```bash
-python "$SKILL_DIR/scripts/notes_pipeline.py" checkpoint --elapsed-s <从案例开始的真实秒数> --output "$OUTPUT"
+python "$SKILL_DIR/scripts/notes_pipeline.py" checkpoint --output "$OUTPUT" --work "$WORK"
 ```
 
-`stop_and_merge` 表示不再发起任何新摘要请求，立即整理已完成内容；`merge_now` 表示直接进入 merge/verify。二者导致的遗漏均保持 `partial`。checkpoint 不能中断已经发出的请求，也不能保证所有论文都在预算内；必须记录真实墙钟时间，超时不得标为 `success`。
+prepare 首次写入 `notes_run.json`；checkpoint 用单调时钟和解析已耗时自动计算总耗时，忽略 Agent 另报的 `--elapsed-s`，并追加到 `checkpoints.jsonl`。`replan_now` 表示立即按实测速率重规划；`stop_and_merge` 表示不再发起任何新摘要请求；`merge_now` 表示直接进入 merge/verify。重规划、停止或合并导致的遗漏均保持 `partial`。checkpoint 不能中断已经发出的请求，也不能保证所有论文都在预算内；最终仍须记录真实墙钟时间，超时不得标为 `success`。
 
 同时读取：
 
@@ -75,7 +75,7 @@ python "$SKILL_DIR/scripts/notes_pipeline.py" checkpoint --elapsed-s <从案例�
 
 ## 4. 生成论文卡片和可检索知识点
 
-在完成章节响应后，基于原文章节笔记、证据和候选写：
+在完成章节响应后，先运行一次 checkpoint；随后基于原文章节笔记、证据和候选写论文卡片。论文卡片与知识点文件之间也各运行一次 checkpoint，若返回 `merge_now` 则停止新增内容并保存当前最佳字段：
 
 - `WORK/notes/paper_card.json`：`research_question`、`data`、`method`、`findings`、`limitations`、`preconditions` 六字段；结构见 `docs/field-dictionary.md` 与 `references/paper-card-template.json`。
 - `WORK/notes/knowledge_points.json`：`items` 数组；每项含稳定 `id`、原文 `term`、`aliases`、`type`、`definition`、`anchors`。中文译名放 `aliases`，不要替换原文术语。逐一核对 `knowledge_candidates.json`：确认有效的缩写—全称对必须在同一条目内同时保留 `term/aliases`；剔除误检时说明理由，不得仅因候选未核实就忽略整组。
@@ -85,7 +85,10 @@ python "$SKILL_DIR/scripts/notes_pipeline.py" checkpoint --elapsed-s <从案例�
 
 ## 5. 合并、独立复核与合同收尾
 
+merge 前再运行 checkpoint；600 秒后不再发起扩展性视觉复核或新的非必要请求，优先保存已核实字段并完成合同收尾。
+
 ```bash
+python "$SKILL_DIR/scripts/notes_pipeline.py" checkpoint --output "$OUTPUT" --work "$WORK"
 python "$SKILL_DIR/scripts/notes_pipeline.py" merge \
   --case "$CASE" --output "$OUTPUT" --work "$WORK"
 python "$SKILL_DIR/scripts/notes_pipeline.py" verify \

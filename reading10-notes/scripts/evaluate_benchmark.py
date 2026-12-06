@@ -14,6 +14,39 @@ from case_io import load_json, validate_result, write_json
 from notes_pipeline import (anchor_index, card_field_items, iter_note_items, knowledge_term,
                             merge_knowledge, normalized_term, verify_loaded)
 
+FIELD_NAMES = ("research_question", "data", "method", "findings", "limitations", "preconditions")
+
+
+def field_item_counts(result: dict[str, Any]) -> list[int]:
+    card = result.get("paper_card", {})
+    return [len(card_field_items(card, field)) for field in FIELD_NAMES]
+
+
+def numeric_ungrounded_rate(report: dict[str, Any]) -> float | None:
+    tokens = report["numeric_and_caption_tokens"]
+    checked = tokens["checked"]
+    return tokens["ungrounded"] / checked if checked else None
+
+
+def extended_delta(report: dict[str, Any]) -> dict[str, Any]:
+    baseline_errors = len(report["baseline"]["note_verification_errors"])
+    skill_errors = len(report["skill"]["note_verification_errors"])
+    baseline_rate = numeric_ungrounded_rate(report["baseline"])
+    skill_rate = numeric_ungrounded_rate(report["skill"])
+    baseline_counts = report["baseline"]["field_item_counts"]
+    skill_counts = report["skill"]["field_item_counts"]
+    return {
+        "note_verification_errors": skill_errors - baseline_errors,
+        "numeric_ungrounded_rate": None if baseline_rate is None or skill_rate is None else skill_rate - baseline_rate,
+        "numeric_ungrounded": report["skill"]["numeric_and_caption_tokens"]["ungrounded"] - report["baseline"]["numeric_and_caption_tokens"]["ungrounded"],
+        "contract_valid": f"{str(report['baseline']['contract']['valid']).lower()} -> {str(report['skill']['contract']['valid']).lower()}",
+        "field_item_counts": {
+            "baseline": baseline_counts, "skill": skill_counts,
+            "delta": [skill - baseline for baseline, skill in zip(baseline_counts, skill_counts)],
+            "field_order": list(FIELD_NAMES),
+        },
+    }
+
 
 def canon(text: Any) -> str:
     return re.sub(r"[^\w]+", "", unicodedata.normalize("NFKC", str(text or "")).casefold(), flags=re.UNICODE)
@@ -99,7 +132,8 @@ def finding_precondition_linkage(result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def acronym_metrics(result: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any]:
+def acronym_pairing_audit(result: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any]:
+    """Internal candidate audit only; not a comparative effectiveness metric."""
     items = result.get("knowledge_points", [])
     successes = 0
     for candidate in candidates:
@@ -114,8 +148,7 @@ def acronym_metrics(result: dict[str, Any], candidates: list[dict[str, Any]]) ->
                 break
         successes += int(found)
     return {"candidate_pairs": len(candidates), "paired_in_notes": successes,
-            "rate": successes / len(candidates) if candidates else None,
-            "note": "Deterministic candidate pairs are reviewed extraction candidates, not a gold-standard terminology set."}
+            "note": "Audit counts are descriptive only and are excluded from delta metrics; candidate counts are too small for comparative inference."}
 
 
 def runtime_record(database: Path, session_id: str) -> dict[str, Any]:
@@ -165,6 +198,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
                      "model_request_limit": args.model_request_limit, "time_budget_seconds": args.time_budget_seconds,
                      "isolation_required": "Baseline must not read Skill instructions or outputs; Skill condition must not read baseline outputs."},
         "baseline": {}, "skill": {},
+        "retired_comparative_metrics": [f"Abbreviation candidate pairing excluded: only {len(acronym_candidates)} deterministic candidate pairs; candidate audit is not a gold-standard effectiveness measure."],
     }
     # Claim checks do not need runtime response files. Source/batch coverage is
     # measured independently from the common plan and section order.
@@ -180,6 +214,8 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
             "section_alignment": source_alignment(result, source_sections),
             "field_completeness": verification["field_completeness"],
             "field_completeness_rate": sum(bool(item["anchored"]) for item in verification["field_completeness"].values()) / 6,
+            "field_item_counts": field_item_counts(result),
+            "field_item_count_note": "Ordered as research_question/data/method/findings/limitations/preconditions; completeness only measures nonempty anchored fields, not content richness.",
             "precondition_items": len(card_field_items(result.get("paper_card", {}), "preconditions")),
             "precondition_coverage": precondition_recall(result, candidates),
             "finding_precondition_linkage": finding_precondition_linkage(result),
@@ -187,7 +223,6 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
             "anchor_granularity": verification["anchor_granularity"],
             "numeric_and_caption_tokens": verification["numeric_and_caption_tokens"],
             "knowledge_points": verification["knowledge_points"],
-            "acronym_pairing": acronym_metrics(result, acronym_candidates),
             "conflict_candidates_detected": len(result.get("conflicts", [])),
             "contract": {"valid": not errors, "errors": errors, "warnings": warnings},
             "note_verification_errors": verification["errors"],
@@ -200,9 +235,10 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
         report["delta_skill_minus_baseline"][metric] = report["skill"][metric] - report["baseline"][metric]
     for metric, group in (("block_level_candidate_recall", "precondition_coverage"),
                           ("rate", "finding_precondition_linkage"),
-                          ("rate", "anchor_resolvability"), ("rate", "acronym_pairing")):
+                          ("rate", "anchor_resolvability")):
         b = report["baseline"][group][metric]; s = report["skill"][group][metric]
         report["delta_skill_minus_baseline"][group + "_" + metric] = None if b is None or s is None else s - b
+    report["delta_skill_minus_baseline"].update(extended_delta(report))
     if args.database:
         report["runtime"] = {"baseline": runtime_record(Path(args.database), args.baseline_session_id),
                              "skill": runtime_record(Path(args.database), args.skill_session_id)}
@@ -210,7 +246,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
     report["adverse_and_unmeasured"] = [
         "No semantic/factual accuracy score is inferred from token and anchor checks; manual annotation remains necessary.",
         "No efficiency gain is claimed unless actual isolated runtime records are supplied; a slower Skill run must remain visible.",
-        "Deterministic precondition and acronym candidates are not gold-standard annotations; recall/pairing metrics are proxies.",
+        "Deterministic precondition candidates are not gold-standard annotations; block coverage and linkage are proxies. Acronym pairing is retired from comparative metrics.",
         "Development papers do not establish performance on platform fixed cases, scans, every discipline, or every language.",
     ]
     return report

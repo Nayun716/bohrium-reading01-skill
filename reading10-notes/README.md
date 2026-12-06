@@ -15,8 +15,9 @@
 
 ```bash
 python scripts/pdf_evidence.py --case /input/case.json --task /input/task.md --input-root /input --output /app/output --work /app/work --budget-seconds 300
-python scripts/notes_pipeline.py prepare --case /input/case.json --task /input/task.md --output /app/output --work /app/work --elapsed-before-notes-s <实际解析秒数>
+python scripts/notes_pipeline.py prepare --case /input/case.json --task /input/task.md --output /app/output --work /app/work --budget-seconds 660 --max-batches 30 --elapsed-before-notes-s <实际解析秒数>
 # Agent 读取 work/notes/batches，写 responses、paper_card.json、knowledge_points.json
+python scripts/notes_pipeline.py checkpoint --output /app/output --work /app/work
 python scripts/notes_pipeline.py merge --case /input/case.json --output /app/output --work /app/work
 python scripts/notes_pipeline.py verify --case /input/case.json --output /app/output --work /app/work
 python scripts/validate_result.py --case /input/case.json --result /app/output/result.json

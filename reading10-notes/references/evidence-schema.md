@@ -60,6 +60,8 @@ For a table cell, add `table_id`, `row`, and `col`; for a figure or formula, add
 
 Each table contains `table_id`, `page`, `bbox`, `n_rows`, `n_cols`, `header_rows`, `matrix`, `cells`, `spans`, `markdown`, `html`, and `source_tool`. Matrix row and column indices are zero-based in `cells`. A cell with `covered: true` belongs to a detected merged region. Span records inferred from a cell bbox covering global grid intervals carry a verification note. `header_rows: null` means the semantic header depth was not established. Markdown's mandatory first-row header is presentational only.
 
+Borderless text-alignment candidates are clipped at the next plausible numbered heading, table caption, or short bold run-in heading followed by ordinary prose. Numeric rows do not count as structural headings. Text blocks outside the resulting table bbox remain `kind=text` and enter `ordered_block_ids`; do not reintroduce all `table_cell_text` blocks indiscriminately, because that would duplicate genuine cells. Rendered-page verification remains necessary.
+
 ## Formulas
 
 Formula candidates contain `formula_id`, optional `number` and `number_block_id`, `page`, `block_id`, `bbox`, raw `text`, `spans`, `source_tool`, and `latex`. A `formula_number` block remains separately indexed with `attached_to` but does not act as a separate column during ordering. Span `script` records an available superscript flag; ordinary baseline spans are marked `baseline`. Multi-block displays may additionally use `display_group_id`, `display_group_block_ids`, and `fragment_index` after visual review. `latex: null` is intentional unless a reliable conversion has been independently verified.

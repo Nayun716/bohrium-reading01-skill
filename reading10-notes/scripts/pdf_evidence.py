@@ -270,16 +270,48 @@ def infer_spans(rows: list[Any], matrix: list[list[str]]) -> tuple[list[dict[str
     return cells, spans
 
 
+def run_in_heading_boundary(item: dict[str, Any]) -> float | None:
+    """Locate a short bold run-in heading followed by ordinary prose.
+
+    Borderless table detection must stop before headings such as "Residual
+    Dropout" even when the PDF keeps the heading and its body in one text block.
+    Numeric rows and bold table headers without a following prose sentence do
+    not qualify.
+    """
+    lines = item.get("lines", [])
+    for index, line in enumerate(lines):
+        text = normalized(line.get("text", ""))
+        if not text or len(text) > 80 or len(text.split()) > 8 or line.get("bold_ratio", 0) < 0.8:
+            continue
+        if re.match(r"^(?:table|表)\s*[A-Za-z]?\d+", text, re.I) or re.fullmatch(r"[\d\W_]+", text):
+            continue
+        following = lines[index + 1:]
+        prose = [other for other in following if other.get("bold_ratio", 1) < 0.5
+                 and len(re.findall(r"[A-Za-z]{2,}", other.get("text", ""))) >= 8]
+        if prose and line.get("bbox"):
+            return float(line["bbox"][1])
+    return None
+
+
 def table_caption_clips(page: Any) -> list[tuple[list[float], str, bool]]:
     """Bound borderless detection by a caption and the next structural boundary."""
     items = []
     for block in page.get_text("dict", sort=False).get("blocks", []):
         if block.get("type") != 0:
             continue
-        text = normalized(" ".join("".join(span.get("text", "") for span in line.get("spans", []))
-                                   for line in block.get("lines", [])))
+        lines = []
+        for line in block.get("lines", []):
+            spans = line.get("spans", [])
+            text = "".join(span.get("text", "") for span in spans)
+            total = sum(len(span.get("text", "")) for span in spans)
+            bold = sum(len(span.get("text", "")) for span in spans
+                       if int(span.get("flags", 0)) & 16 or "bold" in str(span.get("font", "")).lower()
+                       or "medi" in str(span.get("font", "")).lower())
+            lines.append({"text": text, "bbox": line.get("bbox"),
+                          "bold_ratio": bold / max(total, 1)})
+        text = normalized(" ".join(line["text"] for line in lines))
         if text and block.get("bbox"):
-            items.append({"text": text, "bbox": block["bbox"]})
+            items.append({"text": text, "bbox": block["bbox"], "lines": lines})
     captions = [item for item in items if re.match(r"^(?:table|表)\s*[A-Za-z]?\d+", item["text"], re.I)]
     clips = []
     for caption in captions:
@@ -290,10 +322,16 @@ def table_caption_clips(page: Any) -> list[tuple[list[float], str, bool]]:
             overlap = max(0.0, min(float(cb[2]), float(bbox[2])) - max(float(cb[0]), float(bbox[0])))
             return overlap >= 0.25 * min(caption_width, max(1.0, float(bbox[2]) - float(bbox[0])))
         y0 = float(cb[3]) + 1
-        boundaries = [item["bbox"][1] for item in items
-                      if item is not caption and same_table_column(item) and item["bbox"][1] >= cb[3] - 1
-                      and (HEADING_RE.match(item["text"]) or
-                           re.match(r"^(?:table|表)\s*[A-Za-z]?\d+", item["text"], re.I))]
+        boundaries = []
+        for item in items:
+            if item is caption or not same_table_column(item) or item["bbox"][1] < cb[3] - 1:
+                continue
+            run_in_y = run_in_heading_boundary(item)
+            numbered_heading = HEADING_RE.match(item["text"])
+            if (numbered_heading and plausible_numbered_heading(numbered_heading)) or re.match(r"^(?:table|表)\s*[A-Za-z]?\d+", item["text"], re.I):
+                boundaries.append(item["bbox"][1])
+            elif run_in_y is not None:
+                boundaries.append(run_in_y)
         bounded = bool(boundaries)
         y1 = min(boundaries) - 1 if bounded else min(float(page.rect.height), y0 + float(page.rect.height) * 0.35)
         width = float(page.rect.width); midpoint = width / 2

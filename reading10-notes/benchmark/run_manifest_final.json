@@ -31,7 +31,78 @@
     }
   },
   "evaluation": "scripts/evaluate_benchmark.py with common case, source sections, anchors, candidates, 64-request and 900-second limits",
-  "regression": "17 passed; no failures in benchmark/self_test_results.json",
+  "regression": "18 passed; no failures in benchmark/self_test_results.json",
   "adverse": "P3 Skill elapsed 1016.402 seconds and exceeded the 900-second contract; no efficiency gain is claimed.",
-  "formal_cases_included": false
+  "formal_cases_included": false,
+  "timing_limitations": "R1 six-condition timings include unquantified resource contention and cannot establish absolute 900-second compliance. R2/R3 isolated runs use database wall time; Agent checkpoint and session time ranges are reported separately where they differ.",
+  "r2": {
+    "schema_version": "notes-development-manifest-r2/v1",
+    "development_only": true,
+    "purpose": "Address review items C1-C6 without altering or deleting the original adverse R1 records.",
+    "code_changes": {
+      "deadline": "600s stop-new-batch checkpoint; 660s mandatory merge; default 30 batches; measured-rate replanning preserves budget_plan_initial.json.",
+      "numeric": "Chinese-numeral guard prevents translated numerals from silently bypassing L1/token checks; source numeric forms are required in Chinese notes.",
+      "acronyms": "Line-wrap dehyphenation, exact suffix-initial matching, mixed-case abbreviations, and bounded suffix matching for longer knowledge-point terms.",
+      "preconditions": "Finding-to-precondition linkage is reported alongside block-level candidate coverage; neither is a semantic recall gold standard."
+    },
+    "reuse": "R2 P2/P3 reused the same final parsed documents as R1 and did not rerun pdf_evidence.py; no baseline or old Skill responses were visible to either fresh Agent.",
+    "sessions": {
+      "P1": {
+        "run": "No model rerun; evaluator/candidate extraction correction only.",
+        "baseline": "a4131b80-434e-4923-9a07-667b2c8445f5",
+        "skill": "212579bb-9fd4-40bf-8c40-0e61a1246c23"
+      },
+      "P2": {
+        "baseline": "4ef62983-5333-43f1-baf1-18e2f079f265",
+        "skill_r2": "cd4bb49f-aaf7-42f4-b703-bde09f4e12e9",
+        "skill_r2_elapsed_s": 914.211,
+        "skill_r2_model_calls": 62,
+        "within_900_s": false,
+        "coverage": "13/13 batches and 10/10 sections, but posthoc runtime reconciliation changed status to partial."
+      },
+      "P3": {
+        "baseline": "0d2a9664-eab2-4fa5-9858-d445edd48ed0",
+        "skill_r2": "60954ebd-e4fb-4324-83ba-2fed6805659c",
+        "skill_r2_elapsed_s": 702.678,
+        "skill_r2_model_calls": 36,
+        "within_900_s": true,
+        "coverage": "7/19 batches, 8/21 sections; 12 excluded batches and pages 6-8,10-16 remain explicit; status partial."
+      }
+    },
+    "repeat_limits": "P2/P3 now have two Skill observations under changed code/planning conditions, not controlled repeats for variance estimation. P1 and all baselines have one observation; no statistical variance or efficiency gain is claimed.",
+    "formal_cases_included": false
+  },
+  "r3": {
+    "development_only": true,
+    "parser_repair": {
+      "cause": "Borderless table p8_t01 consumed short bold run-in headings and body, converting four P1 page-8 text blocks to table_cell_text.",
+      "fix": "Clip at short bold run-in headings followed by prose; numeric rows are not structural headings.",
+      "restored_anchor_ids": [
+        "p8_s18_p8_b013_s1",
+        "p8_s18_p8_b013_s2",
+        "p8_s18_p8_b014_s1",
+        "p8_s18_p8_b014_s2"
+      ],
+      "batch": "R3 P1 batch_006/s18_chunk_001 initially contained both repaired paragraphs; adaptive final plan excluded s18 section notes but the paper card and knowledge points retained both L1 evidence items."
+    },
+    "sessions": {
+      "P1": {
+        "id": "b3777b60-e56e-4573-8ef7-18b3bb06633e",
+        "elapsed_s": 581.868,
+        "calls": 26,
+        "within_900_s": true,
+        "coverage": "13/25 sections, 6/10 final batches, partial",
+        "full_task_checkpoint_s": 765.437
+      },
+      "P3": {
+        "id": "bcad8235-130e-47bb-ba52-7f111c9e6c9e",
+        "elapsed_s": 983.887,
+        "calls": 41,
+        "within_900_s": false,
+        "coverage": "13/21 sections, 7/14 final batches, partial; main Experiments/GLUE/SQuAD/SWAG covered, Ablation excluded"
+      }
+    },
+    "post_run_code_fixes": "References and all following appendix-like sections now receive the lowest priority; phase checkpoints were added before cards, knowledge points, and merge. These changes have synthetic/planning tests only and do not alter R3 result files.",
+    "regression": "18 synthetic tests passed after run-in boundary addition; final report is rerun after all changes."
+  }
 }

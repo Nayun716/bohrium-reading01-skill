@@ -1,6 +1,6 @@
 {
   "valid": true,
-  "recorded_at": "2026-12-06T03:54:52.496876+00:00",
+  "recorded_at": "2026-12-06T09:15:54.914246+00:00",
   "python": "3.12.10",
   "pymupdf": "1.28.2",
   "passed": [
@@ -15,6 +15,7 @@
     "page_selection_and_parse_contract",
     "dotted_filename_artifacts",
     "cross_column_and_formula_guards",
+    "borderless_table_run_in_boundary",
     "benchmark_metric_guards",
     "notes_prepare_merge_and_anchor_verification",
     "notes_budget_dedup_and_conflict",

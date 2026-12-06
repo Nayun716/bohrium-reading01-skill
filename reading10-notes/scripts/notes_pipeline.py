@@ -38,6 +38,9 @@ PRECONDITION_TYPES = {"scope", "sample", "condition", "assumption", "control"}
 STOP_NEW_BATCHES_S = 600.0
 MERGE_DEADLINE_S = 660.0
 DEFAULT_MAX_BATCHES = 30
+RESPONSE_TOKENS_PER_SOURCE_CHAR = 1.25
+EXPERIMENT_TITLE_RE = re.compile(r"\b(?:experiments?|results?|evaluation|ablation(?:\s+studies)?)\b", re.I)
+METHOD_TITLE_RE = re.compile(r"\b(?:methods?|methodology|model|architecture|pre-training|fine-tuning)\b|^bert$", re.I)
 
 
 def compact(text: Any) -> str:
@@ -275,7 +278,7 @@ def split_section_chunks(section: dict[str, Any], limit: int) -> list[dict[str, 
             "block_ids": [item["block_id"] for item, _ in current],
             "anchors": [item["anchor"] for item, _ in current],
             "pages": sorted({item["page"] for item, _ in current}),
-            "category": classify_section(section.get("title") or "", section["blocks"]),
+            "category": section.get("category") or classify_section(section.get("title") or "", section["blocks"]),
         })
         current = []
         current_len = 0
@@ -304,13 +307,51 @@ def split_section_chunks(section: dict[str, Any], limit: int) -> list[dict[str, 
                        "number": section.get("number"), "level": section.get("level") or 1,
                        "detected": section.get("detected", True), "source_text": "", "block_ids": [],
                        "anchors": [], "pages": [section.get("page")] if section.get("page") else [],
-                       "category": classify_section(section.get("title") or "", section["blocks"])})
+                       "category": section.get("category") or classify_section(section.get("title") or "", section["blocks"])})
     return chunks
+
+
+def assign_section_categories(sections: list[dict[str, Any]]) -> None:
+    """Prioritize methods and main experimental findings before generic body text.
+
+    Subsections inherit their top-level category. References disable inheritance,
+    preventing appendix words such as "results" from displacing main experiments.
+    """
+    inherited: tuple[str, int] | None = None
+    in_references = False
+    for section in sections:
+        title = section.get("title") or ""
+        level = int(section.get("level") or 1)
+        base = classify_section(title, section.get("blocks", []))
+        if base == "references":
+            in_references = True
+            inherited = None
+        elif level == 1:
+            inherited = None
+            if not in_references and EXPERIMENT_TITLE_RE.search(title):
+                inherited = ("findings", level)
+            elif not in_references and METHOD_TITLE_RE.search(title):
+                inherited = ("method", level)
+        elif inherited and level <= inherited[1]:
+            inherited = None
+        if in_references:
+            category = "references"
+        elif base == "priority":
+            category = "priority"
+        elif not in_references and level == 1 and EXPERIMENT_TITLE_RE.search(title):
+            category = "findings"
+        elif not in_references and level == 1 and METHOD_TITLE_RE.search(title):
+            category = "method"
+        elif inherited and not in_references:
+            category = inherited[0]
+        else:
+            category = base
+        section["category"] = category
 
 
 def plan_batches(sections: list[dict[str, Any]], max_chars: int, max_response_tokens: int,
                  template_tokens: int) -> tuple[list[dict[str, Any]], int]:
-    char_limit = min(max_chars, int((max_response_tokens - template_tokens) / 2.5))
+    char_limit = min(max_chars, int((max_response_tokens - template_tokens) / RESPONSE_TOKENS_PER_SOURCE_CHAR))
     if char_limit < 500:
         raise ValueError("Response-token reserve leaves too little source text per batch.")
     chunks = [chunk for section in sections for chunk in split_section_chunks(section, char_limit)]
@@ -340,7 +381,7 @@ def plan_batches(sections: list[dict[str, Any]], max_chars: int, max_response_to
             "section_ids": list(dict.fromkeys(item["section_id"] for item in chunks_in_batch)),
             "pages": sorted({page for item in chunks_in_batch for page in item["pages"]}),
             "categories": list(dict.fromkeys(item["category"] for item in chunks_in_batch)),
-            "estimated_response_tokens": int(math.ceil(source_chars * 2.5 + template_tokens)),
+            "estimated_response_tokens": int(math.ceil(source_chars * RESPONSE_TOKENS_PER_SOURCE_CHAR + template_tokens)),
             "chunks": chunks_in_batch,
             "response_schema": {
                 "batch_id": "repeat this batch id",
@@ -371,28 +412,93 @@ def page_ranges(pages: Iterable[int]) -> list[list[int]]:
 
 
 def priority_key(batch: dict[str, Any]) -> tuple[int, int]:
-    ranks = {"priority": 0, "body": 1, "captions": 2, "tables": 3, "references": 4}
+    ranks = {"priority": 0, "method": 1, "findings": 2, "body": 3,
+             "captions": 4, "tables": 5, "references": 6}
     rank = min(ranks.get(category, 1) for category in batch["categories"])
     return rank, int(batch["batch_id"].split("_")[-1])
 
 
-def deadline_status(elapsed_s: float) -> dict[str, Any]:
+def deadline_status(elapsed_s: float, completed_section_occurrences: int = 0,
+                    remaining_section_occurrences: int = 0,
+                    elapsed_before_notes_s: float = 0.0) -> dict[str, Any]:
     elapsed = max(0.0, float(elapsed_s))
     merge_now = elapsed >= MERGE_DEADLINE_S
     stop_new = elapsed >= STOP_NEW_BATCHES_S
-    return {
+    report = {
         "elapsed_s": round(elapsed, 3),
         "stop_new_batches_after_s": STOP_NEW_BATCHES_S,
         "merge_deadline_s": MERGE_DEADLINE_S,
         "stop_new_batches": stop_new,
         "merge_now": merge_now,
+        "completed_section_occurrences": completed_section_occurrences,
+        "remaining_section_occurrences": remaining_section_occurrences,
+        "replan_recommended": False,
         "action": "merge_now" if merge_now else "stop_and_merge" if stop_new else "continue_or_replan",
     }
+    if completed_section_occurrences >= 2 and remaining_section_occurrences > 0 and not stop_new:
+        notes_elapsed = max(0.0, elapsed - elapsed_before_notes_s)
+        rate = notes_elapsed / completed_section_occurrences
+        projected_finish = elapsed + rate * remaining_section_occurrences
+        replan = projected_finish > STOP_NEW_BATCHES_S
+        report.update({
+            "observed_rate_s_per_section_occurrence": round(rate, 3),
+            "projected_finish_s": round(projected_finish, 3),
+            "replan_recommended": replan,
+            "replan_command": f"prepare --observed-rate-s-per-section {rate:.3f} --observed-rate-supplied",
+        })
+        if replan:
+            report["action"] = "replan_now"
+    return report
+
+
+def checkpoint_report(output: Path, work: Path, supplied_elapsed_s: float | None) -> dict[str, Any]:
+    state_path = output / "notes_run.json"
+    state = load_json(state_path) if state_path.exists() else None
+    if state:
+        elapsed = time.monotonic() - float(state["started_monotonic_s"]) + float(state.get("elapsed_before_notes_s", 0.0))
+        elapsed_before = float(state.get("elapsed_before_notes_s", 0.0))
+        source = "prepare_monotonic_clock_plus_elapsed_before_notes"
+    elif supplied_elapsed_s is not None:
+        elapsed = supplied_elapsed_s
+        elapsed_before = 0.0
+        source = "legacy_supplied_elapsed_without_notes_run_state"
+    else:
+        raise ValueError("No notes_run.json clock state; supply --elapsed-s only for a legacy run.")
+    completed_occurrences = 0
+    remaining_occurrences = 0
+    completed_batches = []
+    plan_path = output / "budget_plan.json"
+    if plan_path.exists():
+        plan = load_json(plan_path)
+        for batch_id in plan.get("selected_batch_ids", []):
+            batch_path = work / "notes" / "batches" / f"{batch_id}.json"
+            if not batch_path.exists():
+                continue
+            occurrences = len(load_json(batch_path).get("section_ids", []))
+            if (work / "notes" / "responses" / f"{batch_id}.json").exists():
+                completed_occurrences += occurrences
+                completed_batches.append(batch_id)
+            else:
+                remaining_occurrences += occurrences
+    report = deadline_status(elapsed, completed_occurrences, remaining_occurrences, elapsed_before)
+    report.update({"elapsed_source": source, "completed_batch_ids": completed_batches,
+                   "supplied_elapsed_ignored": bool(state and supplied_elapsed_s is not None)})
+    write_json(output / "deadline_status.json", report)
+    with (output / "checkpoints.jsonl").open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(report, ensure_ascii=False) + "\n")
+    return report
 
 
 def prepare(args: argparse.Namespace) -> dict[str, Any]:
     started = time.monotonic()
     output = Path(args.output); work = Path(args.work)
+    output.mkdir(parents=True, exist_ok=True)
+    run_state_path = output / "notes_run.json"
+    if not run_state_path.exists():
+        write_json(run_state_path, {"schema_version": "notes-run-clock/v1",
+                                    "started_at_utc": utc_now(), "started_monotonic_s": time.monotonic(),
+                                    "elapsed_before_notes_s": args.elapsed_before_notes_s,
+                                    "note": "Checkpoint computes elapsed from this clock; Agent-supplied estimates are not authoritative."})
     notes_work = work / "notes"
     batch_dir = notes_work / "batches"
     response_dir = notes_work / "responses"
@@ -432,6 +538,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
                               "page_count": document.get("page_count"), "selected_pages": pages})
     if not all_sections:
         raise ValueError("No source sections detected; use manual section review before note generation.")
+    assign_section_categories(all_sections)
     batches, char_limit = plan_batches(all_sections, args.max_batch_chars,
                                        args.max_response_tokens, args.template_tokens)
     observed_rate = args.observed_rate_s_per_section
@@ -443,7 +550,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
             break
         estimate = projected_by_batch[batch["batch_id"]]
         if projected + estimate > args.budget_seconds:
-            continue
+            break
         selected.append(batch)
         projected += estimate
     selected_ids = {batch["batch_id"] for batch in selected}
@@ -467,7 +574,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         "stop_new_batches_after_s": STOP_NEW_BATCHES_S,
         "merge_deadline_s": MERGE_DEADLINE_S,
         "adaptive_replan_after_completed_batches": 2,
-        "checkpoint_command": "python scripts/notes_pipeline.py checkpoint --elapsed-s <actual_elapsed> --output <OUTPUT>",
+        "checkpoint_command": "python scripts/notes_pipeline.py checkpoint --output <OUTPUT> --work <WORK>",
         "requested_sections": len(requested_section_ids), "selected_sections": len(selected_section_ids),
         "excluded_sections": len(fully_excluded_sections),
         "excluded_section_ids": fully_excluded_sections,
@@ -476,9 +583,10 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         "batches": len(selected), "max_batches": args.max_batches,
         "max_batch_chars": args.max_batch_chars, "effective_batch_char_limit": char_limit,
         "max_response_tokens": args.max_response_tokens,
-        "response_token_formula": "ceil(source_characters * 2.5 + field_template_tokens)",
+        "response_token_formula": f"ceil(source_characters * {RESPONSE_TOKENS_PER_SOURCE_CHAR} + field_template_tokens)",
+        "response_token_planning_note": "Heuristic calibrated against R2 observed maximum outputs of 4555/5105 tokens; 13000 remains below the 16384 response limit and is not a guarantee.",
         "covered_pages": covered_pages, "excluded_page_ranges": page_ranges(uncovered_pages),
-        "priority_order": "title/abstract/conclusion > body > captions > tables > references",
+        "priority_order": "title/abstract/conclusion > methods > experiments/results > body > captions > tables > references/appendix",
         "selected_batch_ids": [batch["batch_id"] for batch in selected],
         "excluded_batch_ids": [batch["batch_id"] for batch in batches if batch["batch_id"] not in selected_ids],
     }
@@ -991,8 +1099,9 @@ def main() -> int:
     prep.add_argument("--template-tokens", type=int, default=2500)
     prep.add_argument("--max-batches", type=int, default=DEFAULT_MAX_BATCHES)
     checkpoint_parser = subparsers.add_parser("checkpoint")
-    checkpoint_parser.add_argument("--elapsed-s", type=float, required=True)
+    checkpoint_parser.add_argument("--elapsed-s", type=float, help="Legacy fallback only; notes_run.json takes precedence.")
     checkpoint_parser.add_argument("--output", default="/app/output")
+    checkpoint_parser.add_argument("--work", default="/app/work")
     for command in ("merge", "verify"):
         sub = subparsers.add_parser(command)
         sub.add_argument("--case", default="/input/case.json")
@@ -1002,8 +1111,7 @@ def main() -> int:
     if args.command == "prepare":
         report = prepare(args)
     elif args.command == "checkpoint":
-        report = deadline_status(args.elapsed_s)
-        write_json(Path(args.output) / "deadline_status.json", report)
+        report = checkpoint_report(Path(args.output), Path(args.work), args.elapsed_s)
     elif args.command == "merge":
         report = merge(args)
     else:
