@@ -62,15 +62,15 @@ Use one model request for glossary naming when candidates require it. If all ter
 
 ```bash
 python "$SKILL_DIR/scripts/translation_pipeline.py" plan \
-  --work "$WORK" --output "$OUTPUT" --batch-size 15 \
-  --max-batch-chars 6000 --budget-seconds 840 --max-batches 55
+  --work "$WORK" --output "$OUTPUT" --batch-size 21 \
+  --max-batch-chars 8000 --seconds-per-batch 133.6 --budget-seconds 840 --max-batches 55
 ```
 
 `plan` protects locked terms, complete dates, numbers, units, formulas, equation/figure/table numbers, citations, URLs, and email addresses as `{{P000001}}` tokens. A term's restoration value is its locked target; every other token's restoration value is the exact source text. It writes `protected_segments.json` and `batches/batch_NNN.json`.
 
-Immediately after `prepare`, inspect the segment count. `plan` reads the extraction start time and projects `elapsed + 15 s × selected_segments`; 15 s/segment is a configurable conservative heuristic from development, not a platform timing guarantee. If the projection exceeds 840 seconds or 55 batches, it removes lower-priority content first: title/abstract/conclusion, body, captions, tables, then references. Read `WORK/translation/budget_plan.json` for the actual scope and projection. Every excluded segment remains in the output with `[UNTRANSLATED: 900 秒运行预算不足，按已记录优先级收缩范围]`, a located uncertainty, and final `partial` status. Never silently drop sections or mark a budget-limited run `success`.
+Immediately after `prepare`, inspect the segment and estimated batch counts. `plan` reads the extraction start time and projects `elapsed_before_translation_s + 133.6 s × planned_batches`; 133.6 s/batch comes from `(449.504 − 48.676) / 3` in the v4 development run and is configurable, not a platform timing guarantee. If the projection exceeds 840 seconds or 55 batches, it removes lower-priority content first: title/abstract/conclusion, body, captions, tables, then references. Read `WORK/translation/budget_plan.json` for the actual scope and projection. Every excluded segment remains in the output with `[UNTRANSLATED: 900 秒运行预算不足，按已记录优先级收缩范围]`, a located uncertainty, and final `partial` status. Never silently drop sections or mark a budget-limited run `success`.
 
-The default 6000 protected-source characters per batch reduces the risk that `translation + sentence_alignment.src + sentence_alignment.tgt + reasoning` exceeds the 16384-token response limit. This is a conservative character heuristic, not a token guarantee. If a response is truncated, retain the raw text as `.txt`, leave the batch missing, and let `merge` produce a located partial result; do not fabricate JSON completion. Each batch includes the locked glossary and at most one neighboring source segment on either side as context; context is not part of the requested translation.
+The default 21 segments and 8000 protected-source characters per batch reduce response pressure while avoiding unnecessary calls. In v4, the largest observed session output was 6829 tokens and the largest batch contained 5660 protected characters; scaling that upper envelope with a 25% margin gives an estimated 9295 tokens for the largest two-batch development configuration, below the 16384 response limit. The subsequent two-batch run observed 8840 tokens and no truncation. This is not an exact tokenizer or a truncation guarantee. If a response is truncated, retain the raw text as `.txt`, leave the batch missing, and let `merge` produce a located partial result; do not fabricate JSON completion. Each batch includes the locked glossary and at most one neighboring source segment on either side as context; context is not part of the requested translation.
 
 ## 6. Translate each batch exactly once
 
@@ -95,7 +95,7 @@ Translate every listed segment exactly once, preserve its `seg_id`, and preserve
 
 Use `[NEEDS_REVIEW]` in `flags` and explain the exact uncertainty in `notes`; use `[UNTRANSLATED: <原因>]` only when the segment genuinely cannot be translated. Do not spend an extra model request on broad self-review. If a batch fails mechanically, correct its JSON deterministically or retranslate only that batch within the remaining request/time budget.
 
-Record the actual glossary-plus-batch request count in `WORK/model_usage.json` as `{"model_requests": <integer>}`. If the count is unknown, omit the file; the result reports `null` rather than an estimate.
+Record the actual glossary-plus-batch request count in `WORK/model_usage.json` as `{"model_requests": <integer>, "definition": "glossary naming + translation batch requests only"}`. This translation-scoped count must not be compared directly with session-level `model/call-end` events, which also include Agent orchestration. If the count is unknown, omit the file; the result reports `null` rather than an estimate.
 
 ## 7. Merge, verify, and render
 

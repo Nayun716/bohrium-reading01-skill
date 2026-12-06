@@ -3995,7 +3995,7 @@
     "documents": [
       {
         "artifact": "document_1706.json",
-        "source_pdf": "C:\\Users\\张宁轩\\.bohrium\\desktop\\prod\\sessions\\8b5b6516-9444-4b44-ac41-502fafe00c00\\bohrium\\benchmark\\1706.03762.pdf",
+        "source_pdf": "benchmark/1706.03762.pdf",
         "page_count": 15
       }
     ],

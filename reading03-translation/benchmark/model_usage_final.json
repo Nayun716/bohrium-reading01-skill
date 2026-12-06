@@ -1,1 +1,8 @@
-{"model_requests": 4}
+{
+  "model_requests": 4,
+  "definition": "1 glossary naming request + 3 translation batch requests in the v4 development run; excludes other agent orchestration and verification calls.",
+  "session_model_calls": 38,
+  "session_model_calls_definition": "All model/call-end events in the same Skill session, including agent orchestration overhead; see metrics_final.json request_accounting.",
+  "budget": 64,
+  "note": "4 and 38 measure different scopes and are not contradictory; do not subtract them."
+}

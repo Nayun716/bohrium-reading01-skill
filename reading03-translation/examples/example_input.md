@@ -28,7 +28,7 @@ The photocatalyst retains 92% activity after 3 cycles [1].
 ```bash
 python "$SKILL_DIR/scripts/translation_pipeline.py" prepare --case case.json --extracted-dir output --output output --work work
 # Agent 审核 work/translation/glossary_candidates.json，保存 glossary_locked.json
-python "$SKILL_DIR/scripts/translation_pipeline.py" plan --work work --output output --batch-size 15 --max-batch-chars 6000 --budget-seconds 840
+python "$SKILL_DIR/scripts/translation_pipeline.py" plan --work work --output output --batch-size 21 --max-batch-chars 8000 --seconds-per-batch 133.6 --budget-seconds 840
 # Agent 翻译 work/translation/batches/batch_001.json 并保存对应 translation.json
 python "$SKILL_DIR/scripts/translation_pipeline.py" merge --case case.json --output output --work work
 python "$SKILL_DIR/scripts/validate_result.py" --case case.json --result output/result.json

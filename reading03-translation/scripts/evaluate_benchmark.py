@@ -169,7 +169,7 @@ def nested_model_names(value: Any) -> list[str]:
     return found
 
 
-def runtime_records(database: Path, parent_session_id: str) -> dict[str, Any]:
+def runtime_records(database: Path, parent_session_id: str, session_labels: dict[str, str] | None = None) -> dict[str, Any]:
     connection = sqlite3.connect("file:" + str(database.resolve()) + "?mode=ro", uri=True)
     sessions = connection.execute(
         "SELECT id, created_at, updated_at FROM sessions WHERE parent_session_id=? ORDER BY created_at",
@@ -188,7 +188,10 @@ def runtime_records(database: Path, parent_session_id: str) -> dict[str, Any]:
             outer = json.loads(event[0])
             payload = outer.get("data", outer)
             prompt = str(payload.get("content", "")) if isinstance(payload, dict) else str(payload)
-        label = "baseline" if "未加载 Skill" in prompt else "skill" if "加载参赛 Skill" in prompt else None
+        if session_labels:
+            label = session_labels.get(session_id)
+        else:
+            label = "baseline" if "未加载 Skill" in prompt else "skill" if "加载参赛 Skill" in prompt else None
         if not label:
             continue
         calls = connection.execute(
@@ -214,6 +217,10 @@ def main() -> int:
     parser.add_argument("--output", required=True)
     parser.add_argument("--database")
     parser.add_argument("--parent-session-id")
+    parser.add_argument("--glossary", help="Optional shared glossary supplied to both conditions.")
+    parser.add_argument("--model-usage", help="Skill WORK/model_usage.json for translation-only request accounting.")
+    parser.add_argument("--baseline-session-id", help="Pin the actual baseline session for runtime accounting.")
+    parser.add_argument("--skill-session-id", help="Pin the actual Skill session for runtime accounting.")
     args = parser.parse_args()
     case = load_json(args.case)
     baseline = load_json(args.baseline)
@@ -224,8 +231,16 @@ def main() -> int:
     baseline_metrics["common_source_coverage"] = reference_coverage(reference, baseline.get("segments", []))
     skill_metrics["common_source_coverage"] = reference_coverage(reference, skill.get("segments", []))
     case_terms = {item["source"].lower() for item in case.get("locked_glossary", [])}
-    expanded = [item for item in skill.get("glossary", []) if item.get("locked") and item.get("source") and item.get("target")]
+    skill_expanded = [item for item in skill.get("glossary", []) if item.get("locked") and item.get("source") and item.get("target")]
+    if args.glossary:
+        shared_payload = load_json(args.glossary)
+        shared = shared_payload.get("glossary", shared_payload) if isinstance(shared_payload, dict) else shared_payload
+        expanded = [item for item in shared if item.get("locked") and item.get("source") and item.get("target")]
+    else:
+        expanded = skill_expanded
     added = [item for item in expanded if item["source"].lower() not in case_terms]
+    shared_sources = {item["source"].lower() for item in expanded}
+    excluded_non_domain = [item["source"] for item in skill_expanded if item["source"].lower() not in shared_sources]
     for label, metrics in (("baseline", baseline_metrics), ("skill", skill_metrics)):
         candidates = baseline.get("segments", []) if label == "baseline" else skill.get("segments", [])
         metrics["skill_locked_terms"] = mapped_term_metrics(reference, candidates, expanded)
@@ -238,7 +253,12 @@ def main() -> int:
                              "locked_terms": [item["source"] for item in case.get("locked_glossary", [])],
                              "skill_locked_distinct_terms": len(expanded),
                              "skill_added_distinct_terms": len(added),
+                              "shared_glossary_supplied_to_both_conditions": bool(args.glossary),
+                              "excluded_non_domain_or_format_terms": excluded_non_domain,
                              "note": "Segment counts differ because baseline segmentation is independent; common-source mapping is used for coverage and expanded-term checks."},
+        "glossary_inclusion_criteria": ("Include domain concepts and model/architecture names whose translated forms require consistency. "
+                                        "Exclude format labels such as Figure/Table and hardware identifiers such as P100 GPUs; "
+                                        "their preservation is evaluated by figure/table and unit checks, not counted as domain terminology."),
         "baseline": baseline_metrics,
         "skill": skill_metrics,
         "delta_skill_minus_baseline": {
@@ -249,13 +269,34 @@ def main() -> int:
             "number_preservation": (skill_metrics["numbers"]["rate"] or 0) - (baseline_metrics["numbers"]["rate"] or 0),
             "citation_preservation": (skill_metrics["citation_marks"]["rate"] or 0) - (baseline_metrics["citation_marks"]["rate"] or 0),
             "sentence_source_coverage": (skill_metrics["sentence_source_coverage"]["rate"] or 0) - (baseline_metrics["sentence_source_coverage"]["rate"] or 0),
+            "contract_valid": int(skill_metrics["contract"]["valid"]) - int(baseline_metrics["contract"]["valid"]),
+            "sources_count": skill_metrics["sources"] - baseline_metrics["sources"],
         },
         "unmeasured": ["Semantic/factual accuracy requires independent human annotation; no such score is claimed.",
                        "Rule-preserved units can still be attached to the wrong entity.",
                        "A single run per condition does not estimate run-to-run variance."],
     }
     if args.database and args.parent_session_id:
-        report["runtime_records"] = runtime_records(Path(args.database), args.parent_session_id)
+        session_labels = {session_id: label for session_id, label in
+                          ((args.baseline_session_id, "baseline"), (args.skill_session_id, "skill")) if session_id}
+        records = runtime_records(Path(args.database), args.parent_session_id, session_labels)
+        report["runtime_records"] = records
+        if "baseline" in records and "skill" in records:
+            calls_delta = records["skill"]["model_calls_end_events"] - records["baseline"]["model_calls_end_events"]
+            elapsed_delta = round(records["skill"]["elapsed_s"] - records["baseline"]["elapsed_s"], 3)
+            report["delta_skill_minus_baseline"]["efficiency"] = {
+                "model_calls_delta": calls_delta, "elapsed_s_delta": elapsed_delta,
+                "definition": "Session-level model call count from model/call-end events; includes agent orchestration overhead, not only translation batches.",
+                "note": "A positive delta means the Skill is slower and uses more calls; its measured benefits are verification and contract compliance, not speed. Extraction/verification and model orchestration should be profiled separately."}
+            if args.model_usage:
+                usage = load_json(args.model_usage)
+                report["request_accounting"] = {
+                    "translation_requests": usage.get("model_requests"),
+                    "translation_requests_definition": usage.get("definition", "Glossary naming and translation batch requests recorded in WORK/model_usage.json."),
+                    "session_model_calls": records["skill"]["model_calls_end_events"],
+                    "session_model_calls_definition": "All model/call-end events in the Skill session, including agent orchestration overhead.",
+                    "budget": 64,
+                    "note": "The two fields use different scopes and must not be directly subtracted."}
     write_json(args.output, report)
     print(json.dumps({"output": args.output, "baseline_status": baseline.get("status"), "skill_status": skill.get("status"),
                       "baseline_contract_valid": baseline_metrics["contract"]["valid"],

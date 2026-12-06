@@ -1,0 +1,12 @@
+{
+  "title": "A stochastic model for wound healing",
+  "authors": ["Thomas Callaghan", "Evgeniy Khain", "Leonard M. Sander", "Robert M. Ziff"],
+  "year": 2005,
+  "field": "q-bio.CB; cell behavior, stochastic modeling and statistical physics",
+  "url": "https://arxiv.org/pdf/q-bio/0507035",
+  "pdf_sha256": "6AD7FBB8778355822275E4A1A6271C85BCEA7E0198D8CA7257E0F180E002B3C9",
+  "development_pages": [1, 2],
+  "expected_numbered_formulas": ["(1)"],
+  "formula_page_note": "Physical PDF page 2 contains formula (1); formulas (2)-(4) are outside pages 1-2 and are excluded.",
+  "experiment": "development-only formula and non-CS validation; not a platform benchmark"
+}

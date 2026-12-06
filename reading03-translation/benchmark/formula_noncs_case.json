@@ -1,0 +1,32 @@
+{
+  "case_id": "development-qbio-0507035-pages-1-2",
+  "source_pdf": "q-bio-0507035.pdf",
+  "translation": {
+    "source_lang": "en",
+    "target_lang": "zh",
+    "pages": "1-2",
+    "include_captions": true,
+    "include_references": false
+  },
+  "locked_glossary": [
+    {"term_id": "bio001", "source": "wound healing", "target": "伤口愈合"},
+    {"term_id": "bio002", "source": "discrete stochastic model", "target": "离散随机模型"},
+    {"term_id": "bio003", "source": "Fisher-Kolmogorov equation", "target": "Fisher–Kolmogorov 方程"},
+    {"term_id": "bio004", "source": "diffusion constant", "target": "扩散常数"},
+    {"term_id": "bio005", "source": "proliferation rate", "target": "增殖速率"}
+  ],
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "translation_scope": {"type": "object"},
+      "segments": {"type": "array"},
+      "glossary": {"type": "array"},
+      "captions": {"type": "array"},
+      "formulas": {"type": "array"},
+      "references": {"type": "array"},
+      "verification": {"type": "object"},
+      "manual_review_list": {"type": "array"}
+    },
+    "required": ["translation_scope", "segments", "glossary", "captions", "formulas", "references", "verification", "manual_review_list"]
+  }
+}

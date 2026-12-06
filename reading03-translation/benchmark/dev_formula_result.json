@@ -1,0 +1,2343 @@
+{
+  "translation_scope": {
+    "source_lang": "en",
+    "target_lang": "zh",
+    "pages": [
+      1,
+      2
+    ],
+    "include_captions": true,
+    "include_references": false,
+    "requested_pages": [
+      1,
+      2
+    ],
+    "budget_constrained": false
+  },
+  "segments": [
+    {
+      "seg_id": "p001_b001",
+      "page": 1,
+      "block_id": "p1_b001",
+      "bbox": [
+        10.94,
+        177.56,
+        37.62,
+        567.0
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "arXiv:q-bio/0507035v1  [q-bio.CB]  22 Jul 2005",
+      "source_text": "arXiv:q-bio/0507035v1 [q-bio.CB] 22 Jul 2005",
+      "protected_text": "arXiv:q-bio/{{P000001}}v{{P000002}} [q-bio.CB] {{P000003}}",
+      "translation": "arXiv:q-bio/0507035v1 [q-bio.CB] 22 Jul 2005",
+      "sentence_alignment": [
+        {
+          "src": "arXiv:q-bio/0507035v1 [q-bio.CB] 22 Jul 2005",
+          "tgt": "arXiv:q-bio/0507035v1 [q-bio.CB] 22 Jul 2005"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "0507035",
+          "restore_value": "0507035",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "date",
+          "source_value": "22 Jul 2005",
+          "restore_value": "22 Jul 2005",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留 arXiv 标识、学科分类、日期及全部占位符。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "arXiv:q-bio/{{P000001}}v{{P000002}} [q-bio.CB] {{P000003}}"
+    },
+    {
+      "seg_id": "p001_b002",
+      "page": 1,
+      "block_id": "p1_b002",
+      "bbox": [
+        165.12,
+        163.28,
+        425.124,
+        180.495
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "A stochastic model for wound healing",
+      "source_text": "A stochastic model for wound healing",
+      "protected_text": "A stochastic model for {{P000001}}",
+      "translation": "伤口愈合的随机模型",
+      "sentence_alignment": [
+        {
+          "src": "A stochastic model for wound healing",
+          "tgt": "伤口愈合的随机模型"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "bio001"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "wound healing",
+          "restore_value": "伤口愈合",
+          "term_id": "bio001"
+        }
+      ],
+      "notes": "译法依据：锁定术语 bio001 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：标题按锁定术语翻译。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "{{P000001}}的随机模型"
+    },
+    {
+      "seg_id": "p001_b003",
+      "page": 1,
+      "block_id": "p1_b003",
+      "bbox": [
+        188.16,
+        193.39,
+        413.672,
+        222.176
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "formula_candidate",
+      "raw_source_text": "Thomas Callaghan1, Evgeniy Khain2,3,\nLeonard M. Sander2,3, and Robert M. Ziﬀ2,4",
+      "source_text": "Thomas Callaghan1, Evgeniy Khain2,3, Leonard M. Sander2,3, and Robert M. Ziﬀ2,4",
+      "protected_text": "Thomas Callaghan{{P000001}}, Evgeniy Khain{{P000002}},{{P000003}}, Leonard M. Sander{{P000004}},{{P000005}}, and Robert M. Ziﬀ{{P000006}},{{P000007}}",
+      "translation": "Thomas Callaghan1, Evgeniy Khain2,3, Leonard M. Sander2,3, and Robert M. Ziﬀ2,4",
+      "sentence_alignment": [
+        {
+          "src": "Thomas Callaghan1, Evgeniy Khain2,3, Leonard M. Sander2,3, and Robert M. Ziﬀ2,4",
+          "tgt": "Thomas Callaghan1, Evgeniy Khain2,3, Leonard M. Sander2,3, and Robert M. Ziﬀ2,4"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "2",
+          "restore_value": "2",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "number",
+          "source_value": "3",
+          "restore_value": "3",
+          "term_id": null
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "number",
+          "source_value": "2",
+          "restore_value": "2",
+          "term_id": null
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "number",
+          "source_value": "3",
+          "restore_value": "3",
+          "term_id": null
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "number",
+          "source_value": "2",
+          "restore_value": "2",
+          "term_id": null
+        },
+        {
+          "id": "{{P000007}}",
+          "kind": "number",
+          "source_value": "4",
+          "restore_value": "4",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：作者姓名及其上标、脚注占位符保持原样。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "Thomas Callaghan{{P000001}}, Evgeniy Khain{{P000002}},{{P000003}}, Leonard M. Sander{{P000004}},{{P000005}}, and Robert M. Ziﬀ{{P000006}},{{P000007}}"
+    },
+    {
+      "seg_id": "p001_b004",
+      "page": 1,
+      "block_id": "p1_b004",
+      "bbox": [
+        139.8,
+        219.821,
+        462.371,
+        277.976
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "1 School of Mathematics, Georgia Institute of Technology\n2 Michigan Center for Theoretical Physics\n3 Department of Physics, University of Michigan\n4 Department of Chemical Engineering, University of Michigan",
+      "source_text": "1 School of Mathematics, Georgia Institute of Technology 2 Michigan Center for Theoretical Physics 3 Department of Physics, University of Michigan 4 Department of Chemical Engineering, University of Michigan",
+      "protected_text": "{{P000001}} School of Mathematics, Georgia Institute of Technology {{P000002}} Michigan Center for Theoretical Physics {{P000003}} Department of Physics, University of Michigan {{P000004}} Department of Chemical Engineering, University of Michigan",
+      "translation": "1 佐治亚理工学院数学学院 2 密歇根理论物理中心 3 密歇根大学物理系 4 密歇根大学化学工程系",
+      "sentence_alignment": [
+        {
+          "src": "1 School of Mathematics, Georgia Institute of Technology 2 Michigan Center for Theoretical Physics 3 Department of Physics, University of Michigan 4 Department of Chemical Engineering, University of Michigan",
+          "tgt": "1 佐治亚理工学院数学学院 2 密歇根理论物理中心 3 密歇根大学物理系 4 密歇根大学化学工程系"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "2",
+          "restore_value": "2",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "number",
+          "source_value": "3",
+          "restore_value": "3",
+          "term_id": null
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "number",
+          "source_value": "4",
+          "restore_value": "4",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：翻译机构名称，保留机构编号占位符。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "{{P000001}} 佐治亚理工学院数学学院 {{P000002}} 密歇根理论物理中心 {{P000003}} 密歇根大学物理系 {{P000004}} 密歇根大学化学工程系"
+    },
+    {
+      "seg_id": "p001_b005",
+      "page": 1,
+      "block_id": "p1_b005",
+      "bbox": [
+        251.4,
+        289.421,
+        338.966,
+        301.376
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "text",
+      "raw_source_text": "October 30, 2018",
+      "source_text": "October 30, 2018",
+      "protected_text": "October {{P000001}}, {{P000002}}",
+      "translation": "2018年十月30日",
+      "sentence_alignment": [
+        {
+          "src": "October 30, 2018",
+          "tgt": "2018年十月30日"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "30",
+          "restore_value": "30",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "2018",
+          "restore_value": "2018",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：按中文日期语序重排，日和年份占位符均保留一次。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "{{P000002}}年十月{{P000001}}日"
+    },
+    {
+      "seg_id": "p001_b006",
+      "page": 1,
+      "block_id": "p1_b006",
+      "bbox": [
+        158.64,
+        322.31,
+        431.706,
+        455.147
+      ],
+      "section_id": "s1",
+      "section_title": "Abstract",
+      "element_type": "text",
+      "raw_source_text": "Abstract\nWe present a discrete stochastic model which represents many of\nthe salient features of the biological process of wound healing. The\nmodel describes fronts of cells invading a wound. We have numerical\nresults in one and two dimensions. In one dimension we can give\nanalytic results for the front speed as a power series expansion in a\nparameter, p, that gives the relative size of proliferation and diﬀu-\nsion processes for the invading cells. In two dimensions the model\nbecomes the Eden model for p ≈1. In both one and two dimensions\nfor small p, front propagation for this model should approach that\nof the Fisher-Kolmogorov equation. However, as in other cases, this\ndiscrete model approaches Fisher-Kolmogorov behavior slowly.",
+      "source_text": "Abstract We present a discrete stochastic model which represents many of the salient features of the biological process of wound healing. The model describes fronts of cells invading a wound. We have numerical results in one and two dimensions. In one dimension we can give analytic results for the front speed as a power series expansion in a parameter, p, that gives the relative size of proliferation and diﬀusion processes for the invading cells. In two dimensions the model becomes the Eden model for p ≈1. In both one and two dimensions for small p, front propagation for this model should approach that of the Fisher-Kolmogorov equation. However, as in other cases, this discrete model approaches Fisher-Kolmogorov behavior slowly.",
+      "protected_text": "Abstract We present a {{P000001}} which represents many of the salient features of the biological process of {{P000002}}. The model describes fronts of cells invading a wound. We have numerical results in one and two dimensions. In one dimension we can give analytic results for the front speed as a power series expansion in a parameter, p, that gives the relative size of proliferation and diﬀusion processes for the invading cells. In two dimensions the model becomes the Eden model for p ≈{{P000003}}. In both one and two dimensions for small p, front propagation for this model should approach that of the {{P000004}}. However, as in other cases, this discrete model approaches Fisher-Kolmogorov behavior slowly.",
+      "translation": "摘要 我们提出一个离散随机模型，它刻画了伤口愈合这一生物学过程的许多显著特征。该模型描述细胞前沿侵入伤口的过程。我们给出了一维和二维的数值结果。在一维情形下，对于表示侵入细胞增殖与扩散过程相对大小的参数 p，我们能够以该参数的幂级数展开形式给出前沿速度的解析结果。在二维情形下，当 p ≈1 时，该模型变为 Eden 模型。在一维和二维情形下，对于较小的 p，该模型的前沿传播应趋近于Fisher–Kolmogorov 方程的前沿传播。然而，与其他情形一样，该离散模型趋近 Fisher–Kolmogorov 行为的速度很慢。",
+      "sentence_alignment": [
+        {
+          "src": "Abstract We present a discrete stochastic model which represents many of the salient features of the biological process of wound healing. The model describes fronts of cells invading a wound. We have numerical results in one and two dimensions. In one dimension we can give analytic results for the front speed as a power series expansion in a parameter, p, that gives the relative size of proliferation and diﬀusion processes for the invading cells. In two dimensions the model becomes the Eden model for p ≈1. In both one and two dimensions for small p, front propagation for this model should approach that of the Fisher-Kolmogorov equation. However, as in other cases, this discrete model approaches Fisher-Kolmogorov behavior slowly.",
+          "tgt": "摘要 我们提出一个离散随机模型，它刻画了伤口愈合这一生物学过程的许多显著特征。该模型描述细胞前沿侵入伤口的过程。我们给出了一维和二维的数值结果。在一维情形下，对于表示侵入细胞增殖与扩散过程相对大小的参数 p，我们能够以该参数的幂级数展开形式给出前沿速度的解析结果。在二维情形下，当 p ≈1 时，该模型变为 Eden 模型。在一维和二维情形下，对于较小的 p，该模型的前沿传播应趋近于Fisher–Kolmogorov 方程的前沿传播。然而，与其他情形一样，该离散模型趋近 Fisher–Kolmogorov 行为的速度很慢。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "bio002",
+        "bio001",
+        "bio003"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "discrete stochastic model",
+          "restore_value": "离散随机模型",
+          "term_id": "bio002"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "wound healing",
+          "restore_value": "伤口愈合",
+          "term_id": "bio001"
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "term",
+          "source_value": "Fisher-Kolmogorov equation",
+          "restore_value": "Fisher–Kolmogorov 方程",
+          "term_id": "bio003"
+        }
+      ],
+      "notes": "译法依据：锁定术语 bio002, bio001, bio003 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留 p、近似关系和维数；锁定术语由占位符恢复，未增删摘要结论。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "摘要 我们提出一个{{P000001}}，它刻画了{{P000002}}这一生物学过程的许多显著特征。该模型描述细胞前沿侵入伤口的过程。我们给出了一维和二维的数值结果。在一维情形下，对于表示侵入细胞增殖与扩散过程相对大小的参数 p，我们能够以该参数的幂级数展开形式给出前沿速度的解析结果。在二维情形下，当 p ≈{{P000003}} 时，该模型变为 Eden 模型。在一维和二维情形下，对于较小的 p，该模型的前沿传播应趋近于{{P000004}}的前沿传播。然而，与其他情形一样，该离散模型趋近 Fisher–Kolmogorov 行为的速度很慢。"
+    },
+    {
+      "seg_id": "p001_b007",
+      "page": 1,
+      "block_id": "p1_b007",
+      "bbox": [
+        133.8,
+        474.374,
+        246.686,
+        488.72
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "1\nIntroduction",
+      "source_text": "1 Introduction",
+      "protected_text": "{{P000001}} Introduction",
+      "translation": "1 引言",
+      "sentence_alignment": [
+        {
+          "src": "1 Introduction",
+          "tgt": "1 引言"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留章节编号。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "{{P000001}} 引言"
+    },
+    {
+      "seg_id": "p001_b008",
+      "page": 1,
+      "block_id": "p1_b008",
+      "bbox": [
+        133.8,
+        499.888,
+        456.72,
+        641.371
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "The biology of wound healing is fairly well understood [10]. A simpliﬁed\nversion of the process may be given as follows: a layer of undamaged cells\nis usually quiescent, so that the birth rate of cells matches the death rate,\nand both are quite small. When a wound is suﬀered, there is a rapid signal\nthe wakes the cells up – perhaps a pulse of ATP or a calcium wave. Cells\nat the edge of the wound become more mobile, and also enhance their\nproliferation rate. (Otherwise the healed layer would not have the right\ndensity.) A typical experiment to study this process consists in plating\nsuitable cells (e.g.\nepithelial cells) on a substrate so that they form a\nconﬂuent monolayer. Then a scratch is made in the layer, and the process\nof ﬁlling in the scratch is studied. For example, the speed of advance of\nthe invading cells, v, is easily measured.",
+      "source_text": "The biology of wound healing is fairly well understood [10]. A simpliﬁed version of the process may be given as follows: a layer of undamaged cells is usually quiescent, so that the birth rate of cells matches the death rate, and both are quite small. When a wound is suﬀered, there is a rapid signal the wakes the cells up – perhaps a pulse of ATP or a calcium wave. Cells at the edge of the wound become more mobile, and also enhance their proliferation rate. (Otherwise the healed layer would not have the right density.) A typical experiment to study this process consists in plating suitable cells (e.g. epithelial cells) on a substrate so that they form a conﬂuent monolayer. Then a scratch is made in the layer, and the process of ﬁlling in the scratch is studied. For example, the speed of advance of the invading cells, v, is easily measured.",
+      "protected_text": "The biology of {{P000001}} is fairly well understood {{P000002}}. A simpliﬁed version of the process may be given as follows: a layer of undamaged cells is usually quiescent, so that the birth rate of cells matches the death rate, and both are quite small. When a wound is suﬀered, there is a rapid signal the wakes the cells up – perhaps a pulse of ATP or a calcium wave. Cells at the edge of the wound become more mobile, and also enhance their {{P000003}}. (Otherwise the healed layer would not have the right density.) A typical experiment to study this process consists in plating suitable cells (e.g. epithelial cells) on a substrate so that they form a conﬂuent monolayer. Then a scratch is made in the layer, and the process of ﬁlling in the scratch is studied. For example, the speed of advance of the invading cells, v, is easily measured.",
+      "translation": "伤口愈合的生物学机制已得到较为充分的理解 [10]。该过程的简化版本可描述如下：一层未受损细胞通常处于静止状态，因此细胞出生率与死亡率相等，且两者都很小。受伤后，会出现一个迅速的信号将细胞唤醒——可能是 ATP 脉冲或钙波。伤口边缘的细胞变得更具迁移性，同时提高其增殖速率。（否则，愈合后的细胞层就不会具有合适的密度。）研究这一过程的一项典型实验是，将合适的细胞（例如上皮细胞）接种在基底上，使其形成汇合单层。随后在细胞层中制造一道划痕，并研究划痕被填充的过程。例如，侵入细胞的前进速度 v 很容易测量。",
+      "sentence_alignment": [
+        {
+          "src": "The biology of wound healing is fairly well understood [10]. A simpliﬁed version of the process may be given as follows: a layer of undamaged cells is usually quiescent, so that the birth rate of cells matches the death rate, and both are quite small. When a wound is suﬀered, there is a rapid signal the wakes the cells up – perhaps a pulse of ATP or a calcium wave. Cells at the edge of the wound become more mobile, and also enhance their proliferation rate. (Otherwise the healed layer would not have the right density.) A typical experiment to study this process consists in plating suitable cells (e.g. epithelial cells) on a substrate so that they form a conﬂuent monolayer. Then a scratch is made in the layer, and the process of ﬁlling in the scratch is studied. For example, the speed of advance of the invading cells, v, is easily measured.",
+          "tgt": "伤口愈合的生物学机制已得到较为充分的理解 [10]。该过程的简化版本可描述如下：一层未受损细胞通常处于静止状态，因此细胞出生率与死亡率相等，且两者都很小。受伤后，会出现一个迅速的信号将细胞唤醒——可能是 ATP 脉冲或钙波。伤口边缘的细胞变得更具迁移性，同时提高其增殖速率。（否则，愈合后的细胞层就不会具有合适的密度。）研究这一过程的一项典型实验是，将合适的细胞（例如上皮细胞）接种在基底上，使其形成汇合单层。随后在细胞层中制造一道划痕，并研究划痕被填充的过程。例如，侵入细胞的前进速度 v 很容易测量。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "bio001",
+        "bio005"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "wound healing",
+          "restore_value": "伤口愈合",
+          "term_id": "bio001"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "citation",
+          "source_value": "[10]",
+          "restore_value": "[10]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "proliferation rate",
+          "restore_value": "增殖速率",
+          "term_id": "bio005"
+        }
+      ],
+      "notes": "译法依据：锁定术语 bio001, bio005 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留引文、ATP、钙波、变量 v 及括号中的限定说明。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "{{P000001}}的生物学机制已得到较为充分的理解 {{P000002}}。该过程的简化版本可描述如下：一层未受损细胞通常处于静止状态，因此细胞出生率与死亡率相等，且两者都很小。受伤后，会出现一个迅速的信号将细胞唤醒——可能是 ATP 脉冲或钙波。伤口边缘的细胞变得更具迁移性，同时提高其{{P000003}}。（否则，愈合后的细胞层就不会具有合适的密度。）研究这一过程的一项典型实验是，将合适的细胞（例如上皮细胞）接种在基底上，使其形成汇合单层。随后在细胞层中制造一道划痕，并研究划痕被填充的过程。例如，侵入细胞的前进速度 v 很容易测量。"
+    },
+    {
+      "seg_id": "p001_b009",
+      "page": 1,
+      "block_id": "p1_b009",
+      "bbox": [
+        292.68,
+        661.288,
+        297.661,
+        671.25
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "1",
+      "source_text": "1",
+      "protected_text": "{{P000001}}",
+      "translation": "1",
+      "sentence_alignment": [
+        {
+          "src": "1",
+          "tgt": "1"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：该段为受保护内容，原样保留。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "{{P000001}}"
+    },
+    {
+      "seg_id": "p002_b001",
+      "page": 2,
+      "block_id": "p2_b001",
+      "bbox": [
+        133.8,
+        127.288,
+        456.682,
+        197.704
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "There have been many modeling studies of wound healing [12, 13, 8, 14].\nIn many cases ([14] is an exception) the process is studied using some vari-\nant of the Fisher-Kolmogorov (FK) equation [4, 7].\nThis is an obvious\nmodel to use. It builds in diﬀusion with diﬀusion constant D and prolifer-\nation with growth rate k (related to inverse doubling time). It also shuts\noﬀgrowth for the conﬂuent layer at density co.",
+      "source_text": "There have been many modeling studies of wound healing [12, 13, 8, 14]. In many cases ([14] is an exception) the process is studied using some variant of the Fisher-Kolmogorov (FK) equation [4, 7]. This is an obvious model to use. It builds in diﬀusion with diﬀusion constant D and proliferation with growth rate k (related to inverse doubling time). It also shuts oﬀgrowth for the conﬂuent layer at density co.",
+      "protected_text": "There have been many modeling studies of {{P000001}} {{P000002}}. In many cases ({{P000003}} is an exception) the process is studied using some variant of the Fisher-Kolmogorov (FK) equation {{P000004}}. This is an obvious model to use. It builds in diﬀusion with diﬀusion constant D and proliferation with growth rate k (related to inverse doubling time). It also shuts oﬀgrowth for the conﬂuent layer at density co.",
+      "translation": "关于伤口愈合已有许多建模研究 [12, 13, 8, 14]。在许多情形中（[14]是一个例外），研究者使用 Fisher–Kolmogorov（FK）方程的某种变体来研究该过程 [4, 7]。这是一个显然可用的模型。它纳入了扩散常数为 D 的扩散和增长速率为 k 的增殖（k 与倍增时间的倒数有关）。它还会使汇合层在密度 co 下停止生长。",
+      "sentence_alignment": [
+        {
+          "src": "There have been many modeling studies of wound healing [12, 13, 8, 14]. In many cases ([14] is an exception) the process is studied using some variant of the Fisher-Kolmogorov (FK) equation [4, 7]. This is an obvious model to use. It builds in diﬀusion with diﬀusion constant D and proliferation with growth rate k (related to inverse doubling time). It also shuts oﬀgrowth for the conﬂuent layer at density co.",
+          "tgt": "关于伤口愈合已有许多建模研究 [12, 13, 8, 14]。在许多情形中（[14]是一个例外），研究者使用 Fisher–Kolmogorov（FK）方程的某种变体来研究该过程 [4, 7]。这是一个显然可用的模型。它纳入了扩散常数为 D 的扩散和增长速率为 k 的增殖（k 与倍增时间的倒数有关）。它还会使汇合层在密度 co 下停止生长。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "bio001"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "term",
+          "source_value": "wound healing",
+          "restore_value": "伤口愈合",
+          "term_id": "bio001"
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "citation",
+          "source_value": "[12, 13, 8, 14]",
+          "restore_value": "[12, 13, 8, 14]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "citation",
+          "source_value": "[14]",
+          "restore_value": "[14]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "citation",
+          "source_value": "[4, 7]",
+          "restore_value": "[4, 7]",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 bio001 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留引文、D、k 和抽取文本中的密度变量 co，不擅自补写上下标。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "关于{{P000001}}已有许多建模研究 {{P000002}}。在许多情形中（{{P000003}}是一个例外），研究者使用 Fisher–Kolmogorov（FK）方程的某种变体来研究该过程 {{P000004}}。这是一个显然可用的模型。它纳入了扩散常数为 D 的扩散和增长速率为 k 的增殖（k 与倍增时间的倒数有关）。它还会使汇合层在密度 co 下停止生长。"
+    },
+    {
+      "seg_id": "p002_b002_s1",
+      "page": 2,
+      "block_id": "p2_b002_s1",
+      "bbox": [
+        231.0,
+        206.465,
+        359.306,
+        226.044
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "formula_candidate",
+      "raw_source_text": "∂c/∂t = D∇2c + kc(1 −c/co)",
+      "source_text": "∂c/∂t = D∇2c + kc(1 −c/co)",
+      "protected_text": "∂c/∂t = D∇{{P000001}}c + kc({{P000002}} −c/co)",
+      "translation": "∂c/∂t = D∇2c + kc(1 −c/co)",
+      "sentence_alignment": [
+        {
+          "src": "∂c/∂t = D∇2c + kc(1 −c/co)",
+          "tgt": "∂c/∂t = D∇2c + kc(1 −c/co)"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "2",
+          "restore_value": "2",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：公式(1)主体原样保留，包括偏导、梯度算子、幂次占位符、变量、括号及比例 co。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "∂c/∂t = D∇{{P000001}}c + kc({{P000002}} −c/co)"
+    },
+    {
+      "seg_id": "p002_b002_s2",
+      "page": 2,
+      "block_id": "p2_b002_s2",
+      "bbox": [
+        443.88,
+        209.008,
+        456.626,
+        218.971
+      ],
+      "section_id": null,
+      "section_title": null,
+      "element_type": "formula_number",
+      "raw_source_text": "(1)",
+      "source_text": "(1)",
+      "protected_text": "{{P000001}}",
+      "translation": "(1)",
+      "sentence_alignment": [
+        {
+          "src": "(1)",
+          "tgt": "(1)"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "formula_number",
+          "source_value": "(1)",
+          "restore_value": "(1)",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：独立公式编号(1)由占位符原样保留；不纳入公式(2)–(4)。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "{{P000001}}"
+    },
+    {
+      "seg_id": "p002_b003",
+      "page": 2,
+      "block_id": "p2_b003",
+      "bbox": [
+        133.8,
+        230.848,
+        456.61,
+        288.691
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "The justiﬁcation for using a continuum equation for a cellular process relies\non the common experience that coarse-graining is reasonable for dynamic\nprocesses involving a large number of agents. In this particular case, we\nexpect that the FK equation should be useful if the characteristic length\nof the pattern predicted by Eq. (1) is much larger that the size of a cell.",
+      "source_text": "The justiﬁcation for using a continuum equation for a cellular process relies on the common experience that coarse-graining is reasonable for dynamic processes involving a large number of agents. In this particular case, we expect that the FK equation should be useful if the characteristic length of the pattern predicted by Eq. (1) is much larger that the size of a cell.",
+      "protected_text": "The justiﬁcation for using a continuum equation for a cellular process relies on the common experience that coarse-graining is reasonable for dynamic processes involving a large number of agents. In this particular case, we expect that the FK equation should be useful if the characteristic length of the pattern predicted by {{P000001}} is much larger that the size of a cell.",
+      "translation": "使用连续方程描述细胞过程的依据，是人们普遍认识到，对于涉及大量个体的动力学过程，粗粒化是合理的。在这一具体情形中，如果 Eq. (1) 所预测模式的特征长度远大于细胞尺寸，我们预期 FK 方程应当有用。",
+      "sentence_alignment": [
+        {
+          "src": "The justiﬁcation for using a continuum equation for a cellular process relies on the common experience that coarse-graining is reasonable for dynamic processes involving a large number of agents. In this particular case, we expect that the FK equation should be useful if the characteristic length of the pattern predicted by Eq. (1) is much larger that the size of a cell.",
+          "tgt": "使用连续方程描述细胞过程的依据，是人们普遍认识到，对于涉及大量个体的动力学过程，粗粒化是合理的。在这一具体情形中，如果 Eq. (1) 所预测模式的特征长度远大于细胞尺寸，我们预期 FK 方程应当有用。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "figure_table",
+          "source_value": "Eq. (1)",
+          "restore_value": "Eq. (1)",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留公式引用及远大于的比较关系。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "使用连续方程描述细胞过程的依据，是人们普遍认识到，对于涉及大量个体的动力学过程，粗粒化是合理的。在这一具体情形中，如果 {{P000001}} 所预测模式的特征长度远大于细胞尺寸，我们预期 FK 方程应当有用。"
+    },
+    {
+      "seg_id": "p002_b004",
+      "page": 2,
+      "block_id": "p2_b004",
+      "bbox": [
+        133.8,
+        290.728,
+        456.72,
+        408.211
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "However, it is well known [2, 6, 9] that coarse-graining the FK equation\nhas many pitfalls even in this limit, and that the transition to the contin-\nuum limit is often very slow. This motivates the present investigation: we\npresent a discrete stochastic model for wound healing, and study it in var-\nious limiting regimes. It is quite similar to a model previously introduced\nand studied for ﬂame-front propagation [1, 5]. Thus, our results and meth-\nods should be of interest beyond the explicit biological context. We will\ngive new numerical and analytical results, and show how, in one and two\ndimensions, our model aproaches the FK limit. We will show that in the\nbiologically relevant regime there are corrections to FK due to discreteness.",
+      "source_text": "However, it is well known [2, 6, 9] that coarse-graining the FK equation has many pitfalls even in this limit, and that the transition to the continuum limit is often very slow. This motivates the present investigation: we present a discrete stochastic model for wound healing, and study it in various limiting regimes. It is quite similar to a model previously introduced and studied for ﬂame-front propagation [1, 5]. Thus, our results and methods should be of interest beyond the explicit biological context. We will give new numerical and analytical results, and show how, in one and two dimensions, our model aproaches the FK limit. We will show that in the biologically relevant regime there are corrections to FK due to discreteness.",
+      "protected_text": "However, it is well known {{P000001}} that coarse-graining the FK equation has many pitfalls even in this limit, and that the transition to the continuum limit is often very slow. This motivates the present investigation: we present a {{P000002}} for {{P000003}}, and study it in various limiting regimes. It is quite similar to a model previously introduced and studied for ﬂame-front propagation {{P000004}}. Thus, our results and methods should be of interest beyond the explicit biological context. We will give new numerical and analytical results, and show how, in one and two dimensions, our model aproaches the FK limit. We will show that in the biologically relevant regime there are corrections to FK due to discreteness.",
+      "translation": "然而，众所周知 [2, 6, 9]，即使在这一极限下，对 FK 方程进行粗粒化也存在许多陷阱，而且向连续极限的转变往往非常缓慢。这促成了本项研究：我们提出一个用于伤口愈合的离散随机模型，并在多种极限情形下对其进行研究。它与此前为火焰前沿传播提出并研究的一个模型十分相似 [1, 5]。因此，我们的结果和方法的意义应不限于这一明确的生物学背景。我们将给出新的数值和解析结果，并展示我们的模型在一维和二维情形下如何趋近 FK 极限。我们还将表明，在与生物学相关的区间，离散性会导致对 FK 的修正。",
+      "sentence_alignment": [
+        {
+          "src": "However, it is well known [2, 6, 9] that coarse-graining the FK equation has many pitfalls even in this limit, and that the transition to the continuum limit is often very slow. This motivates the present investigation: we present a discrete stochastic model for wound healing, and study it in various limiting regimes. It is quite similar to a model previously introduced and studied for ﬂame-front propagation [1, 5]. Thus, our results and methods should be of interest beyond the explicit biological context. We will give new numerical and analytical results, and show how, in one and two dimensions, our model aproaches the FK limit. We will show that in the biologically relevant regime there are corrections to FK due to discreteness.",
+          "tgt": "然而，众所周知 [2, 6, 9]，即使在这一极限下，对 FK 方程进行粗粒化也存在许多陷阱，而且向连续极限的转变往往非常缓慢。这促成了本项研究：我们提出一个用于伤口愈合的离散随机模型，并在多种极限情形下对其进行研究。它与此前为火焰前沿传播提出并研究的一个模型十分相似 [1, 5]。因此，我们的结果和方法的意义应不限于这一明确的生物学背景。我们将给出新的数值和解析结果，并展示我们的模型在一维和二维情形下如何趋近 FK 极限。我们还将表明，在与生物学相关的区间，离散性会导致对 FK 的修正。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "bio002",
+        "bio001"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "citation",
+          "source_value": "[2, 6, 9]",
+          "restore_value": "[2, 6, 9]",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "discrete stochastic model",
+          "restore_value": "离散随机模型",
+          "term_id": "bio002"
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "term",
+          "source_value": "wound healing",
+          "restore_value": "伤口愈合",
+          "term_id": "bio001"
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "citation",
+          "source_value": "[1, 5]",
+          "restore_value": "[1, 5]",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 bio002, bio001 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留引文、模型限定、维数及离散性修正的论述；术语占位符各出现一次。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "然而，众所周知 {{P000001}}，即使在这一极限下，对 FK 方程进行粗粒化也存在许多陷阱，而且向连续极限的转变往往非常缓慢。这促成了本项研究：我们提出一个用于{{P000003}}的{{P000002}}，并在多种极限情形下对其进行研究。它与此前为火焰前沿传播提出并研究的一个模型十分相似 {{P000004}}。因此，我们的结果和方法的意义应不限于这一明确的生物学背景。我们将给出新的数值和解析结果，并展示我们的模型在一维和二维情形下如何趋近 FK 极限。我们还将表明，在与生物学相关的区间，离散性会导致对 FK 的修正。"
+    },
+    {
+      "seg_id": "p002_b005_s1",
+      "page": 2,
+      "block_id": "p2_b005_s1",
+      "bbox": [
+        133.8,
+        427.574,
+        141.863,
+        441.92
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "2",
+      "source_text": "2",
+      "protected_text": "{{P000001}}",
+      "translation": "2",
+      "sentence_alignment": [
+        {
+          "src": "2",
+          "tgt": "2"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "2",
+          "restore_value": "2",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留章节编号。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "{{P000001}}"
+    },
+    {
+      "seg_id": "p002_b005_s2",
+      "page": 2,
+      "block_id": "p2_b005_s2",
+      "bbox": [
+        157.92,
+        427.574,
+        456.579,
+        459.8
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "Formulation of the model and known prop-\nerties",
+      "source_text": "Formulation of the model and known properties",
+      "protected_text": "Formulation of the model and known properties",
+      "translation": "模型的表述与已知性质",
+      "sentence_alignment": [
+        {
+          "src": "Formulation of the model and known properties",
+          "tgt": "模型的表述与已知性质"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：翻译章节标题。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "模型的表述与已知性质"
+    },
+    {
+      "seg_id": "p002_b006",
+      "page": 2,
+      "block_id": "p2_b006",
+      "bbox": [
+        133.799,
+        470.968,
+        456.782,
+        600.451
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "Consider a set of sites that form a linear or square lattice, corresponding\nto one or two dimensional ‘tissues’. We allow each site to be occupied by\nzero or one cells. Our initial conﬁguration is an occupied half space: if\ni labels the x coordinates of the sites, then we have all sites with i ≤0\noccupied. The dynamical rules are as follows: we choose a parameter p\nwhich speciﬁes the proliferation rate of the cells. Then at any time step\nwe choose a cell at random, and an adjacent site at random as a target for\ndiﬀusion or proliferation. E.g., in 1d if we choose a cell at site i, we also\npick site i+1 or i−1 as a target. If the target site is empty, with probability\np we put a new cell at the target, and with probability q = 1 −p we move\nthe chosen cell to the target. If the target site is ﬁlled, we do nothing.",
+      "source_text": "Consider a set of sites that form a linear or square lattice, corresponding to one or two dimensional ‘tissues’. We allow each site to be occupied by zero or one cells. Our initial conﬁguration is an occupied half space: if i labels the x coordinates of the sites, then we have all sites with i ≤0 occupied. The dynamical rules are as follows: we choose a parameter p which speciﬁes the proliferation rate of the cells. Then at any time step we choose a cell at random, and an adjacent site at random as a target for diﬀusion or proliferation. E.g., in 1d if we choose a cell at site i, we also pick site i+1 or i−1 as a target. If the target site is empty, with probability p we put a new cell at the target, and with probability q = 1 −p we move the chosen cell to the target. If the target site is ﬁlled, we do nothing.",
+      "protected_text": "Consider a set of sites that form a linear or square lattice, corresponding to one or two dimensional ‘tissues’. We allow each site to be occupied by zero or one cells. Our initial conﬁguration is an occupied half space: if i labels the x coordinates of the sites, then we have all sites with i ≤{{P000001}} occupied. The dynamical rules are as follows: we choose a parameter p which speciﬁes the {{P000002}} of the cells. Then at any time step we choose a cell at random, and an adjacent site at random as a target for diﬀusion or proliferation. E.g., in {{P000003}}d if we choose a cell at site i, we also pick site i{{P000004}} or i−{{P000005}} as a target. If the target site is empty, with probability p we put a new cell at the target, and with probability q = {{P000006}} −p we move the chosen cell to the target. If the target site is ﬁlled, we do nothing.",
+      "translation": "考虑一组构成线性晶格或方形晶格的位点，分别对应一维或二维的“组织”。我们允许每个位点由零个或一个细胞占据。初始构型是一个被占据的半空间：若 i 标记位点的 x 坐标，则所有满足 i ≤0 的位点均被占据。动力学规则如下：选取参数 p 来指定细胞的增殖速率。随后，在任意时间步，随机选择一个细胞，并随机选择一个相邻位点作为扩散或增殖的目标。例如，在1维中，若选择位点 i 处的细胞，同时选取位点 i+1 或 i−1 作为目标。若目标位点为空，则以概率 p 在目标处放置一个新细胞，以概率 q = 1 −p 将所选细胞移动到目标处。若目标位点已被占据，则不进行任何操作。",
+      "sentence_alignment": [
+        {
+          "src": "Consider a set of sites that form a linear or square lattice, corresponding to one or two dimensional ‘tissues’. We allow each site to be occupied by zero or one cells. Our initial conﬁguration is an occupied half space: if i labels the x coordinates of the sites, then we have all sites with i ≤0 occupied. The dynamical rules are as follows: we choose a parameter p which speciﬁes the proliferation rate of the cells. Then at any time step we choose a cell at random, and an adjacent site at random as a target for diﬀusion or proliferation. E.g., in 1d if we choose a cell at site i, we also pick site i+1 or i−1 as a target. If the target site is empty, with probability p we put a new cell at the target, and with probability q = 1 −p we move the chosen cell to the target. If the target site is ﬁlled, we do nothing.",
+          "tgt": "考虑一组构成线性晶格或方形晶格的位点，分别对应一维或二维的“组织”。我们允许每个位点由零个或一个细胞占据。初始构型是一个被占据的半空间：若 i 标记位点的 x 坐标，则所有满足 i ≤0 的位点均被占据。动力学规则如下：选取参数 p 来指定细胞的增殖速率。随后，在任意时间步，随机选择一个细胞，并随机选择一个相邻位点作为扩散或增殖的目标。例如，在1维中，若选择位点 i 处的细胞，同时选取位点 i+1 或 i−1 作为目标。若目标位点为空，则以概率 p 在目标处放置一个新细胞，以概率 q = 1 −p 将所选细胞移动到目标处。若目标位点已被占据，则不进行任何操作。"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [
+        "bio005"
+      ],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "0",
+          "restore_value": "0",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "term",
+          "source_value": "proliferation rate",
+          "restore_value": "增殖速率",
+          "term_id": "bio005"
+        },
+        {
+          "id": "{{P000003}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000004}}",
+          "kind": "number",
+          "source_value": "+1",
+          "restore_value": "+1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000005}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        },
+        {
+          "id": "{{P000006}}",
+          "kind": "number",
+          "source_value": "1",
+          "restore_value": "1",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：锁定术语 bio005 由占位符回填；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留 i、x、p、q、不等式、维数及位点偏移占位符；概率关系 q 的表达式不变。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "考虑一组构成线性晶格或方形晶格的位点，分别对应一维或二维的“组织”。我们允许每个位点由零个或一个细胞占据。初始构型是一个被占据的半空间：若 i 标记位点的 x 坐标，则所有满足 i ≤{{P000001}} 的位点均被占据。动力学规则如下：选取参数 p 来指定细胞的{{P000002}}。随后，在任意时间步，随机选择一个细胞，并随机选择一个相邻位点作为扩散或增殖的目标。例如，在{{P000003}}维中，若选择位点 i 处的细胞，同时选取位点 i{{P000004}} 或 i−{{P000005}} 作为目标。若目标位点为空，则以概率 p 在目标处放置一个新细胞，以概率 q = {{P000006}} −p 将所选细胞移动到目标处。若目标位点已被占据，则不进行任何操作。"
+    },
+    {
+      "seg_id": "p002_b007",
+      "page": 2,
+      "block_id": "p2_b007",
+      "bbox": [
+        148.68,
+        602.488,
+        394.678,
+        612.451
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "These are examples of the elementary processes allowed:",
+      "source_text": "These are examples of the elementary processes allowed:",
+      "protected_text": "These are examples of the elementary processes allowed:",
+      "translation": "以下是允许的基本过程的一些示例：",
+      "sentence_alignment": [
+        {
+          "src": "These are examples of the elementary processes allowed:",
+          "tgt": "以下是允许的基本过程的一些示例："
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：引出后续基本过程示例。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "以下是允许的基本过程的一些示例："
+    },
+    {
+      "seg_id": "p002_b008",
+      "page": 2,
+      "block_id": "p2_b008",
+      "bbox": [
+        148.68,
+        622.408,
+        356.851,
+        639.444
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "formula_candidate",
+      "raw_source_text": "• (...1111000...) →(...1111100...); probability p",
+      "source_text": "• (...1111000...) →(...1111100...); probability p",
+      "protected_text": "• (...{{P000001}}...) →(...{{P000002}}...); probability p",
+      "translation": "• (...1111000...) →(...1111100...)；概率 p",
+      "sentence_alignment": [
+        {
+          "src": "• (...1111000...) →(...1111100...); probability p",
+          "tgt": "• (...1111000...) →(...1111100...)；概率 p"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "1111000",
+          "restore_value": "1111000",
+          "term_id": null
+        },
+        {
+          "id": "{{P000002}}",
+          "kind": "number",
+          "source_value": "1111100",
+          "restore_value": "1111100",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：保留项目符号、过程示意、箭头、占据状态占位符和概率 p。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "• (...{{P000001}}...) →(...{{P000002}}...)；概率 p"
+    },
+    {
+      "seg_id": "p002_b009",
+      "page": 2,
+      "block_id": "p2_b009",
+      "bbox": [
+        292.679,
+        661.288,
+        297.661,
+        671.25
+      ],
+      "section_id": "s2",
+      "section_title": "Introduction",
+      "element_type": "text",
+      "raw_source_text": "2",
+      "source_text": "2",
+      "protected_text": "{{P000001}}",
+      "translation": "2",
+      "sentence_alignment": [
+        {
+          "src": "2",
+          "tgt": "2"
+        }
+      ],
+      "alignment_status": "source_coverage_verified",
+      "term_ids": [],
+      "placeholders": [
+        {
+          "id": "{{P000001}}",
+          "kind": "number",
+          "source_value": "2",
+          "restore_value": "2",
+          "term_id": null
+        }
+      ],
+      "notes": "译法依据：无锁定术语命中；数字、公式、图表编号与引用按占位符原样回填。 译者说明：该段为受保护内容，原样保留。",
+      "flags": [],
+      "split_from": null,
+      "source_tool": "pymupdf",
+      "source_artifact": "document_q-bio-0507035.json",
+      "protected_translation": "{{P000001}}"
+    }
+  ],
+  "glossary": [
+    {
+      "term_id": "bio001",
+      "source": "wound healing",
+      "target": "伤口愈合",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b002"
+      },
+      "occurrences": 5,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "bio002",
+      "source": "discrete stochastic model",
+      "target": "离散随机模型",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b006"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "bio003",
+      "source": "Fisher-Kolmogorov equation",
+      "target": "Fisher–Kolmogorov 方程",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b006"
+      },
+      "occurrences": 1,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "bio004",
+      "source": "diffusion constant",
+      "target": "扩散常数",
+      "first_seen": null,
+      "occurrences": 0,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "bio005",
+      "source": "proliferation rate",
+      "target": "增殖速率",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b008"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    }
+  ],
+  "captions": [],
+  "formulas": [
+    {
+      "formula_id": "formula_p1_b003",
+      "number": null,
+      "number_block_id": null,
+      "page": 1,
+      "block_id": "p1_b003",
+      "bbox": [
+        188.16,
+        193.39,
+        413.672,
+        222.176
+      ],
+      "text": "Thomas Callaghan1, Evgeniy Khain2,3,\nLeonard M. Sander2,3, and Robert M. Ziﬀ2,4",
+      "latex": null,
+      "spans": [
+        {
+          "text": "Thomas",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            201.6,
+            196.181,
+            242.575,
+            208.136
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            242.575,
+            196.181,
+            246.6,
+            208.136
+          ]
+        },
+        {
+          "text": "Callaghan",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            246.6,
+            196.181,
+            297.972,
+            208.136
+          ]
+        },
+        {
+          "text": "1",
+          "font": "CMR8",
+          "size": 7.97,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            297.96,
+            193.39,
+            302.192,
+            201.361
+          ]
+        },
+        {
+          "text": ",",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            302.64,
+            196.181,
+            305.88,
+            208.136
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            305.88,
+            196.181,
+            309.84,
+            208.136
+          ]
+        },
+        {
+          "text": "Evgeniy",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            309.84,
+            196.181,
+            350.809,
+            208.136
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            350.809,
+            196.181,
+            354.84,
+            208.136
+          ]
+        },
+        {
+          "text": "Khain",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            354.84,
+            196.181,
+            386.051,
+            208.136
+          ]
+        },
+        {
+          "text": "2",
+          "font": "CMR8",
+          "size": 7.97,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            386.04,
+            193.39,
+            390.272,
+            201.361
+          ]
+        },
+        {
+          "text": ",",
+          "font": "CMMI8",
+          "size": 7.97,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            390.24,
+            198.21,
+            392.591,
+            206.18
+          ]
+        },
+        {
+          "text": "3",
+          "font": "CMR8",
+          "size": 7.97,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            392.64,
+            193.39,
+            396.872,
+            201.361
+          ]
+        },
+        {
+          "text": ",",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            397.44,
+            196.181,
+            400.68,
+            208.136
+          ]
+        },
+        {
+          "text": "Leonard",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            188.16,
+            210.221,
+            229.932,
+            222.176
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            229.932,
+            210.221,
+            233.88,
+            222.176
+          ]
+        },
+        {
+          "text": "M.",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            233.88,
+            210.221,
+            247.8,
+            222.176
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            247.8,
+            210.221,
+            251.76,
+            222.176
+          ]
+        },
+        {
+          "text": "Sander",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            251.76,
+            210.221,
+            286.783,
+            222.176
+          ]
+        },
+        {
+          "text": "2",
+          "font": "CMR8",
+          "size": 7.97,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            286.8,
+            207.431,
+            291.032,
+            215.401
+          ]
+        },
+        {
+          "text": ",",
+          "font": "CMMI8",
+          "size": 7.97,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            291.0,
+            212.25,
+            293.351,
+            220.22
+          ]
+        },
+        {
+          "text": "3",
+          "font": "CMR8",
+          "size": 7.97,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            293.4,
+            207.431,
+            297.632,
+            215.401
+          ]
+        },
+        {
+          "text": ",",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            298.2,
+            210.221,
+            301.44,
+            222.176
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            301.44,
+            210.221,
+            305.4,
+            222.176
+          ]
+        },
+        {
+          "text": "and",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            305.4,
+            210.221,
+            324.251,
+            222.176
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            324.251,
+            210.221,
+            328.08,
+            222.176
+          ]
+        },
+        {
+          "text": "Robert",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            328.08,
+            210.221,
+            363.703,
+            222.176
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            363.703,
+            210.221,
+            367.68,
+            222.176
+          ]
+        },
+        {
+          "text": "M.",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            367.68,
+            210.221,
+            381.6,
+            222.176
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            381.6,
+            210.221,
+            385.56,
+            222.176
+          ]
+        },
+        {
+          "text": "Ziﬀ",
+          "font": "CMR12",
+          "size": 11.955,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            385.56,
+            210.221,
+            402.826,
+            222.176
+          ]
+        },
+        {
+          "text": "2",
+          "font": "CMR8",
+          "size": 7.97,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            402.84,
+            207.431,
+            407.072,
+            215.401
+          ]
+        },
+        {
+          "text": ",",
+          "font": "CMMI8",
+          "size": 7.97,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            407.04,
+            212.25,
+            409.391,
+            220.22
+          ]
+        },
+        {
+          "text": "4",
+          "font": "CMR8",
+          "size": 7.97,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            409.44,
+            207.431,
+            413.672,
+            215.401
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    },
+    {
+      "formula_id": "formula_p2_b002_s1",
+      "number": "(1)",
+      "number_block_id": "p2_b002_s2",
+      "page": 2,
+      "block_id": "p2_b002_s1",
+      "bbox": [
+        231.0,
+        206.465,
+        359.306,
+        226.044
+      ],
+      "text": "∂c/∂t = D∇2c + kc(1 −c/co)",
+      "latex": null,
+      "spans": [
+        {
+          "text": "∂c/∂t",
+          "font": "CMMI10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            231.0,
+            209.008,
+            255.717,
+            218.971
+          ]
+        },
+        {
+          "text": " =",
+          "font": "CMR10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            255.717,
+            209.008,
+            266.101,
+            218.971
+          ]
+        },
+        {
+          "text": " D",
+          "font": "CMMI10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            266.101,
+            209.008,
+            277.039,
+            218.971
+          ]
+        },
+        {
+          "text": "∇",
+          "font": "CMSY10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            277.32,
+            209.008,
+            285.619,
+            226.044
+          ]
+        },
+        {
+          "text": "2",
+          "font": "CMR7",
+          "size": 6.974,
+          "flags": 5,
+          "script": "superscript",
+          "bbox": [
+            285.6,
+            206.465,
+            289.568,
+            213.439
+          ]
+        },
+        {
+          "text": "c",
+          "font": "CMMI10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            290.16,
+            209.008,
+            294.464,
+            218.971
+          ]
+        },
+        {
+          "text": " +",
+          "font": "CMR10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            294.464,
+            209.008,
+            304.381,
+            218.971
+          ]
+        },
+        {
+          "text": " kc",
+          "font": "CMMI10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            304.381,
+            209.008,
+            316.424,
+            218.971
+          ]
+        },
+        {
+          "text": "(1",
+          "font": "CMR10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            316.44,
+            209.008,
+            325.262,
+            218.971
+          ]
+        },
+        {
+          "text": " −",
+          "font": "CMSY10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            325.262,
+            209.008,
+            335.221,
+            226.044
+          ]
+        },
+        {
+          "text": "c/c",
+          "font": "CMMI10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            337.44,
+            209.008,
+            351.104,
+            218.971
+          ]
+        },
+        {
+          "text": "o",
+          "font": "CMMI7",
+          "size": 6.974,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            351.12,
+            212.689,
+            355.046,
+            219.663
+          ]
+        },
+        {
+          "text": ")",
+          "font": "CMR10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            355.44,
+            209.008,
+            359.306,
+            218.971
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed. Adjacent equation number requires visual verification."
+    },
+    {
+      "formula_id": "formula_p2_b008",
+      "number": null,
+      "number_block_id": null,
+      "page": 2,
+      "block_id": "p2_b008",
+      "bbox": [
+        148.68,
+        622.408,
+        356.851,
+        639.444
+      ],
+      "text": "• (...1111000...) →(...1111100...); probability p",
+      "latex": null,
+      "spans": [
+        {
+          "text": "•",
+          "font": "CMSY10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            148.68,
+            622.408,
+            153.661,
+            639.444
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            153.661,
+            622.408,
+            158.64,
+            632.371
+          ]
+        },
+        {
+          "text": "(...1111000...)",
+          "font": "CMR10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            158.64,
+            622.408,
+            218.183,
+            632.371
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMSY10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            218.183,
+            622.408,
+            222.36,
+            639.444
+          ]
+        },
+        {
+          "text": "→",
+          "font": "CMSY10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            222.36,
+            622.408,
+            232.322,
+            639.444
+          ]
+        },
+        {
+          "text": "(...1111100...);",
+          "font": "CMR10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            235.56,
+            622.408,
+            297.837,
+            632.371
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMR10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            297.837,
+            622.408,
+            300.957,
+            632.371
+          ]
+        },
+        {
+          "text": "probability",
+          "font": "CMR10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            300.957,
+            622.408,
+            348.686,
+            632.371
+          ]
+        },
+        {
+          "text": " ",
+          "font": "CMMI10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            348.686,
+            622.408,
+            351.84,
+            632.371
+          ]
+        },
+        {
+          "text": "p",
+          "font": "CMMI10",
+          "size": 9.963,
+          "flags": 4,
+          "script": "baseline",
+          "bbox": [
+            351.84,
+            622.408,
+            356.851,
+            632.371
+          ]
+        }
+      ],
+      "source_tool": "pymupdf",
+      "note": "Raw Unicode and font/script geometry preserved; LaTeX is not guessed."
+    }
+  ],
+  "references": [],
+  "verification": {
+    "source_segments": 20,
+    "translated_segments": 20,
+    "unique_segment_ids": 20,
+    "segment_count_match": true,
+    "placeholder": {
+      "checked": 48,
+      "preserved": 48,
+      "violations": []
+    },
+    "term_consistency": {
+      "checked": 10,
+      "consistent": 10,
+      "violations": []
+    },
+    "numbers_units": {
+      "checked": 46,
+      "preserved": 46,
+      "suspicious": []
+    },
+    "formula_ids": {
+      "checked": 2,
+      "preserved": 2,
+      "violations": []
+    },
+    "dates": {
+      "checked": 1,
+      "preserved": 1,
+      "violations": []
+    },
+    "figure_table_ids": {
+      "checked": 1,
+      "preserved": 1,
+      "violations": []
+    },
+    "citation_marks": {
+      "checked": 6,
+      "preserved": 6,
+      "violations": []
+    },
+    "negation_qualifiers": {
+      "checked": 4,
+      "rule_preserved": 4,
+      "flagged_for_review": []
+    },
+    "sentence_alignment": {
+      "checked": 20,
+      "source_coverage_verified": 20,
+      "flagged_for_review": []
+    },
+    "contract_errors": [],
+    "contract_warnings": []
+  },
+  "manual_review_list": [],
+  "case_id": "development-qbio-0507035-pages-1-2",
+  "status": "success",
+  "status_reason": "All 20 segments passed mechanical ID/placeholder/term/number/citation checks; 0 semantic or alignment review items remain explicitly listed.",
+  "input": {},
+  "document": {
+    "documents": [
+      {
+        "artifact": "document_q-bio-0507035.json",
+        "source_pdf": "benchmark/formula_noncs/q-bio-0507035.pdf",
+        "page_count": 16
+      }
+    ],
+    "continuation_candidates": [
+      {
+        "from": "p2_b009",
+        "to": "p3_b001",
+        "from_page": 2,
+        "to_page": 3,
+        "relation": "candidate_only",
+        "reason": "same column and no terminal punctuation; not auto-merged"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "page": 1,
+      "block_id": "p1_b001",
+      "seg_id": "p001_b001",
+      "bbox": [
+        10.94,
+        177.56,
+        37.62,
+        567.0
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "arXiv:q-bio/0507035v1  [q-bio.CB]  22 Jul 2005"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b002",
+      "seg_id": "p001_b002",
+      "bbox": [
+        165.12,
+        163.28,
+        425.124,
+        180.495
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "A stochastic model for wound healing"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b003",
+      "seg_id": "p001_b003",
+      "bbox": [
+        188.16,
+        193.39,
+        413.672,
+        222.176
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "Thomas Callaghan1, Evgeniy Khain2,3,\nLeonard M. Sander2,3, and Robert M. Ziﬀ2,4"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b004",
+      "seg_id": "p001_b004",
+      "bbox": [
+        139.8,
+        219.821,
+        462.371,
+        277.976
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "1 School of Mathematics, Georgia Institute of Technology\n2 Michigan Center for Theoretical Physics\n3 Department of Physics, University of Michigan\n4 Department of Chemical Engineering, University of Michigan"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b005",
+      "seg_id": "p001_b005",
+      "bbox": [
+        251.4,
+        289.421,
+        338.966,
+        301.376
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "October 30, 2018"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b006",
+      "seg_id": "p001_b006",
+      "bbox": [
+        158.64,
+        322.31,
+        431.706,
+        455.147
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "Abstract\nWe present a discrete stochastic model which represents many of\nthe salient features of the biological process of wound healing. The\nmodel describes fronts of cells invading a wound. We have numerical\nresults in one and two dimensions. In one dimension we can give\nanalytic results for the front speed as a power series expansion in a\nparameter, p, that gives the relative size of proliferation and diﬀu-\nsion processes for the invading cells. In two dimensions the model\nbecomes the Eden model for p ≈1. In both one and two dimensions\nfor small p, front propagation for this model should approach that\nof the Fisher-Kolmogorov equation. However, as in other cases, this\ndiscrete model approaches Fisher-Kolmogorov behavior slowly."
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b007",
+      "seg_id": "p001_b007",
+      "bbox": [
+        133.8,
+        474.374,
+        246.686,
+        488.72
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "1\nIntroduction"
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b008",
+      "seg_id": "p001_b008",
+      "bbox": [
+        133.8,
+        499.888,
+        456.72,
+        641.371
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "The biology of wound healing is fairly well understood [10]. A simpliﬁed\nversion of the process may be given as follows: a layer of undamaged cells\nis usually quiescent, so that the birth rate of cells matches the death rate,\nand both are quite small. When a wound is suﬀered, there is a rapid signal\nthe wakes the cells up – perhaps a pulse of ATP or a calcium wave. Cells\nat the edge of the wound become more mobile, and also enhance their\nproliferation rate. (Otherwise the healed layer would not have the right\ndensity.) A typical experiment to study this process consists in plating\nsuitable cells (e.g.\nepithelial cells) on a substrate so that they form a\nconﬂuent monolayer. Then a scratch is made in the layer, and the process\nof ﬁlling in the scratch is studied. For example, the speed of advance of\nthe invading cells, v, is easily measured."
+    },
+    {
+      "page": 1,
+      "block_id": "p1_b009",
+      "seg_id": "p001_b009",
+      "bbox": [
+        292.68,
+        661.288,
+        297.661,
+        671.25
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "1"
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b001",
+      "seg_id": "p002_b001",
+      "bbox": [
+        133.8,
+        127.288,
+        456.682,
+        197.704
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "There have been many modeling studies of wound healing [12, 13, 8, 14].\nIn many cases ([14] is an exception) the process is studied using some vari-\nant of the Fisher-Kolmogorov (FK) equation [4, 7].\nThis is an obvious\nmodel to use. It builds in diﬀusion with diﬀusion constant D and prolifer-\nation with growth rate k (related to inverse doubling time). It also shuts\noﬀgrowth for the conﬂuent layer at density co."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b002_s1",
+      "seg_id": "p002_b002_s1",
+      "bbox": [
+        231.0,
+        206.465,
+        359.306,
+        226.044
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "∂c/∂t = D∇2c + kc(1 −c/co)"
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b002_s2",
+      "seg_id": "p002_b002_s2",
+      "bbox": [
+        443.88,
+        209.008,
+        456.626,
+        218.971
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "(1)"
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b003",
+      "seg_id": "p002_b003",
+      "bbox": [
+        133.8,
+        230.848,
+        456.61,
+        288.691
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "The justiﬁcation for using a continuum equation for a cellular process relies\non the common experience that coarse-graining is reasonable for dynamic\nprocesses involving a large number of agents. In this particular case, we\nexpect that the FK equation should be useful if the characteristic length\nof the pattern predicted by Eq. (1) is much larger that the size of a cell."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b004",
+      "seg_id": "p002_b004",
+      "bbox": [
+        133.8,
+        290.728,
+        456.72,
+        408.211
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "However, it is well known [2, 6, 9] that coarse-graining the FK equation\nhas many pitfalls even in this limit, and that the transition to the contin-\nuum limit is often very slow. This motivates the present investigation: we\npresent a discrete stochastic model for wound healing, and study it in var-\nious limiting regimes. It is quite similar to a model previously introduced\nand studied for ﬂame-front propagation [1, 5]. Thus, our results and meth-\nods should be of interest beyond the explicit biological context. We will\ngive new numerical and analytical results, and show how, in one and two\ndimensions, our model aproaches the FK limit. We will show that in the\nbiologically relevant regime there are corrections to FK due to discreteness."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b005_s1",
+      "seg_id": "p002_b005_s1",
+      "bbox": [
+        133.8,
+        427.574,
+        141.863,
+        441.92
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "2"
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b005_s2",
+      "seg_id": "p002_b005_s2",
+      "bbox": [
+        157.92,
+        427.574,
+        456.579,
+        459.8
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "Formulation of the model and known prop-\nerties"
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b006",
+      "seg_id": "p002_b006",
+      "bbox": [
+        133.799,
+        470.968,
+        456.782,
+        600.451
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "Consider a set of sites that form a linear or square lattice, corresponding\nto one or two dimensional ‘tissues’. We allow each site to be occupied by\nzero or one cells. Our initial conﬁguration is an occupied half space: if\ni labels the x coordinates of the sites, then we have all sites with i ≤0\noccupied. The dynamical rules are as follows: we choose a parameter p\nwhich speciﬁes the proliferation rate of the cells. Then at any time step\nwe choose a cell at random, and an adjacent site at random as a target for\ndiﬀusion or proliferation. E.g., in 1d if we choose a cell at site i, we also\npick site i+1 or i−1 as a target. If the target site is empty, with probability\np we put a new cell at the target, and with probability q = 1 −p we move\nthe chosen cell to the target. If the target site is ﬁlled, we do nothing."
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b007",
+      "seg_id": "p002_b007",
+      "bbox": [
+        148.68,
+        602.488,
+        394.678,
+        612.451
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "These are examples of the elementary processes allowed:"
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b008",
+      "seg_id": "p002_b008",
+      "bbox": [
+        148.68,
+        622.408,
+        356.851,
+        639.444
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "• (...1111000...) →(...1111100...); probability p"
+    },
+    {
+      "page": 2,
+      "block_id": "p2_b009",
+      "seg_id": "p002_b009",
+      "bbox": [
+        292.679,
+        661.288,
+        297.661,
+        671.25
+      ],
+      "source_tool": "pymupdf",
+      "artifact": "document_q-bio-0507035.json",
+      "quote": "2"
+    }
+  ],
+  "uncertainty": [
+    {
+      "what": "Cross-page continuation p2_b009 -> p3_b001",
+      "why": "Candidate retained without automatic merging; verify paragraph continuity.",
+      "page": 3,
+      "block_id": "p3_b001"
+    }
+  ],
+  "conflicts": [],
+  "change_records": [
+    {
+      "step": "initialize",
+      "detail": "Created an honest partial result before parsing.",
+      "time": "2026-12-06T08:12:53.520862+00:00"
+    },
+    {
+      "step": "prepare_translation",
+      "detail": "Prepared 20 source segments and 35 glossary entries.",
+      "time": "2026-12-06T08:12:53.520862+00:00"
+    },
+    {
+      "step": "budget_plan",
+      "detail": "Budget plan: 20/20 segments, pages [1, 2]; projected 211.4s within 840.0s internal budget. Excluded 0 segments remain explicitly untranslated.",
+      "time": "2026-12-06T08:13:55.737780+00:00"
+    },
+    {
+      "step": "merge_translation",
+      "detail": "Received 20/20 translated segments; verification status=partial.",
+      "time": "2026-12-06T08:30:06.499019+00:00"
+    },
+    {
+      "step": "verify_translation",
+      "detail": "Re-ran deterministic verification; critical failures=2.",
+      "time": "2026-12-06T08:30:19.121817+00:00"
+    },
+    {
+      "step": "merge_translation",
+      "detail": "Received 20/20 translated segments; verification status=partial.",
+      "time": "2026-12-06T08:31:41.981707+00:00"
+    },
+    {
+      "step": "verify_translation",
+      "detail": "Re-ran deterministic verification; critical failures=1.",
+      "time": "2026-12-06T08:31:56.002094+00:00"
+    },
+    {
+      "step": "merge_translation",
+      "detail": "Received 20/20 translated segments; verification status=success.",
+      "time": "2026-12-06T08:32:20.622395+00:00"
+    },
+    {
+      "step": "verify_translation",
+      "detail": "Re-ran deterministic verification; critical failures=0.",
+      "time": "2026-12-06T08:32:48.526294+00:00"
+    },
+    {
+      "step": "merge_translation",
+      "detail": "Received 20/20 translated segments; verification status=success.",
+      "time": "2026-12-06T08:36:21.047293+00:00"
+    },
+    {
+      "step": "verify_translation",
+      "detail": "Re-ran deterministic verification; critical failures=0.",
+      "time": "2026-12-06T08:36:21.186363+00:00"
+    }
+  ],
+  "metrics": {
+    "segments": 20,
+    "chars_source": 4512,
+    "chars_target": 1609,
+    "model_requests": 1,
+    "prepare_elapsed_s": 0.047,
+    "initial_budget_projection": {
+      "segments": 20,
+      "estimated_batches": 1,
+      "elapsed_before_translation_s": 15.594,
+      "observed_development_rate_s_per_batch": 133.6,
+      "projected_total_s": 149.194,
+      "projection_formula": "elapsed_before_translation_s + seconds_per_batch * estimated_batches",
+      "budget_seconds": 840.0,
+      "projection_is_heuristic": true,
+      "projected_over_budget": false
+    },
+    "placeholders_checked": 48,
+    "merge_elapsed_s": 0.0
+  },
+  "tables": []
+}

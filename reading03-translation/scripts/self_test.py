@@ -8,6 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from case_io import validate_result, write_json
+from pdf_evidence import portable_tool_path
 from translation_pipeline import (
     collect_translations,
     merge_segment,
@@ -87,6 +88,9 @@ def main() -> int:
     contract_result = {"case_id": "contract-demo", "status": "success", "status_reason": "References excluded by scope.",
                        "translation_scope": {"include_references": False}, "references": [],
                        "sources": [{"page": 1}], "uncertainty": [], "change_records": [{"step": "test"}]}
+    contract_case["output_contract"]["properties"].update({"captions": {"type": "array"}, "formulas": {"type": "array"},
+                                                            "manual_review_list": {"type": "array"}})
+    contract_result.update({"captions": [], "formulas": [], "manual_review_list": []})
     errors, _ = validate_result(contract_case, contract_result)
     assert not errors
     contract_result["translation_scope"]["include_references"] = True
@@ -101,15 +105,23 @@ def main() -> int:
         {"seg_id": "table", "page": 4, "element_type": "table", "section_title": "", "source_text": "Table", "protected_text": "Table"},
         {"seg_id": "reference", "page": 5, "element_type": "reference", "section_title": "References", "source_text": "Ref", "protected_text": "Ref"},
     ]
-    budget_args = SimpleNamespace(batch_size=15, max_batch_chars=6000, max_batches=55,
-                                  seconds_per_segment=10.0, budget_seconds=25.0)
+    budget_args = SimpleNamespace(batch_size=1, max_batch_chars=8000, max_batches=55,
+                                  seconds_per_batch=10.0, budget_seconds=25.0)
     selected, excluded, _, budget = select_with_budget(budget_segments, [], budget_args, 0.0)
     assert [item["seg_id"] for item in selected] == ["title", "body"]
     assert [item["seg_id"] for item in excluded] == ["caption", "table", "reference"]
     assert budget["projected_total_s"] == 20.0 and budget["excluded_segments"] == 3
+    assert budget["batches"] == 2 and budget["observed_development_rate_s_per_batch"] == 10.0
+    one_batch_args = SimpleNamespace(batch_size=15, max_batch_chars=8000, max_batches=55,
+                                     seconds_per_batch=10.0, budget_seconds=25.0)
+    _, _, _, one_batch_budget = select_with_budget(budget_segments, [], one_batch_args, 0.0)
+    assert one_batch_budget["projected_total_s"] == 10.0 and one_batch_budget["batches"] == 1
+    portable = portable_tool_path(r"C:\Users\private\poppler\Library\bin\pdftotext.EXE")
+    assert portable == "<pdftotext>/pdftotext.EXE" and "private" not in portable
     print(json.dumps({"valid": True, "tests": ["placeholder_roundtrip", "tamper_rejection", "duplicate_rejection",
                                                  "negation_review", "batch_context", "unit_token_boundary", "atomic_date",
-                                                 "scope_aware_empty_references", "batch_character_limit", "budget_priority_shrinkage"],
+                                                 "scope_aware_empty_references", "batch_character_limit", "budget_priority_shrinkage",
+                                                 "batch_time_projection", "portable_tool_paths", "legitimate_empty_collections"],
                       "data": "synthetic only"},
                      ensure_ascii=False, indent=2))
     return 0

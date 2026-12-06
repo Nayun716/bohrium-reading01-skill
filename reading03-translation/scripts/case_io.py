@@ -144,7 +144,8 @@ def validate_result(case: dict[str, Any], result: Any) -> tuple[list[str], list[
         elif result.get("status") == "success" and is_empty(result[name]):
             scope = result.get("translation_scope", {})
             excluded_references = name == "references" and isinstance(scope, dict) and scope.get("include_references") is False
-            if not excluded_references:
+            legitimately_empty_collection = name in {"captions", "formulas", "manual_review_list"}
+            if not excluded_references and not legitimately_empty_collection:
                 errors.append(f"Successful result has an empty contract field: {name}")
     if "case_id" not in result:
         errors.append("Missing case_id.")

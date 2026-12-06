@@ -1,0 +1,310 @@
+{
+  "glossary": [
+    {
+      "term_id": "t001",
+      "source": "Transformer",
+      "target": "Transformer",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 10,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t002",
+      "source": "attention mechanism",
+      "target": "注意力机制",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 5,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t003",
+      "source": "self-attention",
+      "target": "自注意力",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b017"
+      },
+      "occurrences": 8,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t004",
+      "source": "encoder",
+      "target": "编码器",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 12,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t005",
+      "source": "decoder",
+      "target": "解码器",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 11,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t011",
+      "source": "BLEU",
+      "target": "BLEU",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 3,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t013",
+      "source": "sub-layers",
+      "target": "子层",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 3,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t014",
+      "source": "convolutional neural networks",
+      "target": "卷积神经网络",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t015",
+      "source": "Multi-Head Attention",
+      "target": "多头注意力",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b017"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t017",
+      "source": "RNNs",
+      "target": "RNN",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b017"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t018",
+      "source": "translation task",
+      "target": "翻译任务",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t019",
+      "source": "WMT",
+      "target": "WMT",
+      "first_seen": {
+        "page": 1,
+        "seg_id": "p001_b016"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t022",
+      "source": "ByteNet",
+      "target": "ByteNet",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b007"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t023",
+      "source": "ConvS2S",
+      "target": "ConvS2S",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b007"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t024",
+      "source": "encoder-decoder architectures",
+      "target": "编码器-解码器架构",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b002"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t025",
+      "source": "encoder-decoder structure",
+      "target": "编码器-解码器结构",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b012"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t026",
+      "source": "model architecture",
+      "target": "模型架构",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b011"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t027",
+      "source": "neural networks",
+      "target": "神经网络",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b002"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t028",
+      "source": "output sequences",
+      "target": "输出序列",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b003"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t032",
+      "source": "feed-forward network",
+      "target": "前馈网络",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t035",
+      "source": "layer normalization",
+      "target": "层归一化",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t036",
+      "source": "multi-head self-attention mechanism",
+      "target": "多头自注意力机制",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 2,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t060",
+      "source": "Extended Neural GPU",
+      "target": "Extended Neural GPU",
+      "first_seen": {
+        "page": 2,
+        "seg_id": "p002_b007"
+      },
+      "occurrences": 1,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t063",
+      "source": "Decoder Stacks",
+      "target": "解码器堆栈",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b003"
+      },
+      "occurrences": 1,
+      "locked": true,
+      "verified": true
+    },
+    {
+      "term_id": "t064",
+      "source": "LayerNorm",
+      "target": "LayerNorm",
+      "first_seen": {
+        "page": 3,
+        "seg_id": "p003_b004_s2"
+      },
+      "occurrences": 1,
+      "locked": true,
+      "verified": true
+    }
+  ],
+  "inclusion_criteria": "Domain concepts and model/architecture names requiring consistent translation; Figure/Table are format labels and P100 GPUs is a hardware identifier, so they are excluded.",
+  "excluded_from_original_v4_glossary": [
+    "Figure",
+    "P100 GPUs"
+  ],
+  "experiment": "development-only shared glossary; not a platform answer"
+}

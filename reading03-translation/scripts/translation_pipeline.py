@@ -586,6 +586,8 @@ def write_bilingual(output: Path, result: dict[str, Any]) -> None:
 def write_manual_review(output: Path, result: dict[str, Any]) -> None:
     lines = ["# 人工复核清单", ""]
     items = result.get("manual_review_list", [])
+    lines.append(f"本轮共 {len(items)} 项规则触发的人工复核；数量是实际核验结果，不是省略记录。风险导向语义抽检见开发文档（若随包提供）。")
+    lines.append("")
     if not items:
         lines.append("无规则触发的人工复核项；这不等于已证明译文语义完全正确。")
     for item in items:
@@ -611,12 +613,15 @@ def command_prepare(args: argparse.Namespace) -> int:
     result = result_from_segments(case, segments, glossary, extras, case_pages(case, args.pages), started)
     result["metrics"]["model_requests"] = model_requests(work)
     initial_for_planning = [{**segment, "protected_text": segment["source_text"]} for segment in segments]
-    initial_batches = plan_batches(initial_for_planning, glossary, 15, 6000)
+    initial_batches = plan_batches(initial_for_planning, glossary, 21, 8000)
+    projected_initial = elapsed_since(run_started_at) + len(initial_batches) * 133.6
     initial_budget = {"segments": len(segments), "estimated_batches": len(initial_batches),
                       "elapsed_before_translation_s": round(elapsed_since(run_started_at), 3),
-                      "projected_total_s": round(elapsed_since(run_started_at) + len(segments) * 15.0, 3),
+                      "observed_development_rate_s_per_batch": 133.6,
+                      "projected_total_s": round(projected_initial, 3),
+                      "projection_formula": "elapsed_before_translation_s + seconds_per_batch * estimated_batches",
                       "budget_seconds": 840.0, "projection_is_heuristic": True,
-                      "projected_over_budget": elapsed_since(run_started_at) + len(segments) * 15.0 > 840.0}
+                      "projected_over_budget": projected_initial > 840.0}
     result["metrics"]["initial_budget_projection"] = initial_budget
     write_json(translation_work / "budget_initial.json", initial_budget)
     write_json(translation_work / "segments.json", {"segments": segments, "extras": extras, "run_started_at": run_started_at})
@@ -662,21 +667,26 @@ def select_with_budget(all_segments: list[dict[str, Any]], glossary: list[dict[s
     projected = elapsed_s
     while selected:
         batches = plan_batches(selected, glossary, args.batch_size, args.max_batch_chars)
-        projected = elapsed_s + len(selected) * args.seconds_per_segment
+        projected = elapsed_s + len(batches) * args.seconds_per_batch
         if projected <= args.budget_seconds and len(batches) <= args.max_batches:
             break
         highest = max(content_priority(segment) for segment in selected)
         # Remove low-priority classes first, from the end, retaining title/abstract/conclusion and an early body prefix.
         index = max(index for index, segment in enumerate(selected) if content_priority(segment) == highest)
         excluded.append(selected.pop(index))
+    if not selected:
+        batches = []
+        projected = elapsed_s
     order = {segment["seg_id"]: index for index, segment in enumerate(all_segments)}
     excluded.sort(key=lambda segment: order[segment["seg_id"]])
     pages = sorted({segment["page"] for segment in selected})
     plan = {
-        "schema_version": "translation-budget/v1",
+        "schema_version": "translation-budget/v2",
         "run_started_at": getattr(args, "run_started_at", None),
         "elapsed_before_translation_s": round(elapsed_s, 3),
-        "observed_development_rate_s_per_segment": args.seconds_per_segment,
+        "observed_development_rate_s_per_batch": args.seconds_per_batch,
+        "observed_rate_source": "(449.504 s session - 48.676 s before translation) / 3 development batches = 133.609 s/batch",
+        "projection_formula": "elapsed_before_translation_s + seconds_per_batch * planned_batches",
         "projection_is_heuristic": True,
         "budget_seconds": args.budget_seconds,
         "projected_total_s": round(projected, 3),
@@ -928,13 +938,13 @@ def main() -> int:
     plan.add_argument("--work", required=True)
     plan.add_argument("--output", required=True)
     plan.add_argument("--glossary")
-    plan.add_argument("--batch-size", type=int, default=15)
-    plan.add_argument("--max-batch-chars", type=int, default=6000)
+    plan.add_argument("--batch-size", type=int, default=21)
+    plan.add_argument("--max-batch-chars", type=int, default=8000)
     plan.add_argument("--max-batches", type=int, default=55)
     plan.add_argument("--budget-seconds", type=float, default=840.0,
                       help="Internal wall-time projection limit; reserves 60 s of the 900 s contract.")
-    plan.add_argument("--seconds-per-segment", type=float, default=15.0,
-                      help="Conservative heuristic from development; override with measured local rates.")
+    plan.add_argument("--seconds-per-batch", type=float, default=133.6,
+                      help="Development-observed batch rate: (449.504-48.676)/3 s; override with measured local rates.")
     plan.set_defaults(func=command_plan)
     merge = subparsers.add_parser("merge", help="Validate, restore, merge, and render translations.")
     common_paths(merge)
@@ -949,7 +959,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.command == "plan":
         if (args.batch_size < 1 or args.max_batch_chars < 100 or args.max_batches < 1
-                or args.budget_seconds <= 0 or args.seconds_per_segment <= 0):
+                or args.budget_seconds <= 0 or args.seconds_per_batch <= 0):
             parser.error("Batch/count/time parameters must be positive and max-batch-chars >= 100.")
         if not args.glossary:
             args.glossary = str(Path(args.work) / "translation" / "glossary_locked.json")

@@ -1,0 +1,214 @@
+{
+  "experiment": "development-only controlled comparison; not a platform benchmark",
+  "case_id": "development-qbio-0507035-pages-1-2",
+  "comparison_basis": {
+    "source_reference": "Skill output source segments, derived from the actual PDF",
+    "reference_segments": 20,
+    "locked_terms": [
+      "wound healing",
+      "discrete stochastic model",
+      "Fisher-Kolmogorov equation",
+      "diffusion constant",
+      "proliferation rate"
+    ],
+    "skill_locked_distinct_terms": 5,
+    "skill_added_distinct_terms": 0,
+    "shared_glossary_supplied_to_both_conditions": false,
+    "excluded_non_domain_or_format_terms": [],
+    "note": "Segment counts differ because baseline segmentation is independent; common-source mapping is used for coverage and expanded-term checks."
+  },
+  "glossary_inclusion_criteria": "Include domain concepts and model/architecture names whose translated forms require consistency. Exclude format labels such as Figure/Table and hardware identifiers such as P100 GPUs; their preservation is evaluated by figure/table and unit checks, not counted as domain terminology.",
+  "baseline": {
+    "status": "completed_with_uncertainty",
+    "segments": 15,
+    "nonempty_translations": 15,
+    "source_characters": 4544,
+    "target_characters": 1673,
+    "common_locked_terms": {
+      "checked": 11,
+      "consistent": 11,
+      "rate": 1.0
+    },
+    "sentence_source_coverage": {
+      "checked": 15,
+      "verified": 0,
+      "rate": 0.0
+    },
+    "contract": {
+      "valid": false,
+      "errors": [
+        "status must be one of ['cannot_determine', 'partial', 'refused', 'success'].",
+        "sources[0] lacks a non-empty page, block, artifact, field, or source_path locator."
+      ],
+      "warnings": []
+    },
+    "sources": 1,
+    "numbers": {
+      "checked": 43,
+      "preserved": 43,
+      "rate": 1.0,
+      "suspicious_segments": 2
+    },
+    "unit_expressions": {
+      "checked": 0,
+      "preserved": 0,
+      "rate": null,
+      "suspicious_segments": 0
+    },
+    "formula_ids": {
+      "checked": 2,
+      "preserved": 2,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "dates": {
+      "checked": 1,
+      "preserved": 0,
+      "rate": 0.0,
+      "suspicious_segments": 1
+    },
+    "figure_table_ids": {
+      "checked": 1,
+      "preserved": 0,
+      "rate": 0.0,
+      "suspicious_segments": 1
+    },
+    "citation_marks": {
+      "checked": 6,
+      "preserved": 6,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "common_source_coverage": {
+      "reference_segments": 20,
+      "covered": 20,
+      "translated": 20,
+      "coverage_rate": 1.0,
+      "translation_coverage_rate": 1.0,
+      "missing_seg_ids": [],
+      "untranslated_seg_ids": [],
+      "page_level_fallback_seg_ids": []
+    },
+    "skill_locked_terms": {
+      "distinct_locked_terms": 5,
+      "checked_occurrences": 10,
+      "consistent_occurrences": 10,
+      "rate": 1.0,
+      "page_fallback_segments": 0,
+      "violations": [],
+      "meaning": "Mechanical compliance with the Skill-locked target strings; not a synonym correctness judgment."
+    },
+    "skill_added_terms": {
+      "distinct_locked_terms": 0,
+      "checked_occurrences": 0,
+      "consistent_occurrences": 0,
+      "rate": null,
+      "page_fallback_segments": 0,
+      "violations": [],
+      "meaning": "Mechanical compliance with the Skill-locked target strings; not a synonym correctness judgment."
+    }
+  },
+  "skill": {
+    "status": "success",
+    "segments": 20,
+    "nonempty_translations": 20,
+    "source_characters": 4512,
+    "target_characters": 1609,
+    "common_locked_terms": {
+      "checked": 10,
+      "consistent": 10,
+      "rate": 1.0
+    },
+    "sentence_source_coverage": {
+      "checked": 20,
+      "verified": 20,
+      "rate": 1.0
+    },
+    "contract": {
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    },
+    "sources": 20,
+    "numbers": {
+      "checked": 46,
+      "preserved": 46,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "unit_expressions": {
+      "checked": 0,
+      "preserved": 0,
+      "rate": null,
+      "suspicious_segments": 0
+    },
+    "formula_ids": {
+      "checked": 2,
+      "preserved": 2,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "dates": {
+      "checked": 1,
+      "preserved": 1,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "figure_table_ids": {
+      "checked": 1,
+      "preserved": 1,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "citation_marks": {
+      "checked": 6,
+      "preserved": 6,
+      "rate": 1.0,
+      "suspicious_segments": 0
+    },
+    "common_source_coverage": {
+      "reference_segments": 20,
+      "covered": 20,
+      "translated": 20,
+      "coverage_rate": 1.0,
+      "translation_coverage_rate": 1.0,
+      "missing_seg_ids": [],
+      "untranslated_seg_ids": [],
+      "page_level_fallback_seg_ids": []
+    },
+    "skill_locked_terms": {
+      "distinct_locked_terms": 5,
+      "checked_occurrences": 10,
+      "consistent_occurrences": 10,
+      "rate": 1.0,
+      "page_fallback_segments": 0,
+      "violations": [],
+      "meaning": "Mechanical compliance with the Skill-locked target strings; not a synonym correctness judgment."
+    },
+    "skill_added_terms": {
+      "distinct_locked_terms": 0,
+      "checked_occurrences": 0,
+      "consistent_occurrences": 0,
+      "rate": null,
+      "page_fallback_segments": 0,
+      "violations": [],
+      "meaning": "Mechanical compliance with the Skill-locked target strings; not a synonym correctness judgment."
+    }
+  },
+  "delta_skill_minus_baseline": {
+    "source_translation_coverage": 0.0,
+    "term_consistency": 0.0,
+    "skill_locked_term_consistency": 0.0,
+    "skill_added_term_consistency": 0,
+    "number_preservation": 0.0,
+    "citation_preservation": 0.0,
+    "sentence_source_coverage": 1.0,
+    "contract_valid": 1,
+    "sources_count": 19
+  },
+  "unmeasured": [
+    "Semantic/factual accuracy requires independent human annotation; no such score is claimed.",
+    "Rule-preserved units can still be attached to the wrong entity.",
+    "A single run per condition does not estimate run-to-run variance."
+  ]
+}

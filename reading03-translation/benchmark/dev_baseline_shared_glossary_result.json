@@ -1,0 +1,774 @@
+{
+  "case_id": "development-arxiv-1706.03762-pages-1-3",
+  "status": "completed",
+  "status_reason": "已独立抽取并翻译 PDF 第 1–3 页的标题、元数据、摘要、作者贡献脚注、正文、章节标题、图题和公式符号；25 条共享锁定术语已全部载入。第 3 页末尾未完句仅翻译本页已出现文本，未越界补入第 4 页；指定范围内没有参考文献列表。",
+  "translation_scope": {
+    "source_pdf": "1706.03762.pdf",
+    "source_lang": "en",
+    "target_lang": "zh",
+    "pages": "1-3",
+    "page_numbers": [1, 2, 3],
+    "include_captions": true,
+    "include_references": false,
+    "coverage": ["permission_notice", "title", "arxiv_metadata", "authors_and_affiliations", "abstract", "footnotes", "body", "headings", "captions", "formulas"],
+    "scope_boundary": "第 3 页最后一段在页界处未完，保留并标记未完句；未读取或翻译第 4 页。"
+  },
+  "sources": [
+    {
+      "source_id": "src001",
+      "type": "pdf",
+      "file_name": "1706.03762.pdf",
+      "relative_path": "bohrium/benchmark/1706.03762.pdf",
+      "title": "Attention Is All You Need",
+      "authors": "Vaswani et al.",
+      "arxiv_id": "1706.03762",
+      "version": "v7",
+      "version_date": "2023-08-02",
+      "pages_used": "1-3",
+      "extraction": "pdftotext -f 1 -l 3 -layout -enc UTF-8",
+      "external_sources_used": false
+    }
+  ],
+  "segments": [
+    {
+      "seg_id": "p001_s001",
+      "page": 1,
+      "source_text": "Provided proper attribution is provided, Google hereby grants permission to reproduce the tables and figures in this paper solely for use in journalistic or scholarly works.",
+      "translation": "在提供适当署名的前提下，Google 特此授权仅出于新闻或学术作品用途复制本文中的表格和图。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p001_s001_a1",
+          "source_text": "Provided proper attribution is provided, Google hereby grants permission to reproduce the tables and figures in this paper solely for use in journalistic or scholarly works.",
+          "translation": "在提供适当署名的前提下，Google 特此授权仅出于新闻或学术作品用途复制本文中的表格和图。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p001_s002",
+      "page": 1,
+      "source_text": "Attention Is All You Need",
+      "translation": "注意力就是你所需要的一切",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p001_s002_a1",
+          "source_text": "Attention Is All You Need",
+          "translation": "注意力就是你所需要的一切",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p001_s003",
+      "page": 1,
+      "source_text": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023",
+      "translation": "arXiv:1706.03762v7 [cs.CL] 2023 年 8 月 2 日",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p001_s003_a1",
+          "source_text": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023",
+          "translation": "arXiv:1706.03762v7 [cs.CL] 2023 年 8 月 2 日",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p001_s004",
+      "page": 1,
+      "source_text": "Ashish Vaswani∗  Noam Shazeer∗  Niki Parmar∗  Jakob Uszkoreit∗\nGoogle Brain  Google Brain  Google Research  Google Research\navaswani@google.com  noam@google.com  nikip@google.com  usz@google.com\nLlion Jones∗  Aidan N. Gomez∗ †  Łukasz Kaiser∗\nGoogle Research  University of Toronto  Google Brain\nllion@google.com  aidan@cs.toronto.edu  lukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com",
+      "translation": "Ashish Vaswani∗  Noam Shazeer∗  Niki Parmar∗  Jakob Uszkoreit∗\nGoogle Brain  Google Brain  Google Research  Google Research\navaswani@google.com  noam@google.com  nikip@google.com  usz@google.com\nLlion Jones∗  Aidan N. Gomez∗ †  Łukasz Kaiser∗\nGoogle Research  多伦多大学  Google Brain\nllion@google.com  aidan@cs.toronto.edu  lukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p001_s004_a1",
+          "source_text": "Ashish Vaswani∗  Noam Shazeer∗  Niki Parmar∗  Jakob Uszkoreit∗\nGoogle Brain  Google Brain  Google Research  Google Research\navaswani@google.com  noam@google.com  nikip@google.com  usz@google.com\nLlion Jones∗  Aidan N. Gomez∗ †  Łukasz Kaiser∗\nGoogle Research  University of Toronto  Google Brain\nllion@google.com  aidan@cs.toronto.edu  lukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com",
+          "translation": "Ashish Vaswani∗  Noam Shazeer∗  Niki Parmar∗  Jakob Uszkoreit∗\nGoogle Brain  Google Brain  Google Research  Google Research\navaswani@google.com  noam@google.com  nikip@google.com  usz@google.com\nLlion Jones∗  Aidan N. Gomez∗ †  Łukasz Kaiser∗\nGoogle Research  多伦多大学  Google Brain\nllion@google.com  aidan@cs.toronto.edu  lukaszkaiser@google.com\nIllia Polosukhin∗ ‡\nillia.polosukhin@gmail.com",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p001_s005",
+      "page": 1,
+      "source_text": "Abstract",
+      "translation": "摘要",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p001_s005_a1",
+          "source_text": "Abstract",
+          "translation": "摘要",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p001_s006",
+      "page": 1,
+      "source_text": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+      "translation": "主流的序列转导模型基于复杂的循环神经网络或卷积神经网络，这些网络包含一个编码器和一个解码器。表现最佳的模型还通过注意力机制连接编码器和解码器。我们提出一种新的简单网络架构——Transformer，它完全基于注意力机制，彻底摒弃循环和卷积。在两项机器翻译任务上的实验表明，这些模型质量更优，同时并行化程度更高，训练所需时间显著更少。我们的模型在 WMT 2014 英德翻译任务上取得 28.4 BLEU，相比包括集成模型在内的现有最佳结果提升了超过 2 BLEU。在 WMT 2014 英法翻译任务上，我们的模型在 8 块 GPU 上训练 3.5 天后，取得了 41.8 的新单模型最佳 BLEU 分数，其训练成本仅为文献中最佳模型的一小部分。我们还通过将 Transformer 成功应用于大规模和有限训练数据条件下的英文成分句法分析，展示了它能够很好地泛化到其他任务。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p001_s006_a1",
+          "source_text": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder.",
+          "translation": "主流的序列转导模型基于复杂的循环神经网络或卷积神经网络，这些网络包含一个编码器和一个解码器。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s006_a2",
+          "source_text": "The best performing models also connect the encoder and decoder through an attention mechanism.",
+          "translation": "表现最佳的模型还通过注意力机制连接编码器和解码器。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s006_a3",
+          "source_text": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.",
+          "translation": "我们提出一种新的简单网络架构——Transformer，它完全基于注意力机制，彻底摒弃循环和卷积。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s006_a4",
+          "source_text": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train.",
+          "translation": "在两项机器翻译任务上的实验表明，这些模型质量更优，同时并行化程度更高，训练所需时间显著更少。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s006_a5",
+          "source_text": "Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU.",
+          "translation": "我们的模型在 WMT 2014 英德翻译任务上取得 28.4 BLEU，相比包括集成模型在内的现有最佳结果提升了超过 2 BLEU。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s006_a6",
+          "source_text": "On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature.",
+          "translation": "在 WMT 2014 英法翻译任务上，我们的模型在 8 块 GPU 上训练 3.5 天后，取得了 41.8 的新单模型最佳 BLEU 分数，其训练成本仅为文献中最佳模型的一小部分。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s006_a7",
+          "source_text": "We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+          "translation": "我们还通过将 Transformer 成功应用于大规模和有限训练数据条件下的英文成分句法分析，展示了它能够很好地泛化到其他任务。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p001_s007",
+      "page": 1,
+      "source_text": "∗ Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and started the effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models and has been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, multi-head attention and the parameter-free position representation and became the other person involved in nearly every detail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and tensor2tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, and efficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of and implementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively accelerating our research.",
+      "translation": "∗ 同等贡献。署名顺序为随机排列。Jakob 提出用自注意力替代 RNN，并启动了评估这一想法的工作。Ashish 与 Illia 设计并实现了首批 Transformer 模型，并且深度参与了这项工作的各个方面。Noam 提出了缩放点积注意力、多头注意力和无参数位置表示，并成为另一位几乎参与每个细节的人。Niki 在我们的原始代码库和 tensor2tensor 中设计、实现、调优并评估了无数模型变体。Llion 还试验了新的模型变体，并负责我们的初始代码库以及高效推理和可视化。Lukasz 和 Aidan 度过了无数个漫长的日夜，设计 tensor2tensor 的各个部分并加以实现，用它替代了我们早期的代码库，大幅改进了结果并极大加速了我们的研究。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p001_s007_a1",
+          "source_text": "∗ Equal contribution.",
+          "translation": "∗ 同等贡献。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s007_a2",
+          "source_text": "Listing order is random.",
+          "translation": "署名顺序为随机排列。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s007_a3",
+          "source_text": "Jakob proposed replacing RNNs with self-attention and started the effort to evaluate this idea.",
+          "translation": "Jakob 提出用自注意力替代 RNN，并启动了评估这一想法的工作。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s007_a4",
+          "source_text": "Ashish, with Illia, designed and implemented the first Transformer models and has been crucially involved in every aspect of this work.",
+          "translation": "Ashish 与 Illia 设计并实现了首批 Transformer 模型，并且深度参与了这项工作的各个方面。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s007_a5",
+          "source_text": "Noam proposed scaled dot-product attention, multi-head attention and the parameter-free position representation and became the other person involved in nearly every detail.",
+          "translation": "Noam 提出了缩放点积注意力、多头注意力和无参数位置表示，并成为另一位几乎参与每个细节的人。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s007_a6",
+          "source_text": "Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and tensor2tensor.",
+          "translation": "Niki 在我们的原始代码库和 tensor2tensor 中设计、实现、调优并评估了无数模型变体。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s007_a7",
+          "source_text": "Llion also experimented with novel model variants, was responsible for our initial codebase, and efficient inference and visualizations.",
+          "translation": "Llion 还试验了新的模型变体，并负责我们的初始代码库以及高效推理和可视化。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p001_s007_a8",
+          "source_text": "Lukasz and Aidan spent countless long days designing various parts of and implementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively accelerating our research.",
+          "translation": "Lukasz 和 Aidan 度过了无数个漫长的日夜，设计 tensor2tensor 的各个部分并加以实现，用它替代了我们早期的代码库，大幅改进了结果并极大加速了我们的研究。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p001_s008",
+      "page": 1,
+      "source_text": "† Work performed while at Google Brain.",
+      "translation": "† 在 Google Brain 工作期间完成。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p001_s008_a1",
+          "source_text": "† Work performed while at Google Brain.",
+          "translation": "† 在 Google Brain 工作期间完成。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p001_s009",
+      "page": 1,
+      "source_text": "‡ Work performed while at Google Research.",
+      "translation": "‡ 在 Google Research 工作期间完成。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p001_s009_a1",
+          "source_text": "‡ Work performed while at Google Research.",
+          "translation": "‡ 在 Google Research 工作期间完成。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p001_s010",
+      "page": 1,
+      "source_text": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.",
+      "translation": "第 31 届神经信息处理系统大会（NIPS 2017），美国加利福尼亚州长滩。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p001_s010_a1",
+          "source_text": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.",
+          "translation": "第 31 届神经信息处理系统大会（NIPS 2017），美国加利福尼亚州长滩。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s001",
+      "page": 2,
+      "source_text": "1 Introduction",
+      "translation": "1 引言",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s001_a1",
+          "source_text": "1 Introduction",
+          "translation": "1 引言",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s002",
+      "page": 2,
+      "source_text": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation [35, 2, 5]. Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures [38, 24, 15].",
+      "translation": "循环神经网络，尤其是长短期记忆网络 [13] 和门控循环神经网络 [7]，早已被牢固确立为序列建模和转导问题（如语言建模和机器翻译 [35, 2, 5]）的最先进方法。此后，大量研究持续推动循环语言模型和编码器-解码器架构 [38, 24, 15] 的边界。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s002_a1",
+          "source_text": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation [35, 2, 5].",
+          "translation": "循环神经网络，尤其是长短期记忆网络 [13] 和门控循环神经网络 [7]，早已被牢固确立为序列建模和转导问题（如语言建模和机器翻译 [35, 2, 5]）的最先进方法。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s002_a2",
+          "source_text": "Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures [38, 24, 15].",
+          "translation": "此后，大量研究持续推动循环语言模型和编码器-解码器架构 [38, 24, 15] 的边界。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s003",
+      "page": 2,
+      "source_text": "Recurrent models typically factor computation along the symbol positions of the input and output sequences. Aligning the positions to steps in computation time, they generate a sequence of hidden states ht, as a function of the previous hidden state ht−1 and the input for position t. This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples. Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter. The fundamental constraint of sequential computation, however, remains.",
+      "translation": "循环模型通常沿输入和输出序列的符号位置分解计算。它们将位置与计算时间中的步骤对齐，并生成隐藏状态序列 ht，该序列是前一个隐藏状态 ht−1 和位置 t 的输入的函数。这种固有的顺序特性使得训练样本内部无法并行化；当序列较长时，由于内存限制会限制跨样本的批处理，这一点变得尤为关键。近期研究通过分解技巧 [21] 和条件计算 [32] 显著提高了计算效率，后者还改善了模型性能。然而，顺序计算的根本约束依然存在。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s003_a1",
+          "source_text": "Recurrent models typically factor computation along the symbol positions of the input and output sequences.",
+          "translation": "循环模型通常沿输入和输出序列的符号位置分解计算。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s003_a2",
+          "source_text": "Aligning the positions to steps in computation time, they generate a sequence of hidden states ht, as a function of the previous hidden state ht−1 and the input for position t.",
+          "translation": "它们将位置与计算时间中的步骤对齐，并生成隐藏状态序列 ht，该序列是前一个隐藏状态 ht−1 和位置 t 的输入的函数。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s003_a3",
+          "source_text": "This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples.",
+          "translation": "这种固有的顺序特性使得训练样本内部无法并行化；当序列较长时，由于内存限制会限制跨样本的批处理，这一点变得尤为关键。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s003_a4",
+          "source_text": "Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter.",
+          "translation": "近期研究通过分解技巧 [21] 和条件计算 [32] 显著提高了计算效率，后者还改善了模型性能。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s003_a5",
+          "source_text": "The fundamental constraint of sequential computation, however, remains.",
+          "translation": "然而，顺序计算的根本约束依然存在。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s004",
+      "page": 2,
+      "source_text": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network.",
+      "translation": "注意力机制已成为各种任务中极具竞争力的序列建模和转导模型不可或缺的组成部分，它能够在不考虑输入或输出序列中距离的情况下对依赖关系进行建模 [2, 19]。然而，除少数情况 [27] 外，这类注意力机制都与循环网络结合使用。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s004_a1",
+          "source_text": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19].",
+          "translation": "注意力机制已成为各种任务中极具竞争力的序列建模和转导模型不可或缺的组成部分，它能够在不考虑输入或输出序列中距离的情况下对依赖关系进行建模 [2, 19]。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s004_a2",
+          "source_text": "In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network.",
+          "translation": "然而，除少数情况 [27] 外，这类注意力机制都与循环网络结合使用。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s005",
+      "page": 2,
+      "source_text": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output. The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "translation": "在这项工作中，我们提出 Transformer，这是一种摒弃循环、转而完全依靠注意力机制来捕捉输入与输出之间全局依赖关系的模型架构。Transformer 能够实现显著更高的并行化程度，并且在 8 块 P100 GPU 上仅训练 12 小时，即可在翻译质量上达到新的最佳水平。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s005_a1",
+          "source_text": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output.",
+          "translation": "在这项工作中，我们提出 Transformer，这是一种摒弃循环、转而完全依靠注意力机制来捕捉输入与输出之间全局依赖关系的模型架构。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s005_a2",
+          "source_text": "The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+          "translation": "Transformer 能够实现显著更高的并行化程度，并且在 8 块 P100 GPU 上仅训练 12 小时，即可在翻译质量上达到新的最佳水平。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s006",
+      "page": 2,
+      "source_text": "2 Background",
+      "translation": "2 背景",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s006_a1",
+          "source_text": "2 Background",
+          "translation": "2 背景",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s007",
+      "page": 2,
+      "source_text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building block, computing hidden representations in parallel for all input and output positions. In these models, the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions, linearly for ConvS2S and logarithmically for ByteNet. This makes it more difficult to learn dependencies between distant positions [12]. In the Transformer this is reduced to a constant number of operations, albeit at the cost of reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as described in section 3.2.",
+      "translation": "减少顺序计算的目标也构成了 Extended Neural GPU [16]、ByteNet [18] 和 ConvS2S [9] 的基础，这些模型均以卷积神经网络作为基本构建模块，并行计算所有输入和输出位置的隐藏表示。在这些模型中，关联任意两个输入或输出位置的信号所需的操作数随位置间距离增长，ConvS2S 呈线性增长，ByteNet 呈对数增长。这使得学习远距离位置之间的依赖关系更加困难 [12]。在 Transformer 中，这一操作数降为常数，但代价是对注意力加权的位置取平均会降低有效分辨率；我们采用第 3.2 节所述的多头注意力来抵消这一影响。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s007_a1",
+          "source_text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building block, computing hidden representations in parallel for all input and output positions.",
+          "translation": "减少顺序计算的目标也构成了 Extended Neural GPU [16]、ByteNet [18] 和 ConvS2S [9] 的基础，这些模型均以卷积神经网络作为基本构建模块，并行计算所有输入和输出位置的隐藏表示。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s007_a2",
+          "source_text": "In these models, the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions, linearly for ConvS2S and logarithmically for ByteNet.",
+          "translation": "在这些模型中，关联任意两个输入或输出位置的信号所需的操作数随位置间距离增长，ConvS2S 呈线性增长，ByteNet 呈对数增长。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s007_a3",
+          "source_text": "This makes it more difficult to learn dependencies between distant positions [12].",
+          "translation": "这使得学习远距离位置之间的依赖关系更加困难 [12]。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s007_a4",
+          "source_text": "In the Transformer this is reduced to a constant number of operations, albeit at the cost of reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as described in section 3.2.",
+          "translation": "在 Transformer 中，这一操作数降为常数，但代价是对注意力加权的位置取平均会降低有效分辨率；我们采用第 3.2 节所述的多头注意力来抵消这一影响。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s008",
+      "page": 2,
+      "source_text": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence. Self-attention has been used successfully in a variety of tasks including reading comprehension, abstractive summarization, textual entailment and learning task-independent sentence representations [4, 27, 28, 22].",
+      "translation": "自注意力（有时称为内部注意力）是一种注意力机制，它将单个序列中的不同位置关联起来，以计算该序列的表示。自注意力已成功用于多种任务，包括阅读理解、抽象式摘要、文本蕴含以及学习与任务无关的句子表示 [4, 27, 28, 22]。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s008_a1",
+          "source_text": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence.",
+          "translation": "自注意力（有时称为内部注意力）是一种注意力机制，它将单个序列中的不同位置关联起来，以计算该序列的表示。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s008_a2",
+          "source_text": "Self-attention has been used successfully in a variety of tasks including reading comprehension, abstractive summarization, textual entailment and learning task-independent sentence representations [4, 27, 28, 22].",
+          "translation": "自注意力已成功用于多种任务，包括阅读理解、抽象式摘要、文本蕴含以及学习与任务无关的句子表示 [4, 27, 28, 22]。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s009",
+      "page": 2,
+      "source_text": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-aligned recurrence and have been shown to perform well on simple-language question answering and language modeling tasks [34].",
+      "translation": "端到端记忆网络基于循环注意力机制，而非序列对齐的循环，并已被证明在简单语言问答和语言建模任务上表现良好 [34]。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s009_a1",
+          "source_text": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-aligned recurrence and have been shown to perform well on simple-language question answering and language modeling tasks [34].",
+          "translation": "端到端记忆网络基于循环注意力机制，而非序列对齐的循环，并已被证明在简单语言问答和语言建模任务上表现良好 [34]。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s010",
+      "page": 2,
+      "source_text": "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution. In the following sections, we will describe the Transformer, motivate self-attention and discuss its advantages over models such as [17, 18] and [9].",
+      "translation": "然而，据我们所知，Transformer 是第一个完全依靠自注意力来计算其输入和输出表示的转导模型，不使用序列对齐的 RNN 或卷积。在后续章节中，我们将介绍 Transformer，阐述采用自注意力的动机，并讨论它相对于 [17, 18] 和 [9] 等模型的优势。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s010_a1",
+          "source_text": "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution.",
+          "translation": "然而，据我们所知，Transformer 是第一个完全依靠自注意力来计算其输入和输出表示的转导模型，不使用序列对齐的 RNN 或卷积。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s010_a2",
+          "source_text": "In the following sections, we will describe the Transformer, motivate self-attention and discuss its advantages over models such as [17, 18] and [9].",
+          "translation": "在后续章节中，我们将介绍 Transformer，阐述采用自注意力的动机，并讨论它相对于 [17, 18] 和 [9] 等模型的优势。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s011",
+      "page": 2,
+      "source_text": "3 Model Architecture",
+      "translation": "3 模型架构",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s011_a1",
+          "source_text": "3 Model Architecture",
+          "translation": "3 模型架构",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p002_s012",
+      "page": 2,
+      "source_text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35]. Here, the encoder maps an input sequence of symbol representations (x1, ..., xn) to a sequence of continuous representations z = (z1, ..., zn). Given z, the decoder then generates an output sequence (y1, ..., ym) of symbols one element at a time. At each step the model is auto-regressive [10], consuming the previously generated symbols as additional input when generating the next.",
+      "translation": "大多数有竞争力的神经序列转导模型都具有编码器-解码器结构 [5, 2, 35]。其中，编码器将符号表示的输入序列 (x1, ..., xn) 映射为连续表示序列 z = (z1, ..., zn)。给定 z，解码器随后逐元素生成符号的输出序列 (y1, ..., ym)。在每一步，模型都是自回归的 [10]，在生成下一个元素时，将先前生成的符号作为额外输入。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p002_s012_a1",
+          "source_text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].",
+          "translation": "大多数有竞争力的神经序列转导模型都具有编码器-解码器结构 [5, 2, 35]。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s012_a2",
+          "source_text": "Here, the encoder maps an input sequence of symbol representations (x1, ..., xn) to a sequence of continuous representations z = (z1, ..., zn).",
+          "translation": "其中，编码器将符号表示的输入序列 (x1, ..., xn) 映射为连续表示序列 z = (z1, ..., zn)。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s012_a3",
+          "source_text": "Given z, the decoder then generates an output sequence (y1, ..., ym) of symbols one element at a time.",
+          "translation": "给定 z，解码器随后逐元素生成符号的输出序列 (y1, ..., ym)。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p002_s012_a4",
+          "source_text": "At each step the model is auto-regressive [10], consuming the previously generated symbols as additional input when generating the next.",
+          "translation": "在每一步，模型都是自回归的 [10]，在生成下一个元素时，将先前生成的符号作为额外输入。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p003_s001",
+      "page": 3,
+      "source_text": "Figure 1: The Transformer - model architecture.",
+      "translation": "图 1：Transformer——模型架构。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p003_s001_a1",
+          "source_text": "Figure 1: The Transformer - model architecture.",
+          "translation": "图 1：Transformer——模型架构。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p003_s002",
+      "page": 3,
+      "source_text": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder, shown in the left and right halves of Figure 1, respectively.",
+      "translation": "Transformer 遵循这一总体架构，其编码器和解码器均采用堆叠的自注意力和逐点全连接层，分别如图 1 的左半部分和右半部分所示。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p003_s002_a1",
+          "source_text": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder, shown in the left and right halves of Figure 1, respectively.",
+          "translation": "Transformer 遵循这一总体架构，其编码器和解码器均采用堆叠的自注意力和逐点全连接层，分别如图 1 的左半部分和右半部分所示。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p003_s003",
+      "page": 3,
+      "source_text": "3.1 Encoder and Decoder Stacks",
+      "translation": "3.1 编码器和解码器堆栈",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p003_s003_a1",
+          "source_text": "3.1 Encoder and Decoder Stacks",
+          "translation": "3.1 编码器和解码器堆栈",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p003_s004",
+      "page": 3,
+      "source_text": "Encoder: The encoder is composed of a stack of N = 6 identical layers. Each layer has two sub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, position-wise fully connected feed-forward network. We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer is LayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself. To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512.",
+      "translation": "编码器：编码器由 N = 6 个相同层组成的堆栈构成。每层包含两个子层。第一个是多头自注意力机制，第二个是简单的逐位置全连接前馈网络。我们在两个子层中的每一个周围都采用残差连接 [11]，随后进行层归一化 [1]。也就是说，每个子层的输出为 LayerNorm(x + Sublayer(x))，其中 Sublayer(x) 是子层自身实现的函数。为便于这些残差连接，模型中的所有子层以及嵌入层都产生维度为 dmodel = 512 的输出。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p003_s004_a1",
+          "source_text": "Encoder: The encoder is composed of a stack of N = 6 identical layers.",
+          "translation": "编码器：编码器由 N = 6 个相同层组成的堆栈构成。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p003_s004_a2",
+          "source_text": "Each layer has two sub-layers.",
+          "translation": "每层包含两个子层。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p003_s004_a3",
+          "source_text": "The first is a multi-head self-attention mechanism, and the second is a simple, position-wise fully connected feed-forward network.",
+          "translation": "第一个是多头自注意力机制，第二个是简单的逐位置全连接前馈网络。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p003_s004_a4",
+          "source_text": "We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1].",
+          "translation": "我们在两个子层中的每一个周围都采用残差连接 [11]，随后进行层归一化 [1]。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p003_s004_a5",
+          "source_text": "That is, the output of each sub-layer is LayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself.",
+          "translation": "也就是说，每个子层的输出为 LayerNorm(x + Sublayer(x))，其中 Sublayer(x) 是子层自身实现的函数。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p003_s004_a6",
+          "source_text": "To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512.",
+          "translation": "为便于这些残差连接，模型中的所有子层以及嵌入层都产生维度为 dmodel = 512 的输出。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p003_s005",
+      "page": 3,
+      "source_text": "Decoder: The decoder is also composed of a stack of N = 6 identical layers. In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder stack. Similar to the encoder, we employ residual connections around each of the sub-layers, followed by layer normalization. We also modify the self-attention sub-layer in the decoder stack to prevent positions from attending to subsequent positions. This masking, combined with fact that the output embeddings are offset by one position, ensures that the predictions for position i can depend only on the known outputs at positions less than i.",
+      "translation": "解码器：解码器同样由 N = 6 个相同层组成的堆栈构成。除了每个编码器层中的两个子层之外，解码器还插入第三个子层，对编码器堆栈的输出执行多头注意力。与编码器类似，我们在每个子层周围采用残差连接，随后进行层归一化。我们还修改了解码器堆栈中的自注意力子层，以阻止位置关注其后续位置。这种掩码与输出嵌入偏移一个位置这一事实相结合，确保位置 i 的预测只能依赖于小于 i 的位置处的已知输出。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p003_s005_a1",
+          "source_text": "Decoder: The decoder is also composed of a stack of N = 6 identical layers.",
+          "translation": "解码器：解码器同样由 N = 6 个相同层组成的堆栈构成。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p003_s005_a2",
+          "source_text": "In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder stack.",
+          "translation": "除了每个编码器层中的两个子层之外，解码器还插入第三个子层，对编码器堆栈的输出执行多头注意力。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p003_s005_a3",
+          "source_text": "Similar to the encoder, we employ residual connections around each of the sub-layers, followed by layer normalization.",
+          "translation": "与编码器类似，我们在每个子层周围采用残差连接，随后进行层归一化。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p003_s005_a4",
+          "source_text": "We also modify the self-attention sub-layer in the decoder stack to prevent positions from attending to subsequent positions.",
+          "translation": "我们还修改了解码器堆栈中的自注意力子层，以阻止位置关注其后续位置。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p003_s005_a5",
+          "source_text": "This masking, combined with fact that the output embeddings are offset by one position, ensures that the predictions for position i can depend only on the known outputs at positions less than i.",
+          "translation": "这种掩码与输出嵌入偏移一个位置这一事实相结合，确保位置 i 的预测只能依赖于小于 i 的位置处的已知输出。",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p003_s006",
+      "page": 3,
+      "source_text": "3.2 Attention",
+      "translation": "3.2 注意力",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p003_s006_a1",
+          "source_text": "3.2 Attention",
+          "translation": "3.2 注意力",
+          "complete": true
+        }
+      ]
+    },
+    {
+      "seg_id": "p003_s007",
+      "page": 3,
+      "source_text": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors. The output is computed as a weighted sum",
+      "translation": "注意力函数可以描述为将一个查询和一组键值对映射到一个输出，其中查询、键、值和输出都是向量。输出被计算为加权和",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p003_s007_a1",
+          "source_text": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors.",
+          "translation": "注意力函数可以描述为将一个查询和一组键值对映射到一个输出，其中查询、键、值和输出都是向量。",
+          "complete": true
+        },
+        {
+          "sentence_id": "p003_s007_a2",
+          "source_text": "The output is computed as a weighted sum",
+          "translation": "输出被计算为加权和",
+          "complete": false
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {"term_id": "t001", "source": "Transformer", "target": "Transformer", "locked": true, "verified": true},
+    {"term_id": "t002", "source": "attention mechanism", "target": "注意力机制", "locked": true, "verified": true},
+    {"term_id": "t003", "source": "self-attention", "target": "自注意力", "locked": true, "verified": true},
+    {"term_id": "t004", "source": "encoder", "target": "编码器", "locked": true, "verified": true},
+    {"term_id": "t005", "source": "decoder", "target": "解码器", "locked": true, "verified": true},
+    {"term_id": "t011", "source": "BLEU", "target": "BLEU", "locked": true, "verified": true},
+    {"term_id": "t013", "source": "sub-layers", "target": "子层", "locked": true, "verified": true},
+    {"term_id": "t014", "source": "convolutional neural networks", "target": "卷积神经网络", "locked": true, "verified": true},
+    {"term_id": "t015", "source": "Multi-Head Attention", "target": "多头注意力", "locked": true, "verified": true},
+    {"term_id": "t017", "source": "RNNs", "target": "RNN", "locked": true, "verified": true},
+    {"term_id": "t018", "source": "translation task", "target": "翻译任务", "locked": true, "verified": true},
+    {"term_id": "t019", "source": "WMT", "target": "WMT", "locked": true, "verified": true},
+    {"term_id": "t022", "source": "ByteNet", "target": "ByteNet", "locked": true, "verified": true},
+    {"term_id": "t023", "source": "ConvS2S", "target": "ConvS2S", "locked": true, "verified": true},
+    {"term_id": "t024", "source": "encoder-decoder architectures", "target": "编码器-解码器架构", "locked": true, "verified": true},
+    {"term_id": "t025", "source": "encoder-decoder structure", "target": "编码器-解码器结构", "locked": true, "verified": true},
+    {"term_id": "t026", "source": "model architecture", "target": "模型架构", "locked": true, "verified": true},
+    {"term_id": "t027", "source": "neural networks", "target": "神经网络", "locked": true, "verified": true},
+    {"term_id": "t028", "source": "output sequences", "target": "输出序列", "locked": true, "verified": true},
+    {"term_id": "t032", "source": "feed-forward network", "target": "前馈网络", "locked": true, "verified": true},
+    {"term_id": "t035", "source": "layer normalization", "target": "层归一化", "locked": true, "verified": true},
+    {"term_id": "t036", "source": "multi-head self-attention mechanism", "target": "多头自注意力机制", "locked": true, "verified": true},
+    {"term_id": "t060", "source": "Extended Neural GPU", "target": "Extended Neural GPU", "locked": true, "verified": true},
+    {"term_id": "t063", "source": "Decoder Stacks", "target": "解码器堆栈", "locked": true, "verified": true},
+    {"term_id": "t064", "source": "LayerNorm", "target": "LayerNorm", "locked": true, "verified": true}
+  ],
+  "captions": [
+    {
+      "caption_id": "cap001",
+      "page": 3,
+      "seg_id": "p003_s001",
+      "figure_number": "1",
+      "source_text": "Figure 1: The Transformer - model architecture.",
+      "translation": "图 1：Transformer——模型架构。"
+    }
+  ],
+  "formulas": [
+    {"formula_id": "f001", "page": 2, "seg_id": "p002_s003", "source_text": "ht", "translation": "ht", "normalized_notation": "h_t", "kind": "inline_symbol"},
+    {"formula_id": "f002", "page": 2, "seg_id": "p002_s003", "source_text": "ht−1", "translation": "ht−1", "normalized_notation": "h_{t−1}", "kind": "inline_symbol"},
+    {"formula_id": "f003", "page": 2, "seg_id": "p002_s003", "source_text": "t", "translation": "t", "normalized_notation": "t", "kind": "inline_symbol"},
+    {"formula_id": "f004", "page": 2, "seg_id": "p002_s012", "source_text": "(x1, ..., xn)", "translation": "(x1, ..., xn)", "normalized_notation": "(x_1, ..., x_n)", "kind": "inline_sequence"},
+    {"formula_id": "f005", "page": 2, "seg_id": "p002_s012", "source_text": "z = (z1, ..., zn)", "translation": "z = (z1, ..., zn)", "normalized_notation": "z = (z_1, ..., z_n)", "kind": "inline_equation"},
+    {"formula_id": "f006", "page": 2, "seg_id": "p002_s012", "source_text": "(y1, ..., ym)", "translation": "(y1, ..., ym)", "normalized_notation": "(y_1, ..., y_m)", "kind": "inline_sequence"},
+    {"formula_id": "f007", "page": 3, "seg_id": "p003_s004", "source_text": "N = 6", "translation": "N = 6", "normalized_notation": "N = 6", "kind": "inline_equation"},
+    {"formula_id": "f008", "page": 3, "seg_id": "p003_s004", "source_text": "LayerNorm(x + Sublayer(x))", "translation": "LayerNorm(x + Sublayer(x))", "normalized_notation": "LayerNorm(x + Sublayer(x))", "kind": "inline_equation"},
+    {"formula_id": "f009", "page": 3, "seg_id": "p003_s004", "source_text": "Sublayer(x)", "translation": "Sublayer(x)", "normalized_notation": "Sublayer(x)", "kind": "inline_function"},
+    {"formula_id": "f010", "page": 3, "seg_id": "p003_s004", "source_text": "dmodel = 512", "translation": "dmodel = 512", "normalized_notation": "d_model = 512", "kind": "inline_equation"},
+    {"formula_id": "f011", "page": 3, "seg_id": "p003_s005", "source_text": "N = 6", "translation": "N = 6", "normalized_notation": "N = 6", "kind": "inline_equation"},
+    {"formula_id": "f012", "page": 3, "seg_id": "p003_s005", "source_text": "i", "translation": "i", "normalized_notation": "i", "kind": "inline_symbol"}
+  ],
+  "references": [],
+  "uncertainty": [
+    {
+      "uncertainty_id": "u001",
+      "page": 3,
+      "seg_id": "p003_s007",
+      "issue": "最后一句在指定页范围边界处未完，后续内容不在第 1–3 页范围内。",
+      "handling": "仅翻译已抽取文本，在 sentence_alignment 中标记 complete=false，未推测或补入后续文本。",
+      "blocking": false
+    }
+  ],
+  "change_records": [
+    {
+      "change_id": "c001",
+      "type": "independent_extraction_and_segmentation",
+      "description": "仅从指定 PDF 独立抽取第 1–3 页，按标题、元数据、作者信息、摘要、脚注、正文段落、章节标题和图题划分本次稳定段号；未调用 Skill 脚本。"
+    },
+    {
+      "change_id": "c002",
+      "type": "shared_glossary_application",
+      "description": "应用 shared_glossary.json 中全部 25 条领域锁定术语；其历史 first_seen 段号未用作本次抽取或分段依据。",
+      "glossary_entries": 25
+    },
+    {
+      "change_id": "c003",
+      "type": "text_normalization",
+      "description": "合并 PDF 抽取造成的英文断词与换行；英文数词 eight/twelve 分别译为 8/12，数值不变；数学符号、单位、日期、引用标记、章节号和图号均保留。"
+    },
+    {
+      "change_id": "c004",
+      "type": "scope_handling",
+      "description": "第 3 页末尾未完句按页界截断并明确标记；范围内没有参考文献列表，references 保持空数组，未翻译任何参考文献条目。"
+    }
+  ],
+  "verification": {
+    "case_id_match": true,
+    "required_contract_fields_present": true,
+    "page_coverage": {"required": [1, 2, 3], "translated": [1, 2, 3], "pass": true},
+    "segment_schema": {"required_fields": ["seg_id", "page", "source_text", "translation", "sentence_alignment"], "all_segments_valid": true},
+    "segment_ids": {"unique": true, "stable_pattern": "p{page:03d}_s{sequence:03d}", "pass": true},
+    "sentence_alignment": {"all_segments_have_alignment": true, "all_alignment_items_have_source_and_translation": true, "incomplete_items": ["p003_s007_a2"], "pass": true},
+    "locked_glossary": {"expected_entries": 25, "included_entries": 25, "all_locked": true, "violations": [], "pass": true},
+    "numbers_units_dates_citations": {"checked": true, "violations": [], "pass": true},
+    "figures_and_formulas": {"figure_captions": 1, "formula_records": 12, "numbered_display_equations_in_scope": 0, "missing_or_changed_numbers": [], "pass": true},
+    "references": {"include_references": false, "reference_entries_in_scope": 0, "translated_reference_entries": 0, "pass": true},
+    "isolation": {"skill_files_or_scripts_read": false, "historical_result_directories_read": false, "network_used": false},
+    "status": "passed"
+  },
+  "manual_review_list": [
+    {
+      "seg_id": "p003_s007",
+      "reason": "包含第 3 页页界处的未完句。",
+      "required_action": "若后续扩大翻译页码范围，应与下一页续句合并校对；本次不越界处理。"
+    }
+  ]
+}

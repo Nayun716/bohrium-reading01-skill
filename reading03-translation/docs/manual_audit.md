@@ -2,7 +2,7 @@
 
 ## 抽样与判定边界
 
-抽检对象为 `postreview_run` 的 41 个译文段。采用风险导向判断抽样：强制覆盖第 1–3 页，以及日期、标题、实验数值、作者脚注、引用、否定/限定、核心术语、模型结构、图注、公式符号和跨页未完句；不是随机样本。审阅者为主 Agent 自评，不是独立人工标注。下表 16 句中，15 句判定为“准确”，1 句判定为“部分（源文未完，已标注）”。该结果只描述这些句子，不推算全文或平台案例的事实准确率。
+抽检对象为 `postreview_run` 的 41 个译文段。采用风险导向判断抽样，因为有限人工复核应优先覆盖日期、数值、公式、否定限定和跨页边界等易出错结构；该设计不能替代随机抽样，也不能估计总体准确率。审阅者为主 Agent 自评，不是独立人工标注。下表 16 句中，15 句判定为“准确”或“准确（语言修订后）”，1 句判定为“部分（源文未完，已标注）”。语言修订后，本轮抽检未发现事实性译文错误，但这不构成准确率估计，也不能排除未抽中句子的错误。
 
 | 定位 | 源句 | 译文 | 判定 | 理由 |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@
 | p001_b016 句1 | The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. | 主流的序列转导模型基于复杂的循环或卷积神经网络，其中包含一个编码器和一个解码器。 | 准确 | dominant 译为主流；编码器、解码器和循环/卷积关系一致。 |
 | p001_b016 句3 | We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. | 我们提出了一种新的简单网络架构——Transformer，它完全基于注意力机制，完全摒弃了循环和卷积。 | 准确 | solely 与 entirely 的排除关系均保留。 |
 | p001_b016 句5 | Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU. | 我们的模型在WMT 2014 英语到德语翻译任务上取得了28.4 BLEU，比包括集成模型在内的现有最佳结果提高了超过2 BLEU。 | 准确 | 28.4、超过 2、WMT 2014 和集成模型均对应原文。 |
-| p001_b016 句6 | On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. | 在WMT 2014 英语到法语翻译任务上，我们的模型在八块 GPU 上训练3.5 days后，创下了新的单模型最佳BLEU得分41.8，而训练成本仅为文献中最佳模型的一小部分。 | 准确 | 41.8、3.5 天、八块 GPU 和成本比较均保留；英文 days 属可读性问题，不改变数值含义。 |
+| p001_b016 句6 | On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. | 在WMT 2014 英语到法语翻译任务上，我们的模型在八块 GPU 上训练3.5 天后，创下了新的单模型最佳BLEU得分41.8，而训练成本仅为文献中最佳模型的一小部分。 | 准确（语言修订后） | 41.8、3.5 天、八块 GPU 和成本比较均保留；数值与单位完整保留并统一中文化。原始 JSON 中的 `3.5 days` 不回改，本表明确记录修订。 |
 | p001_b017 句1–2 | ∗Equal contribution. Listing order is random. | ∗同等贡献。署名顺序为随机排列。 | 准确 | 贡献符号和随机署名说明无遗漏。 |
 | p002_b002 句1 | Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation [35, 2, 5]. | 循环神经网络，尤其是长短期记忆[13]和门控循环[7] 神经网络，已被牢固确立为序列建模与转导问题（如语言建模和机器翻译[35, 2, 5]）中的最先进方法。 | 准确 | 三类引用标记及“尤其”限定均保留。 |
 | p002_b003 句3 | This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples. | 这种固有的顺序性使得训练样本内部无法并行化；在序列较长时，由于内存约束限制了跨样本的批处理，这一点变得尤为关键。 | 准确 | 否定、适用位置和内存因果条件均明确。 |

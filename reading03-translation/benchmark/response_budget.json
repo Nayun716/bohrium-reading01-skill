@@ -1,0 +1,183 @@
+{
+  "experiment": "development-only response-budget estimate; not a platform benchmark",
+  "source_session_id": "fa928290-383b-447f-8cae-2164e03ce843",
+  "actual_batches": [
+    {
+      "batch_id": "batch_001",
+      "segments": 15,
+      "protected_source_characters": 564,
+      "translation_characters": 412,
+      "alignment_source_characters": 564,
+      "alignment_target_characters": 412,
+      "serialized_response_characters": 3437
+    },
+    {
+      "batch_id": "batch_002",
+      "segments": 14,
+      "protected_source_characters": 5660,
+      "translation_characters": 2174,
+      "alignment_source_characters": 5635,
+      "alignment_target_characters": 2174,
+      "serialized_response_characters": 12645
+    },
+    {
+      "batch_id": "batch_003",
+      "segments": 12,
+      "protected_source_characters": 2806,
+      "translation_characters": 1280,
+      "alignment_source_characters": 2792,
+      "alignment_target_characters": 1280,
+      "serialized_response_characters": 7510
+    }
+  ],
+  "observed_max_output_tokens_any_session_call": 6829,
+  "observed_max_batch_protected_source_characters": 5660,
+  "tokens_per_source_character_upper_envelope": 1.2065371024734983,
+  "safety_multiplier": 1.25,
+  "response_token_limit": 16384,
+  "method": "Use the largest observed model outputTokens in the full Skill session as an upper envelope for a translation batch; scale by protected source characters and add 25%. This is conservative, not an exact tokenizer or a guarantee against truncation.",
+  "simulations": [
+    {
+      "batch_size": 15,
+      "max_batch_chars": 6000,
+      "batches": 3,
+      "segments_per_batch": [
+        15,
+        14,
+        12
+      ],
+      "source_characters_per_batch": [
+        564,
+        5660,
+        2806
+      ],
+      "estimated_max_output_tokens_with_25pct_margin": 8536,
+      "within_16384_response_limit": true
+    },
+    {
+      "batch_size": 15,
+      "max_batch_chars": 8000,
+      "batches": 3,
+      "segments_per_batch": [
+        15,
+        15,
+        11
+      ],
+      "source_characters_per_batch": [
+        564,
+        6045,
+        2421
+      ],
+      "estimated_max_output_tokens_with_25pct_margin": 9117,
+      "within_16384_response_limit": true
+    },
+    {
+      "batch_size": 15,
+      "max_batch_chars": 9000,
+      "batches": 3,
+      "segments_per_batch": [
+        15,
+        15,
+        11
+      ],
+      "source_characters_per_batch": [
+        564,
+        6045,
+        2421
+      ],
+      "estimated_max_output_tokens_with_25pct_margin": 9117,
+      "within_16384_response_limit": true
+    },
+    {
+      "batch_size": 21,
+      "max_batch_chars": 6000,
+      "batches": 3,
+      "segments_per_batch": [
+        21,
+        19,
+        1
+      ],
+      "source_characters_per_batch": [
+        2867,
+        5963,
+        200
+      ],
+      "estimated_max_output_tokens_with_25pct_margin": 8993,
+      "within_16384_response_limit": true
+    },
+    {
+      "batch_size": 21,
+      "max_batch_chars": 8000,
+      "batches": 2,
+      "segments_per_batch": [
+        21,
+        20
+      ],
+      "source_characters_per_batch": [
+        2867,
+        6163
+      ],
+      "estimated_max_output_tokens_with_25pct_margin": 9295,
+      "within_16384_response_limit": true
+    },
+    {
+      "batch_size": 21,
+      "max_batch_chars": 9000,
+      "batches": 2,
+      "segments_per_batch": [
+        21,
+        20
+      ],
+      "source_characters_per_batch": [
+        2867,
+        6163
+      ],
+      "estimated_max_output_tokens_with_25pct_margin": 9295,
+      "within_16384_response_limit": true
+    }
+  ],
+  "selected_configuration": {
+    "batch_size": 21,
+    "max_batch_chars": 8000
+  },
+  "time_projection": {
+    "seconds_per_batch": 133.6,
+    "source": "(449.504 s total session - 48.676 s before translation) / 3 actual batches = 133.609 s/batch, rounded to 133.6",
+    "formula": "elapsed_before_translation_s + seconds_per_batch * planned_batches"
+  },
+  "validation": {
+    "session_id": "4a674aa8-9fbe-40a4-a948-e22860cb499c",
+    "plan": {
+      "schema_version": "translation-budget/v2",
+      "run_started_at": "2026-12-06T08:13:03.626265+00:00",
+      "elapsed_before_translation_s": 70.718,
+      "observed_development_rate_s_per_batch": 133.6,
+      "observed_rate_source": "(449.504 s session - 48.676 s before translation) / 3 development batches = 133.609 s/batch",
+      "projection_formula": "elapsed_before_translation_s + seconds_per_batch * planned_batches",
+      "projection_is_heuristic": true,
+      "budget_seconds": 840.0,
+      "projected_total_s": 337.918,
+      "requested_segments": 41,
+      "selected_segments": 41,
+      "excluded_segments": 0,
+      "batches": 2,
+      "max_batches": 55,
+      "max_batch_chars": 8000,
+      "covered_pages": [
+        1,
+        2,
+        3
+      ],
+      "excluded_page_ranges": [],
+      "excluded_seg_ids": [],
+      "priority_order": "title/abstract/conclusion > body > captions > tables > references"
+    },
+    "actual_batches": 2,
+    "max_output_tokens_any_validation_call": 8840,
+    "model_calls_end_events": 31,
+    "elapsed_s": 818.68,
+    "execution_condition": "Four development agents ran concurrently; wall time is not directly comparable with the sequential v4 calibration run.",
+    "truncation_observed": false,
+    "note": "Two batches and 41/41 segments completed without truncation. The projection is a heuristic; concurrent orchestration made actual session wall time substantially longer."
+  }
+}

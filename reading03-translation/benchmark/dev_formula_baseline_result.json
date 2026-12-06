@@ -1,0 +1,513 @@
+{
+  "case_id": "development-qbio-0507035-pages-1-2",
+  "status": "completed_with_uncertainty",
+  "status_reason": "已完成 PDF 物理第 1–2 页的独立抽取、分段和翻译。范围内仅出现独立编号公式 (1)；任务提及的 (2)–(4) 未在这两页出现，因此未补写或臆造，并已列入 uncertainty 和 manual_review_list。",
+  "sources": [
+    {
+      "source_id": "src-pdf",
+      "type": "pdf",
+      "path": "bohrium/benchmark/formula_noncs/q-bio-0507035.pdf",
+      "title": "A stochastic model for wound healing",
+      "authors": "Thomas Callaghan, Evgeniy Khain, Leonard M. Sander, and Robert M. Ziff",
+      "arxiv_id": "q-bio/0507035",
+      "pages_used": [1, 2]
+    }
+  ],
+  "translation_scope": {
+    "source_lang": "en",
+    "target_lang": "zh",
+    "pages": "1-2",
+    "pdf_page_numbering": "physical",
+    "include_captions": true,
+    "include_references": false,
+    "coverage": "标题、arXiv 页边标识、作者与单位、日期、摘要、正文、公式、第 2 页可见的项目符号项",
+    "boundary_note": "严格止于 PDF 第 2 页页底。该页的基本过程列表在页界处尚未结束，仅处理本页可见首项，未读取或翻译后续页面。",
+    "reference_note": "正文中的引文编号原样保留；未包含或翻译参考文献表。"
+  },
+  "segments": [
+    {
+      "seg_id": "p01-s001",
+      "page": 1,
+      "source_text": "arXiv:q-bio/0507035v1 [q-bio.CB] 22 Jul 2005",
+      "translation": "arXiv:q-bio/0507035v1 [q-bio.CB]，2005 年 7 月 22 日",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p01-s001-a",
+          "source": "arXiv:q-bio/0507035v1 [q-bio.CB] 22 Jul 2005",
+          "translation": "arXiv:q-bio/0507035v1 [q-bio.CB]，2005 年 7 月 22 日"
+        }
+      ]
+    },
+    {
+      "seg_id": "p01-s002",
+      "page": 1,
+      "source_text": "A stochastic model for wound healing",
+      "translation": "伤口愈合的随机模型",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p01-s002-a",
+          "source": "A stochastic model for wound healing",
+          "translation": "伤口愈合的随机模型"
+        }
+      ]
+    },
+    {
+      "seg_id": "p01-s003",
+      "page": 1,
+      "source_text": "Thomas Callaghan^1, Evgeniy Khain^2,3, Leonard M. Sander^2,3, and Robert M. Ziff^2,4",
+      "translation": "Thomas Callaghan^1、Evgeniy Khain^2,3、Leonard M. Sander^2,3 和 Robert M. Ziff^2,4",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p01-s003-a",
+          "source": "Thomas Callaghan^1, Evgeniy Khain^2,3, Leonard M. Sander^2,3, and Robert M. Ziff^2,4",
+          "translation": "Thomas Callaghan^1、Evgeniy Khain^2,3、Leonard M. Sander^2,3 和 Robert M. Ziff^2,4"
+        }
+      ]
+    },
+    {
+      "seg_id": "p01-s004",
+      "page": 1,
+      "source_text": "1 School of Mathematics, Georgia Institute of Technology\n2 Michigan Center for Theoretical Physics\n3 Department of Physics, University of Michigan\n4 Department of Chemical Engineering, University of Michigan",
+      "translation": "1 佐治亚理工学院数学学院\n2 密歇根理论物理中心\n3 密歇根大学物理系\n4 密歇根大学化学工程系",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p01-s004-a",
+          "source": "1 School of Mathematics, Georgia Institute of Technology",
+          "translation": "1 佐治亚理工学院数学学院"
+        },
+        {
+          "sentence_id": "p01-s004-b",
+          "source": "2 Michigan Center for Theoretical Physics",
+          "translation": "2 密歇根理论物理中心"
+        },
+        {
+          "sentence_id": "p01-s004-c",
+          "source": "3 Department of Physics, University of Michigan",
+          "translation": "3 密歇根大学物理系"
+        },
+        {
+          "sentence_id": "p01-s004-d",
+          "source": "4 Department of Chemical Engineering, University of Michigan",
+          "translation": "4 密歇根大学化学工程系"
+        }
+      ]
+    },
+    {
+      "seg_id": "p01-s005",
+      "page": 1,
+      "source_text": "October 30, 2018",
+      "translation": "2018 年 10 月 30 日",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p01-s005-a",
+          "source": "October 30, 2018",
+          "translation": "2018 年 10 月 30 日"
+        }
+      ]
+    },
+    {
+      "seg_id": "p01-s006",
+      "page": 1,
+      "source_text": "Abstract\nWe present a discrete stochastic model which represents many of the salient features of the biological process of wound healing. The model describes fronts of cells invading a wound. We have numerical results in one and two dimensions. In one dimension we can give analytic results for the front speed as a power series expansion in a parameter, p, that gives the relative size of proliferation and diffusion processes for the invading cells. In two dimensions the model becomes the Eden model for p ≈ 1. In both one and two dimensions for small p, front propagation for this model should approach that of the Fisher-Kolmogorov equation. However, as in other cases, this discrete model approaches Fisher-Kolmogorov behavior slowly.",
+      "translation": "摘要\n我们提出了一种离散随机模型，该模型呈现了伤口愈合这一生物过程的许多显著特征。该模型描述侵入伤口的细胞前沿。我们给出了一维和二维情况下的数值结果。在一维情况下，我们可以将前沿速度的解析结果表示为参数 p 的幂级数展开；该参数给出侵入细胞的增殖过程与扩散过程的相对大小。在二维情况下，当 p ≈ 1 时，该模型变为 Eden 模型。在一维和二维情况下，对于较小的 p，该模型的前沿传播都应趋近于 Fisher–Kolmogorov 方程所描述的传播。然而，与其他情形一样，该离散模型趋近 Fisher–Kolmogorov 行为的速度很慢。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p01-s006-a",
+          "source": "Abstract",
+          "translation": "摘要"
+        },
+        {
+          "sentence_id": "p01-s006-b",
+          "source": "We present a discrete stochastic model which represents many of the salient features of the biological process of wound healing.",
+          "translation": "我们提出了一种离散随机模型，该模型呈现了伤口愈合这一生物过程的许多显著特征。"
+        },
+        {
+          "sentence_id": "p01-s006-c",
+          "source": "The model describes fronts of cells invading a wound.",
+          "translation": "该模型描述侵入伤口的细胞前沿。"
+        },
+        {
+          "sentence_id": "p01-s006-d",
+          "source": "We have numerical results in one and two dimensions.",
+          "translation": "我们给出了一维和二维情况下的数值结果。"
+        },
+        {
+          "sentence_id": "p01-s006-e",
+          "source": "In one dimension we can give analytic results for the front speed as a power series expansion in a parameter, p, that gives the relative size of proliferation and diffusion processes for the invading cells.",
+          "translation": "在一维情况下，我们可以将前沿速度的解析结果表示为参数 p 的幂级数展开；该参数给出侵入细胞的增殖过程与扩散过程的相对大小。"
+        },
+        {
+          "sentence_id": "p01-s006-f",
+          "source": "In two dimensions the model becomes the Eden model for p ≈ 1.",
+          "translation": "在二维情况下，当 p ≈ 1 时，该模型变为 Eden 模型。"
+        },
+        {
+          "sentence_id": "p01-s006-g",
+          "source": "In both one and two dimensions for small p, front propagation for this model should approach that of the Fisher-Kolmogorov equation.",
+          "translation": "在一维和二维情况下，对于较小的 p，该模型的前沿传播都应趋近于 Fisher–Kolmogorov 方程所描述的传播。"
+        },
+        {
+          "sentence_id": "p01-s006-h",
+          "source": "However, as in other cases, this discrete model approaches Fisher-Kolmogorov behavior slowly.",
+          "translation": "然而，与其他情形一样，该离散模型趋近 Fisher–Kolmogorov 行为的速度很慢。"
+        }
+      ]
+    },
+    {
+      "seg_id": "p01-s007",
+      "page": 1,
+      "source_text": "1 Introduction",
+      "translation": "1 引言",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p01-s007-a",
+          "source": "1 Introduction",
+          "translation": "1 引言"
+        }
+      ]
+    },
+    {
+      "seg_id": "p01-s008",
+      "page": 1,
+      "source_text": "The biology of wound healing is fairly well understood [10]. A simplified version of the process may be given as follows: a layer of undamaged cells is usually quiescent, so that the birth rate of cells matches the death rate, and both are quite small. When a wound is suffered, there is a rapid signal the wakes the cells up – perhaps a pulse of ATP or a calcium wave. Cells at the edge of the wound become more mobile, and also enhance their proliferation rate. (Otherwise the healed layer would not have the right density.) A typical experiment to study this process consists in plating suitable cells (e.g. epithelial cells) on a substrate so that they form a confluent monolayer. Then a scratch is made in the layer, and the process of filling in the scratch is studied. For example, the speed of advance of the invading cells, v, is easily measured.",
+      "translation": "伤口愈合的生物学机制已得到相当充分的理解 [10]。该过程的一个简化版本可描述如下：一层未受损细胞通常处于静止状态，因此细胞出生率与死亡率相等，且两者都很小。当受到创伤时，一个快速信号会唤醒细胞——可能是 ATP 脉冲或钙波。伤口边缘的细胞变得更具迁移性，同时提高其增殖速率。（否则，愈合后的细胞层就不会具有正确的密度。）研究该过程的一项典型实验是，将合适的细胞（例如上皮细胞）铺板在基底上，使其形成汇合单层。随后在该细胞层上制造一道划痕，并研究划痕被填补的过程。例如，侵入细胞的前进速度 v 很容易测量。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p01-s008-a",
+          "source": "The biology of wound healing is fairly well understood [10].",
+          "translation": "伤口愈合的生物学机制已得到相当充分的理解 [10]。"
+        },
+        {
+          "sentence_id": "p01-s008-b",
+          "source": "A simplified version of the process may be given as follows: a layer of undamaged cells is usually quiescent, so that the birth rate of cells matches the death rate, and both are quite small.",
+          "translation": "该过程的一个简化版本可描述如下：一层未受损细胞通常处于静止状态，因此细胞出生率与死亡率相等，且两者都很小。"
+        },
+        {
+          "sentence_id": "p01-s008-c",
+          "source": "When a wound is suffered, there is a rapid signal the wakes the cells up – perhaps a pulse of ATP or a calcium wave.",
+          "translation": "当受到创伤时，一个快速信号会唤醒细胞——可能是 ATP 脉冲或钙波。"
+        },
+        {
+          "sentence_id": "p01-s008-d",
+          "source": "Cells at the edge of the wound become more mobile, and also enhance their proliferation rate.",
+          "translation": "伤口边缘的细胞变得更具迁移性，同时提高其增殖速率。"
+        },
+        {
+          "sentence_id": "p01-s008-e",
+          "source": "(Otherwise the healed layer would not have the right density.)",
+          "translation": "（否则，愈合后的细胞层就不会具有正确的密度。）"
+        },
+        {
+          "sentence_id": "p01-s008-f",
+          "source": "A typical experiment to study this process consists in plating suitable cells (e.g. epithelial cells) on a substrate so that they form a confluent monolayer.",
+          "translation": "研究该过程的一项典型实验是，将合适的细胞（例如上皮细胞）铺板在基底上，使其形成汇合单层。"
+        },
+        {
+          "sentence_id": "p01-s008-g",
+          "source": "Then a scratch is made in the layer, and the process of filling in the scratch is studied.",
+          "translation": "随后在该细胞层上制造一道划痕，并研究划痕被填补的过程。"
+        },
+        {
+          "sentence_id": "p01-s008-h",
+          "source": "For example, the speed of advance of the invading cells, v, is easily measured.",
+          "translation": "例如，侵入细胞的前进速度 v 很容易测量。"
+        }
+      ]
+    },
+    {
+      "seg_id": "p02-s001",
+      "page": 2,
+      "source_text": "There have been many modeling studies of wound healing [12, 13, 8, 14]. In many cases ([14] is an exception) the process is studied using some variant of the Fisher-Kolmogorov (FK) equation [4, 7]. This is an obvious model to use. It builds in diffusion with diffusion constant D and proliferation with growth rate k (related to inverse doubling time). It also shuts off growth for the confluent layer at density c_o.",
+      "translation": "已有许多关于伤口愈合的建模研究 [12, 13, 8, 14]。在许多情形中（[14] 是一个例外），人们使用 Fisher–Kolmogorov 方程（FK 方程）的某种变体来研究该过程 [4, 7]。这是一个显而易见的模型选择。该模型包含扩散常数为 D 的扩散，以及生长速率为 k 的增殖（k 与倍增时间的倒数有关）。它还会使密度为 c_o 的汇合细胞层停止生长。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p02-s001-a",
+          "source": "There have been many modeling studies of wound healing [12, 13, 8, 14].",
+          "translation": "已有许多关于伤口愈合的建模研究 [12, 13, 8, 14]。"
+        },
+        {
+          "sentence_id": "p02-s001-b",
+          "source": "In many cases ([14] is an exception) the process is studied using some variant of the Fisher-Kolmogorov (FK) equation [4, 7].",
+          "translation": "在许多情形中（[14] 是一个例外），人们使用 Fisher–Kolmogorov 方程（FK 方程）的某种变体来研究该过程 [4, 7]。"
+        },
+        {
+          "sentence_id": "p02-s001-c",
+          "source": "This is an obvious model to use.",
+          "translation": "这是一个显而易见的模型选择。"
+        },
+        {
+          "sentence_id": "p02-s001-d",
+          "source": "It builds in diffusion with diffusion constant D and proliferation with growth rate k (related to inverse doubling time).",
+          "translation": "该模型包含扩散常数为 D 的扩散，以及生长速率为 k 的增殖（k 与倍增时间的倒数有关）。"
+        },
+        {
+          "sentence_id": "p02-s001-e",
+          "source": "It also shuts off growth for the confluent layer at density c_o.",
+          "translation": "它还会使密度为 c_o 的汇合细胞层停止生长。"
+        }
+      ]
+    },
+    {
+      "seg_id": "p02-s002",
+      "page": 2,
+      "source_text": "∂c/∂t = D∇²c + kc(1 − c/c_o)    (1)",
+      "translation": "∂c/∂t = D∇²c + kc(1 − c/c_o)    (1)",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p02-s002-a",
+          "source": "∂c/∂t = D∇²c + kc(1 − c/c_o)    (1)",
+          "translation": "∂c/∂t = D∇²c + kc(1 − c/c_o)    (1)"
+        }
+      ]
+    },
+    {
+      "seg_id": "p02-s003",
+      "page": 2,
+      "source_text": "The justification for using a continuum equation for a cellular process relies on the common experience that coarse-graining is reasonable for dynamic processes involving a large number of agents. In this particular case, we expect that the FK equation should be useful if the characteristic length of the pattern predicted by Eq. (1) is much larger that the size of a cell.",
+      "translation": "对于细胞过程使用连续方程，其合理性依据是一种普遍经验：对于涉及大量个体的动力学过程，粗粒化是合理的。在这一特定情形中，我们预计，如果式 (1) 所预测图样的特征长度远大于一个细胞的尺寸，FK 方程应当是有用的。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p02-s003-a",
+          "source": "The justification for using a continuum equation for a cellular process relies on the common experience that coarse-graining is reasonable for dynamic processes involving a large number of agents.",
+          "translation": "对于细胞过程使用连续方程，其合理性依据是一种普遍经验：对于涉及大量个体的动力学过程，粗粒化是合理的。"
+        },
+        {
+          "sentence_id": "p02-s003-b",
+          "source": "In this particular case, we expect that the FK equation should be useful if the characteristic length of the pattern predicted by Eq. (1) is much larger that the size of a cell.",
+          "translation": "在这一特定情形中，我们预计，如果式 (1) 所预测图样的特征长度远大于一个细胞的尺寸，FK 方程应当是有用的。"
+        }
+      ]
+    },
+    {
+      "seg_id": "p02-s004",
+      "page": 2,
+      "source_text": "However, it is well known [2, 6, 9] that coarse-graining the FK equation has many pitfalls even in this limit, and that the transition to the continuum limit is often very slow. This motivates the present investigation: we present a discrete stochastic model for wound healing, and study it in various limiting regimes. It is quite similar to a model previously introduced and studied for flame-front propagation [1, 5]. Thus, our results and methods should be of interest beyond the explicit biological context. We will give new numerical and analytical results, and show how, in one and two dimensions, our model aproaches the FK limit. We will show that in the biologically relevant regime there are corrections to FK due to discreteness.",
+      "translation": "然而，众所周知 [2, 6, 9]，即使在这一极限下，对 FK 方程进行粗粒化仍有许多陷阱，而且向连续极限的转变往往非常缓慢。这促成了本项研究：我们提出一种用于伤口愈合的离散随机模型，并研究其在各种极限区域中的行为。它与此前为火焰前沿传播提出并研究的一个模型十分相似 [1, 5]。因此，我们的结果和方法在明确的生物学背景之外也应具有研究价值。我们将给出新的数值和解析结果，并展示我们的模型在一维和二维情况下如何趋近 FK 极限。我们还将表明，在与生物学相关的区域中，离散性会导致对 FK 的修正。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p02-s004-a",
+          "source": "However, it is well known [2, 6, 9] that coarse-graining the FK equation has many pitfalls even in this limit, and that the transition to the continuum limit is often very slow.",
+          "translation": "然而，众所周知 [2, 6, 9]，即使在这一极限下，对 FK 方程进行粗粒化仍有许多陷阱，而且向连续极限的转变往往非常缓慢。"
+        },
+        {
+          "sentence_id": "p02-s004-b",
+          "source": "This motivates the present investigation: we present a discrete stochastic model for wound healing, and study it in various limiting regimes.",
+          "translation": "这促成了本项研究：我们提出一种用于伤口愈合的离散随机模型，并研究其在各种极限区域中的行为。"
+        },
+        {
+          "sentence_id": "p02-s004-c",
+          "source": "It is quite similar to a model previously introduced and studied for flame-front propagation [1, 5].",
+          "translation": "它与此前为火焰前沿传播提出并研究的一个模型十分相似 [1, 5]。"
+        },
+        {
+          "sentence_id": "p02-s004-d",
+          "source": "Thus, our results and methods should be of interest beyond the explicit biological context.",
+          "translation": "因此，我们的结果和方法在明确的生物学背景之外也应具有研究价值。"
+        },
+        {
+          "sentence_id": "p02-s004-e",
+          "source": "We will give new numerical and analytical results, and show how, in one and two dimensions, our model aproaches the FK limit.",
+          "translation": "我们将给出新的数值和解析结果，并展示我们的模型在一维和二维情况下如何趋近 FK 极限。"
+        },
+        {
+          "sentence_id": "p02-s004-f",
+          "source": "We will show that in the biologically relevant regime there are corrections to FK due to discreteness.",
+          "translation": "我们还将表明，在与生物学相关的区域中，离散性会导致对 FK 的修正。"
+        }
+      ]
+    },
+    {
+      "seg_id": "p02-s005",
+      "page": 2,
+      "source_text": "2 Formulation of the model and known properties",
+      "translation": "2 模型的构建与已知性质",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p02-s005-a",
+          "source": "2 Formulation of the model and known properties",
+          "translation": "2 模型的构建与已知性质"
+        }
+      ]
+    },
+    {
+      "seg_id": "p02-s006",
+      "page": 2,
+      "source_text": "Consider a set of sites that form a linear or square lattice, corresponding to one or two dimensional ‘tissues’. We allow each site to be occupied by zero or one cells. Our initial configuration is an occupied half space: if i labels the x coordinates of the sites, then we have all sites with i ≤ 0 occupied. The dynamical rules are as follows: we choose a parameter p which specifies the proliferation rate of the cells. Then at any time step we choose a cell at random, and an adjacent site at random as a target for diffusion or proliferation. E.g., in 1d if we choose a cell at site i, we also pick site i+1 or i−1 as a target. If the target site is empty, with probability p we put a new cell at the target, and with probability q = 1 − p we move the chosen cell to the target. If the target site is filled, we do nothing.",
+      "translation": "考虑一组构成线性晶格或方形晶格的位点，分别对应一维或二维的“组织”。我们允许每个位点由零个或一个细胞占据。初始构型是一个被占据的半空间：如果 i 标记位点的 x 坐标，那么所有满足 i ≤ 0 的位点均被占据。动力学规则如下：我们选取参数 p 来指定细胞的增殖速率。随后，在任意时间步，我们随机选择一个细胞，并随机选择一个相邻位点作为扩散或增殖的目标。例如，在一维（1d）情况下，如果选择了位点 i 处的细胞，我们还选取位点 i+1 或 i−1 作为目标。如果目标位点为空，我们以概率 p 在目标处放置一个新细胞，并以概率 q = 1 − p 将所选细胞移动到目标处。如果目标位点已被占据，则不执行任何操作。",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p02-s006-a",
+          "source": "Consider a set of sites that form a linear or square lattice, corresponding to one or two dimensional ‘tissues’.",
+          "translation": "考虑一组构成线性晶格或方形晶格的位点，分别对应一维或二维的“组织”。"
+        },
+        {
+          "sentence_id": "p02-s006-b",
+          "source": "We allow each site to be occupied by zero or one cells.",
+          "translation": "我们允许每个位点由零个或一个细胞占据。"
+        },
+        {
+          "sentence_id": "p02-s006-c",
+          "source": "Our initial configuration is an occupied half space: if i labels the x coordinates of the sites, then we have all sites with i ≤ 0 occupied.",
+          "translation": "初始构型是一个被占据的半空间：如果 i 标记位点的 x 坐标，那么所有满足 i ≤ 0 的位点均被占据。"
+        },
+        {
+          "sentence_id": "p02-s006-d",
+          "source": "The dynamical rules are as follows: we choose a parameter p which specifies the proliferation rate of the cells.",
+          "translation": "动力学规则如下：我们选取参数 p 来指定细胞的增殖速率。"
+        },
+        {
+          "sentence_id": "p02-s006-e",
+          "source": "Then at any time step we choose a cell at random, and an adjacent site at random as a target for diffusion or proliferation.",
+          "translation": "随后，在任意时间步，我们随机选择一个细胞，并随机选择一个相邻位点作为扩散或增殖的目标。"
+        },
+        {
+          "sentence_id": "p02-s006-f",
+          "source": "E.g., in 1d if we choose a cell at site i, we also pick site i+1 or i−1 as a target.",
+          "translation": "例如，在一维（1d）情况下，如果选择了位点 i 处的细胞，我们还选取位点 i+1 或 i−1 作为目标。"
+        },
+        {
+          "sentence_id": "p02-s006-g",
+          "source": "If the target site is empty, with probability p we put a new cell at the target, and with probability q = 1 − p we move the chosen cell to the target.",
+          "translation": "如果目标位点为空，我们以概率 p 在目标处放置一个新细胞，并以概率 q = 1 − p 将所选细胞移动到目标处。"
+        },
+        {
+          "sentence_id": "p02-s006-h",
+          "source": "If the target site is filled, we do nothing.",
+          "translation": "如果目标位点已被占据，则不执行任何操作。"
+        }
+      ]
+    },
+    {
+      "seg_id": "p02-s007",
+      "page": 2,
+      "source_text": "These are examples of the elementary processes allowed:\n• (...1111000...) → (...1111100...); probability p",
+      "translation": "以下是允许的基本过程示例：\n• (...1111000...) → (...1111100...)；概率为 p",
+      "sentence_alignment": [
+        {
+          "sentence_id": "p02-s007-a",
+          "source": "These are examples of the elementary processes allowed:",
+          "translation": "以下是允许的基本过程示例："
+        },
+        {
+          "sentence_id": "p02-s007-b",
+          "source": "• (...1111000...) → (...1111100...); probability p",
+          "translation": "• (...1111000...) → (...1111100...)；概率为 p"
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {"term_id": "bio001", "source": "wound healing", "target": "伤口愈合"},
+    {"term_id": "bio002", "source": "discrete stochastic model", "target": "离散随机模型"},
+    {"term_id": "bio003", "source": "Fisher-Kolmogorov equation", "target": "Fisher–Kolmogorov 方程"},
+    {"term_id": "bio004", "source": "diffusion constant", "target": "扩散常数"},
+    {"term_id": "bio005", "source": "proliferation rate", "target": "增殖速率"}
+  ],
+  "captions": [],
+  "formulas": [
+    {
+      "formula_id": "p02-eq001",
+      "number": "(1)",
+      "page": 2,
+      "seg_id": "p02-s002",
+      "location": "第 2 页首个正文段之后、以“The justification for using a continuum equation...”开头的段落之前",
+      "source_text": "∂c/∂t = D∇²c + kc(1 − c/c_o)    (1)",
+      "translation": "∂c/∂t = D∇²c + kc(1 − c/c_o)    (1)",
+      "normalized_math": "\\frac{\\partial c}{\\partial t} = D\\nabla^2 c + kc(1 - c/c_o)",
+      "variables": ["c", "t", "D", "k", "c_o"],
+      "extraction_status": "clear_and_verified"
+    },
+    {
+      "formula_id": "p02-transition001",
+      "number": null,
+      "page": 2,
+      "seg_id": "p02-s007",
+      "location": "第 2 页页底首个且本页唯一可见的项目符号项",
+      "source_text": "(...1111000...) → (...1111100...); probability p",
+      "translation": "(...1111000...) → (...1111100...)；概率为 p",
+      "variables": ["p"],
+      "extraction_status": "clear_and_verified"
+    }
+  ],
+  "references": [],
+  "verification": {
+    "scope_complete_for_visible_pages_1_2": true,
+    "pages_translated": [1, 2],
+    "segment_count": 15,
+    "all_segments_have_seg_id_page_source_text_translation_sentence_alignment": true,
+    "seg_ids_unique_and_stable": true,
+    "sentence_alignment_complete": true,
+    "locked_glossary_count": 5,
+    "locked_glossary_preserved_exactly": true,
+    "locked_targets_present_in_translation": {
+      "伤口愈合": true,
+      "离散随机模型": true,
+      "Fisher–Kolmogorov 方程": true,
+      "扩散常数": true,
+      "增殖速率": true
+    },
+    "independent_equation_numbers_requested_by_task": ["(1)", "(2)", "(3)", "(4)"],
+    "independent_equation_numbers_present_in_pages_1_2": ["(1)"],
+    "independent_equation_numbers_not_present_in_pages_1_2": ["(2)", "(3)", "(4)"],
+    "unnumbered_state_transition_count": 1,
+    "equation_1_content_and_number_preserved": true,
+    "numbers_variables_subscripts_and_relations_checked": true,
+    "no_unclear_formula_invented": true,
+    "captions_found_in_pages_1_2": 0,
+    "references_included_or_translated": false,
+    "manual_review_required": true
+  },
+  "manual_review_list": [
+    {
+      "review_id": "mr-001",
+      "type": "formula_numbering_scope_mismatch",
+      "pages": [1, 2],
+      "expected_numbers": ["(1)", "(2)", "(3)", "(4)"],
+      "observed_numbers": ["(1)"],
+      "details": "PDF 第 1–2 页仅有独立编号公式 (1)。未为 (2)–(4) 创建虚假定位或内容；如任务必须覆盖这些公式，需要调整页码范围后另行核对。"
+    },
+    {
+      "review_id": "mr-002",
+      "type": "page_boundary",
+      "page": 2,
+      "seg_id": "p02-s007",
+      "details": "基本过程项目符号列表在第 2 页页底尚未结束；当前结果只含本页可见首项，未越界补全。"
+    }
+  ],
+  "uncertainty": [
+    {
+      "uncertainty_id": "u-001",
+      "kind": "formula_absence_not_extraction_guess",
+      "pages": [1, 2],
+      "details": "任务文字要求核对 (1)–(4)，但指定两页中只能确认 (1)。这不是对 (2)–(4) 内容的猜测；三者未出现在当前页码范围内，故没有伪造公式、编号定位或译文。"
+    },
+    {
+      "uncertainty_id": "u-002",
+      "kind": "source_typography",
+      "pages": [1, 2],
+      "details": "原文保留四处可疑排印：第 1 页日期为 October 30, 2018（页边 arXiv 标识为 22 Jul 2005）；第 1 页有“the wakes the cells up”；第 2 页有“much larger that”和“aproaches”。source_text 均照录，译文按明显语义分别理解为唤醒、than、approaches，日期不擅改。"
+    }
+  ],
+  "change_records": [
+    {
+      "record_id": "cr-001",
+      "type": "independent_extraction_and_segmentation",
+      "details": "仅依据指定 PDF 的第 1–2 页重新抽取；合并跨行断词（如 diffu-sion、prolifer-ation、vari-ant、contin-uum、prop-erties），保留原始措辞、引文编号、变量和页界。"
+    },
+    {
+      "record_id": "cr-002",
+      "type": "locked_glossary_application",
+      "details": "完整沿用 case 的 5 个锁定术语及给定中文，不另建同义译名。"
+    },
+    {
+      "record_id": "cr-003",
+      "type": "formula_preservation",
+      "details": "公式 (1) 保留 ∂c/∂t、D∇²c、kc(1 − c/c_o)、下标 c_o 和编号；另保留第 2 页页底无编号状态转移及其概率 p。未生成 (2)–(4)。"
+    },
+    {
+      "record_id": "cr-004",
+      "type": "translation_normalization",
+      "details": "仅将明显英文排印错误按上下文译出，未修改 source_text；作者姓名保持原文，机构名与日期译为中文，作者和单位编号保持不变。"
+    }
+  ]
+}

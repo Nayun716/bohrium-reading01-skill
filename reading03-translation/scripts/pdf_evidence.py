@@ -95,6 +95,15 @@ def command_version(command: str | None, args: list[str] | None = None) -> str |
         return None
 
 
+def portable_tool_path(command: str | None) -> str | None:
+    """Retain a useful tool identifier without exposing machine-specific directories."""
+    if not command:
+        return None
+    name = Path(command).name
+    stem = Path(name).stem
+    return f"<{stem}>/{name}"
+
+
 def environment_info() -> dict[str, Any]:
     packages = {}
     for name in ("pymupdf", "pypdf", "pdfplumber", "Pillow", "pytesseract"):
@@ -106,9 +115,9 @@ def environment_info() -> dict[str, Any]:
         "python": sys.version.split()[0],
         "platform": sys.platform,
         "packages": packages,
-        "pdftotext": {"path": shutil.which("pdftotext"), "version": command_version(shutil.which("pdftotext"), ["-v"])},
-        "pdftoppm": {"path": shutil.which("pdftoppm"), "version": command_version(shutil.which("pdftoppm"), ["-v"])},
-        "tesseract": {"path": shutil.which("tesseract"), "version": command_version(shutil.which("tesseract"))},
+        "pdftotext": {"path": portable_tool_path(shutil.which("pdftotext")), "version": command_version(shutil.which("pdftotext"), ["-v"])},
+        "pdftoppm": {"path": portable_tool_path(shutil.which("pdftoppm")), "version": command_version(shutil.which("pdftoppm"), ["-v"])},
+        "tesseract": {"path": portable_tool_path(shutil.which("tesseract")), "version": command_version(shutil.which("tesseract"))},
     }
 
 
@@ -1027,8 +1036,8 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
                     check_deadline(deadline)
                     pages.append(extract_fitz_page(doc[index], index + 1, deadline))
                     result["input"]["processed_pages"] = base_processed + len(pages)
-                    result["input"]["current_pdf"] = str(pdf_path)
-                    result["document"] = {"status": "extracting", "source_pdf": str(pdf_path),
+                    result["input"]["current_pdf"] = pdf_path.name
+                    result["document"] = {"status": "extracting", "source_pdf": pdf_path.name,
                                           "page_count": len(pages), "pages": pages}
                     partial_path = output / f"document_{stem}.partial.json"
                     write_json(partial_path, result["document"])
@@ -1052,7 +1061,7 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
     check_deadline(deadline)
     order_pages(pages)
     preliminary = classify_document(pages)
-    preliminary.update({"source_pdf": str(pdf_path), "page_count": len(pages),
+    preliminary.update({"source_pdf": pdf_path.name, "page_count": len(pages),
                         "status": "text_extracted_ocr_pending"})
     write_document_artifacts(preliminary, prefix)
     result["document"] = preliminary
@@ -1096,7 +1105,7 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
                 continue
             add_ocr_blocks(page, blocks, source, image_path)
             ocr_pages.append(page["page"])
-            result["document"] = {"status": "ocr_in_progress", "source_pdf": str(pdf_path),
+            result["document"] = {"status": "ocr_in_progress", "source_pdf": pdf_path.name,
                                   "page_count": len(pages), "pages": pages}
             ocr_checkpoint = output / f"document_{stem}.ocr.partial.json"
             write_json(ocr_checkpoint, result["document"])
@@ -1127,11 +1136,11 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
         rendered, renderer = render_page(pdf_path, page_number, preview, dpi=130,
                                          timeout=remaining_seconds(deadline, 120))
         if rendered:
-            document["rendered_previews"].append({"page": page_number, "path": str(preview), "renderer": renderer})
+            document["rendered_previews"].append({"page": page_number, "path": preview.name, "renderer": renderer})
         else:
             add_uncertainty(result, f"Page {page_number} preview", "Rendering failed; inspect the PDF with the declared pdf-render tool.", page=page_number)
     document["diagnostics"] = document_diagnostics(document)
-    document.update({"source_pdf": str(pdf_path), "page_count": len(pages),
+    document.update({"source_pdf": pdf_path.name, "page_count": len(pages),
                      "has_text_layer": any(any(b["kind"] == TEXT and b.get("source_tool") in {"pymupdf", "pdftotext-bbox"} for b in p["blocks"]) for p in pages),
                      "encrypted": encrypted, "scanned_pages": ocr_pages,
                      "created_at": utc_now()})
@@ -1173,8 +1182,8 @@ def main() -> int:
     write_json(output / "run_manifest.json", manifest)
     try:
         pdfs = discover_pdfs(case, Path(args.input_root))
-        result["input"] = {"pdf_paths": [str(path) for path in pdfs], "case_path": str(args.case),
-                           "task_path": str(args.task), "pages": 0, "processed_pages": 0,
+        result["input"] = {"pdf_paths": [path.name for path in pdfs], "case_path": Path(args.case).name,
+                           "task_path": Path(args.task).name, "pages": 0, "processed_pages": 0,
                            "has_text_layer": False, "encrypted": False, "scanned": False}
         result["partial_artifacts"] = []
         add_change(result, "environment_probe", "Recorded actual Python, PDF and OCR tool availability in run_manifest.json.")
@@ -1191,20 +1200,20 @@ def main() -> int:
                 document, prefix = process_pdf(pdf, output, work, args.ocr_dir, result,
                                                result_path, deadline, stems[pdf], allow_flat_ocr=len(pdfs) == 1)
                 documents.append(document)
-                manifest["documents"].append({"pdf": str(pdf), "artifact": prefix.with_suffix(".json").name,
+                manifest["documents"].append({"pdf": pdf.name, "artifact": prefix.with_suffix(".json").name,
                                               "pages": document["page_count"], "status": "extracted",
                                               "elapsed_s": round(time.monotonic() - document_started, 3)})
                 add_change(result, "pdf_extraction", f"Extracted {document['page_count']} pages from {pdf.name} into {prefix.with_suffix('.json').name}.")
                 for page in document["pages"]:
                     body = [b for b in page["blocks"] if b["kind"] in {TEXT, "table"}]
                     located = body[0] if body else None
-                    result["sources"].append({"artifact": prefix.with_suffix(".json").name, "source_path": str(pdf),
+                    result["sources"].append({"artifact": prefix.with_suffix(".json").name, "source_path": pdf.name,
                         "page": page["page"], "block_id": located["block_id"] if located else None,
                         "bbox": located["bbox"] if located and located.get("bbox") else [0, 0, page["width"], page["height"]],
                         "source_tool": located["source_tool"] if located else page["source_tool"]})
             except (DeadlineExceeded, subprocess.TimeoutExpired) as exc:
                 deadline_hit = True
-                manifest["documents"].append({"pdf": str(pdf), "status": "partial", "reason": str(exc),
+                manifest["documents"].append({"pdf": pdf.name, "status": "partial", "reason": str(exc),
                                               "elapsed_s": round(time.monotonic() - document_started, 3)})
                 add_uncertainty(result, f"Time budget while processing {pdf.name}", str(exc))
                 add_change(result, "deadline_checkpoint", f"Preserved the latest page checkpoint for {pdf.name}; no complete document was claimed.")
@@ -1212,12 +1221,12 @@ def main() -> int:
                 break
             except PermissionError as exc:
                 result["input"]["encrypted"] = True
-                manifest["documents"].append({"pdf": str(pdf), "status": "refused", "reason": str(exc),
+                manifest["documents"].append({"pdf": pdf.name, "status": "refused", "reason": str(exc),
                                               "elapsed_s": round(time.monotonic() - document_started, 3)})
                 add_uncertainty(result, pdf.name, str(exc))
                 add_change(result, "encrypted_pdf", f"Refused password-protected input {pdf.name}; no password was available.")
             except Exception as exc:
-                manifest["documents"].append({"pdf": str(pdf), "status": "failed", "reason": f"{type(exc).__name__}: {exc}",
+                manifest["documents"].append({"pdf": pdf.name, "status": "failed", "reason": f"{type(exc).__name__}: {exc}",
                                               "elapsed_s": round(time.monotonic() - document_started, 3)})
                 add_uncertainty(result, pdf.name, f"Extraction failed: {type(exc).__name__}: {exc}")
                 add_change(result, "extraction_failure", f"{pdf.name}: {type(exc).__name__}: {exc}")
