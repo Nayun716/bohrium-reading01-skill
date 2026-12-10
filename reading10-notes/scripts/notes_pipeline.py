@@ -385,6 +385,7 @@ def plan_batches(sections: list[dict[str, Any]], max_chars: int, max_response_to
             "chunks": chunks_in_batch,
             "response_schema": {
                 "batch_id": "repeat this batch id",
+                "length_guidance": "One response per batch; keep each section concise (normally 150-300 Chinese characters across nonempty prose fields), do not repeat source text or spawn per-section requests. Use compact L2 anchors (anchor_id/artifact/level only) for qualitative summaries; add compact L1 quotes only for numbers, citations, formulas, figures/tables, and key findings. Never copy page, bbox, section_id, or source_tool into a response anchor; merge restores the indexed geometry.",
                 "section_notes": [{"section_id": "source section id", "title": "exact original title",
                                    "title_zh": "Chinese translation", "purpose": "", "method": "",
                                    "result": "", "conclusion": "", "transition": "relation to next source section",
@@ -915,20 +916,98 @@ def merge_knowledge(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], 
     return merged, conflicts
 
 
+def anchor_markdown(anchor: dict[str, Any],
+                    source_index: dict[tuple[str | None, Any], list[dict[str, Any]]] | None = None) -> list[str]:
+    if source_index and anchor.get("anchor_id"):
+        candidates = source_index.get((anchor.get("artifact"), anchor.get("anchor_id")), [])
+        if not candidates:
+            candidates = source_index.get((None, anchor.get("anchor_id")), [])
+        if len(candidates) == 1:
+            hydrated = deepcopy(candidates[0])
+            hydrated.update(anchor)
+            anchor = hydrated
+    locator = " · ".join(str(value) for value in (
+        anchor.get("level"), f"p.{anchor.get('page')}" if anchor.get("page") is not None else "",
+        anchor.get("block_id"), anchor.get("anchor_id")) if value not in (None, ""))
+    lines = [f"  - 证据：{locator or anchor.get('artifact', 'unlocated')}"]
+    if anchor.get("quote"):
+        lines.extend(f"    > {line}" for line in str(anchor["quote"]).strip().splitlines())
+    return lines
+
+
+def card_item_text(field: str, item: dict[str, Any]) -> str:
+    if field == "research_question":
+        return str(item.get("text") or item.get("summary") or "")
+    if field == "data":
+        return "；".join(str(value) for value in (item.get("name"), item.get("description"),
+                                                f"规模：{item['size']}" if item.get("size") is not None else "") if value not in (None, ""))
+    if field == "method":
+        conditions = item.get("conditions", [])
+        condition_text = "；".join(map(str, conditions)) if isinstance(conditions, list) else str(conditions)
+        return "；".join(value for value in (str(item.get("name") or ""), f"条件：{condition_text}" if condition_text else "") if value)
+    if field == "findings":
+        return "；".join(str(value) for value in (item.get("id"), item.get("claim"),
+                                                f"证据：{item.get('evidence')}" if item.get("evidence") else "",
+                                                f"强度：{item.get('strength')}" if item.get("strength") else "") if value not in (None, ""))
+    if field == "preconditions":
+        return "；".join(str(value) for value in (item.get("text"), f"类型：{item.get('type')}" if item.get("type") else "",
+                                                f"适用于：{item.get('applies_to')}" if item.get("applies_to") else "") if value not in (None, ""))
+    return str(item.get("text") or item.get("summary") or item.get("description") or "")
+
+
 def notes_markdown(result: dict[str, Any]) -> str:
-    lines = ["# 文献结构化笔记", "", "> 本文件由当前案例证据与 Agent 响应生成；语义与图表仍须按 `manual_review.md` 复核。", ""]
+    source_index = defaultdict(list)
+    for source in result.get("sources", []):
+        if isinstance(source, dict) and source.get("anchor_id"):
+            source_index[(source.get("artifact"), source.get("anchor_id"))].append(source)
+            if source.get("artifact") is not None:
+                source_index[(None, source.get("anchor_id"))].append(source)
+    lines = ["# 文献结构化笔记", "", "> 本文件由当前案例证据与 Agent 响应生成；语义与图表仍须按 `manual_review.md` 复核。", "",
+             "## 论文卡片", ""]
+    card_labels = {"research_question": "研究问题", "data": "数据与样本", "method": "方法",
+                   "findings": "主要发现", "limitations": "局限", "preconditions": "结论与方法的前提条件"}
+    card = result.get("paper_card", {})
+    for field, label in card_labels.items():
+        lines.extend([f"### {label}", ""])
+        items = card_field_items(card, field)
+        if not items:
+            note = card.get("field_notes", {}).get(field, "未形成条目；详见 result.json。") if isinstance(card, dict) else ""
+            lines.extend([f"- {note}", ""])
+            continue
+        for item in items:
+            lines.append(f"- {card_item_text(field, item)}")
+            for anchor in item.get("anchors", []):
+                if isinstance(anchor, dict):
+                    lines.extend(anchor_markdown(anchor, source_index))
+        lines.append("")
+    lines.extend(["## 按原文章节排列的笔记", ""])
     for note in result.get("section_notes", []):
         heading = " ".join(str(value) for value in (note.get("number"), note.get("title")) if value)
-        lines.extend([f"## {heading or note.get('section_id', 'Untitled section')}", "",
+        lines.extend([f"### {heading or note.get('section_id', 'Untitled section')}", "",
                       f"- 中文标题：{note.get('title_zh', '')}", f"- 目的：{note.get('purpose', '')}",
                       f"- 方法：{note.get('method', '')}", f"- 结果：{note.get('result', '')}",
-                      f"- 结论：{note.get('conclusion', '')}", f"- 与下一节的承接：{note.get('transition', '')}",
-                      f"- 锚点：{', '.join(str(a.get('anchor_id')) for a in note.get('anchors', []) if isinstance(a, dict))}", ""])
+                      f"- 结论：{note.get('conclusion', '')}", f"- 与下一节的承接：{note.get('transition', '')}"])
+        for anchor in note.get("anchors", []):
+            if isinstance(anchor, dict):
+                lines.extend(anchor_markdown(anchor, source_index))
+        lines.append("")
     lines.extend(["## 可检索知识点", ""])
     for item in result.get("knowledge_points", []):
         lines.extend([f"### {item.get('id', '')} {item.get('term', '')}", "",
                       f"- 别名：{', '.join(item.get('aliases', []))}", f"- 类型：{item.get('type', '')}",
-                      f"- 定义：{item.get('definition', '')}", ""])
+                      f"- 定义：{item.get('definition', '')}"])
+        for anchor in item.get("anchors", []):
+            if isinstance(anchor, dict):
+                lines.extend(anchor_markdown(anchor, source_index))
+        lines.append("")
+    if result.get("conflicts"):
+        lines.extend(["## 材料冲突与候选冲突", ""])
+        for item in result["conflicts"]:
+            lines.append(f"- {item.get('id', 'conflict')}：{item.get('description', '')}")
+            for anchor in item.get("anchors", []) or item.get("positions", []):
+                if isinstance(anchor, dict):
+                    lines.extend(anchor_markdown(anchor, source_index))
+        lines.append("")
     return "\n".join(lines) + "\n"
 
 
@@ -943,6 +1022,74 @@ def manual_markdown(verification: dict[str, Any]) -> str:
     lines.extend(["", "## 警告", ""])
     lines.extend([f"- {item}" for item in verification["warnings"]] or ["- 无。"])
     return "\n".join(lines) + "\n"
+
+
+def informational_uncertainty(item: dict[str, Any]) -> bool:
+    """Separate disclosed representation warnings from actual incomplete delivery."""
+    what = str(item.get("what", ""))
+    why = str(item.get("why", ""))
+    return bool(
+        what in {"Formula representation", "Document title", "Section segmentation"}
+        or re.match(r"^Table analysis on page \d+$", what)
+        or re.match(r"^Page \d+ preview$", what)
+        or (re.match(r"^Page \d+ has no text$", what) and "No text or image content was detected" in why)
+        or "PyMuPDF failed; trying pdftotext:" in why
+    )
+
+
+def apply_completion_review(verification: dict[str, Any], result: dict[str, Any],
+                            notes_work: Path, output: Path) -> None:
+    """Require evidence-backed resolution for coverage/OCR/order blockers only."""
+    resolution_path = notes_work / "review_resolutions.json"
+    resolutions = items_value(load_json(resolution_path)) if resolution_path.exists() else []
+    anchor_path = notes_work / "anchors.json"
+    anchor_ids = {item.get("anchor_id") for item in load_json(anchor_path).get("anchors", [])} if anchor_path.exists() else set()
+
+    def matches(item: dict[str, Any], resolution: dict[str, Any]) -> bool:
+        return (resolution.get("status") == "resolved"
+                and resolution.get("what") == item.get("what")
+                and bool(str(resolution.get("detail", "")).strip())
+                and all(key not in resolution or resolution.get(key) == item.get(key)
+                        for key in ("page", "block_id")))
+
+    def evidence_valid(resolution: dict[str, Any]) -> bool:
+        evidence = resolution.get("evidence", [])
+        if not isinstance(evidence, list) or not evidence:
+            return False
+        for entry in evidence:
+            value = entry.get("anchor_id") or entry.get("path") if isinstance(entry, dict) else entry
+            if isinstance(value, str) and value in anchor_ids:
+                return True
+            if isinstance(value, str) and value.strip():
+                path = Path(value)
+                if not path.is_absolute():
+                    path = output / path
+                if path.exists():
+                    return True
+        return False
+
+    review = {"blocking": [], "informational": [], "resolved": [],
+              "resolution_file": str(resolution_path) if resolution_path.exists() else None}
+    seen_uncertainties = set()
+    for item in result.get("uncertainty", []):
+        if not isinstance(item, dict):
+            continue
+        signature = json.dumps(item, ensure_ascii=False, sort_keys=True)
+        if signature in seen_uncertainties:
+            continue
+        seen_uncertainties.add(signature)
+        label = str(item.get("what") or "Unspecified uncertainty")
+        if informational_uncertainty(item):
+            review["informational"].append(label)
+            continue
+        resolution = next((candidate for candidate in resolutions if matches(item, candidate) and evidence_valid(candidate)), None)
+        if resolution is not None:
+            review["resolved"].append(label)
+        else:
+            review["blocking"].append(label)
+            verification["errors"].append(f"Unresolved completion uncertainty: {label}; supply evidence in review_resolutions.json or retain partial status.")
+    verification["completion_review"] = review
+    verification["valid"] = not verification["errors"]
 
 
 def empty_card() -> dict[str, Any]:
@@ -999,6 +1146,7 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
                 for item in result["knowledge_points"]]
     write_json(output / "glossary.json", {"items": glossary})
     verification, sources = verify_loaded(result, anchors, plan, responses)
+    apply_completion_review(verification, result, notes_work, output)
     # Preserve actual parser sources and add each resolved note anchor once.
     combined = []
     seen = set()
@@ -1016,14 +1164,16 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
     for error in verification["errors"]:
         if error.startswith("Missing Agent response"):
             add_uncertainty(result, "Missing batch response", error)
-    if verification["errors"] or plan.get("excluded_batch_ids") or result.get("uncertainty"):
+    if verification["errors"] or plan.get("excluded_batch_ids"):
         result["status"] = "partial"
         result["status_reason"] = (f"Merged available notes with {len(verification['errors'])} verification errors, "
                                    f"{len(plan.get('excluded_batch_ids', []))} excluded batches, and "
-                                   f"{len(result.get('uncertainty', []))} unresolved uncertainty entries.")
+                                   f"{len(result.get('uncertainty', []))} disclosed uncertainty entries.")
     else:
         result["status"] = "success"
-        result["status_reason"] = "All selected source sections and fields passed deterministic checks; semantic/manual checks remain listed in manual_review.md."
+        result["status_reason"] = ("All selected source sections and fields passed deterministic checks; "
+                                   f"{len(verification['completion_review']['informational'])} non-blocking uncertainty entries remain disclosed; "
+                                   "semantic/manual checks remain listed in manual_review.md.")
     add_change(result, "notes_merge", f"Merged {len(result['section_notes'])} section notes and {len(result['knowledge_points'])} deduplicated knowledge points.")
     result["metrics"] = dict(result.get("metrics", {}), notes_anchor_count=verification["anchor_resolvability"]["total"],
                              notes_verification_errors=len(verification["errors"]),
@@ -1074,6 +1224,7 @@ def verify(args: argparse.Namespace) -> dict[str, Any]:
             batches[batch_id] = load_json(batch_path)
     responses["__batches__"] = batches
     verification, _ = verify_loaded(result, anchors, plan, responses)
+    apply_completion_review(verification, result, notes_work, output)
     errors, warnings = validate_result(case, result)
     verification["contract"] = {"valid": not errors, "errors": errors, "warnings": warnings}
     verification["valid"] = not verification["errors"] and not errors
