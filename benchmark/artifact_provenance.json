@@ -2,42 +2,67 @@
   "baseline_result.json": {
     "sha256": "434f252b3f244c8ae57a64212f6fe67bd6b21a912dcbe3d627c6f0ffd344d5ac",
     "bytes": 122933,
-    "transformation": "Exact byte-for-byte copy of the actual baseline output."
+    "transformation": "Exact byte-for-byte copy of the first actual baseline output."
   },
   "baseline_block_inventory.json": {
     "sha256": "9a03d19e9a2827918b7ffecabb06fd56c4ddd164bc5f9e085e5197101d575d7e",
     "bytes": 67303,
-    "transformation": "Exact byte-for-byte copy of the actual baseline evidence inventory."
+    "transformation": "Exact byte-for-byte copy of the first baseline evidence inventory."
+  },
+  "baseline_repeat2_result.json": {
+    "sha256": "ee29890ed0fa501d0648abcace00faad2d71f0535383eb610cbc30c5b9288b54",
+    "bytes": 109546,
+    "transformation": "Exact byte-for-byte copy of the second independent baseline output."
   },
   "final_skill_original_output": {
-    "sha256": "1cb6bf887a8c635d30722d87ca625a24b502f5b0543f10ae17b1b3deea6f27cf",
-    "bytes": 1692728,
-    "transformation": "The original external result was parsed and whitespace-minified without changing JSON values. The 629989-byte minified representation was then losslessly split to meet the 500 KB single-file limit."
+    "sha256": "34e7025163c8323389309e65c148e481a5127c3c1729efe8b31c6c727b439077",
+    "bytes": 1557161,
+    "minified_sha256": "0d51402f9b3923b2e1fc612094cea710a9d0e276bcb16e30433c000c457c5d60",
+    "minified_bytes": 598446,
+    "transformation": "The second final Skill result was whitespace-minified and split at explicit JSON boundaries without changing values."
+  },
+  "skill_repeat1_original_output": {
+    "sha256": "a0e3c6b5fab9e5997ef00da87494fddb7279f6bb3fafd0f328ce20eeaef527cc",
+    "bytes": 1554951
   },
   "skill_result.json": {
-    "sha256": "5860bf0a0a3534a1aa6caaf4c0d81116e35852aa9fe59112dd8f4b2f3c68f17e",
-    "bytes": 68518,
-    "content": "Every original top-level value except document."
+    "sha256": "8c8e2e56cb3cb077ce073402cf89cc2bc12da58d70f67db17fc10181694c5cd2",
+    "bytes": 52498,
+    "content": "Every second-repeat top-level value except document."
   },
   "skill_document.json": {
-    "sha256": "6450b73c846fd06ea3587bc0dd6f6dcf5238648876c0a9e8905d0c7827572791",
-    "bytes": 42120,
-    "content": "The original document object except pages."
+    "sha256": "9143fca0b50a8736baffcdd9a4d0ef8c6b30682d2c6b6e9a49980ffc49891264",
+    "bytes": 35207,
+    "content": "The second-repeat document object except pages."
   },
   "skill_pages_1_3.json": {
-    "sha256": "79b9be4d3625375edd8393bb4300650d3d7e411425954243ca863c454759a0dc",
-    "bytes": 221131,
-    "content": "Original document.pages[0:3]."
+    "sha256": "5fc7cbcdfd8d142e5c9b6e6860f7d54304827de1f8fd607f420c9291656c3333",
+    "bytes": 221222,
+    "content": "Second-repeat document.pages[0:3]."
   },
   "skill_pages_4_6.json": {
-    "sha256": "e711758ba2abccee1dd0d705f9e24411838d071f365d63a4a064f6e878121d08",
-    "bytes": 298203,
-    "content": "Original document.pages[3:6]."
+    "sha256": "aadcc6590e015bdd97c5fb2daaf43585b57ce7b258f69d3e32ebfad69fc139b9",
+    "bytes": 289499,
+    "content": "Second-repeat document.pages[3:6]."
+  },
+  "metrics_repeat1.json": {
+    "sha256": "8021b55ef7f2bc87cc16d5eccc4ab204306b9e5d04becd1172a4ba298344a6cd",
+    "bytes": 22849
+  },
+  "metrics_repeat2.json": {
+    "sha256": "ffcceabe5d42489fefe1463e4430b450634a47fd2aadbda93972370199a67d0c",
+    "bytes": 23094
+  },
+  "metrics_automatic.json": {
+    "sha256": "f0657939e93db362aa24fae6b4672ad4ba33c0defc799bf3a2b741a815df58cc",
+    "bytes": 22741,
+    "content": "Direct deterministic output before Agent review; status remains partial."
   },
   "skill_validation_report.json": {
-    "sha256": "5ab1c7d9646ae30bd73b30ed63faaa85efdfc82ed60b3335cf68153a65225681",
-    "bytes": 283,
-    "transformation": "Regenerated from the preserved final Skill output with the current validator; paths are relative and UTF-8."
+    "sha256": "113f57eb3a4501162599073f067c93b2de28512aad12279e3d8757bab7217f53",
+    "bytes": 286,
+    "transformation": "Regenerated from the second final Skill output; zero errors and one reviewed empty-references warning."
   },
-  "reconstruction": "Parse skill_result.json, assign document from skill_document.json, then assign document.pages as the concatenation of the two page arrays. Recursive value-equality assertions passed during both split steps. evaluate_benchmark.py performs the same assembly."
+  "reconstruction": "Parse skill_result.json, assign document from skill_document.json, then assign document.pages as the concatenation of the two page arrays. Recursive value equality passed in this packaging run.",
+  "repeat_equality": "Core structures listed in repeat_metrics.json are recursively value-equal across the two final Skill runs; full JSON equality is not claimed."
 }

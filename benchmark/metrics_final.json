@@ -26,6 +26,7 @@
         "Illia Polosukhin"
       ],
       "exact_set_match": true,
+      "exact_order_match": true,
       "count": 8
     },
     "abstract_exact": true,
@@ -39,15 +40,15 @@
           "before": "Attention Is All You Need",
           "after": "The dominant sequence transduction",
           "before_blocks": [
-            "p01-b001",
-            "p01-b002",
-            "p01-b003"
+            "p01-b00",
+            "p01-b01",
+            "p01-b02"
           ],
           "after_blocks": [
-            "p01-b010",
-            "p01-b011",
-            "p01-b012",
-            "p01-b013"
+            "p01-b04",
+            "p01-b05",
+            "p01-b06",
+            "p01-b07"
           ],
           "passed": true
         },
@@ -56,16 +57,16 @@
           "before": "The dominant sequence transduction",
           "after": "Equal contribution",
           "before_blocks": [
-            "p01-b010",
-            "p01-b011",
-            "p01-b012",
-            "p01-b013"
+            "p01-b04",
+            "p01-b05",
+            "p01-b06",
+            "p01-b07"
           ],
           "after_blocks": [
-            "p01-b011",
-            "p01-b012",
-            "p01-b013",
-            "p01-b014"
+            "p01-b05",
+            "p01-b06",
+            "p01-b07",
+            "p01-b08"
           ],
           "passed": true
         },
@@ -74,14 +75,13 @@
           "before": "1 Introduction",
           "after": "2 Background",
           "before_blocks": [
-            "p02-b001",
-            "p02-b002"
+            "p02-b01"
           ],
           "after_blocks": [
-            "p02-b005",
-            "p02-b006",
-            "p02-b007",
-            "p02-b008"
+            "p02-b03",
+            "p02-b04",
+            "p02-b05",
+            "p02-b06"
           ],
           "passed": true
         },
@@ -90,16 +90,16 @@
           "before": "2 Background",
           "after": "3 Model Architecture",
           "before_blocks": [
-            "p02-b005",
-            "p02-b006",
-            "p02-b007",
-            "p02-b008"
+            "p02-b03",
+            "p02-b04",
+            "p02-b05",
+            "p02-b06"
           ],
           "after_blocks": [
-            "p02-b011",
-            "p02-b012",
-            "p02-b013",
-            "p02-b014"
+            "p02-b08",
+            "p02-b09",
+            "p02-b10",
+            "p02-b11"
           ],
           "passed": true
         },
@@ -108,11 +108,13 @@
           "before": "Figure 1: The Transformer",
           "after": "The Transformer follows",
           "before_blocks": [
-            "p03-b001"
+            "p03-b01",
+            "p03-b02"
           ],
           "after_blocks": [
-            "p03-b001",
-            "p03-b002"
+            "p03-b01",
+            "p03-b02",
+            "p03-b03"
           ],
           "passed": true
         },
@@ -121,16 +123,16 @@
           "before": "Encoder:",
           "after": "Decoder:",
           "before_blocks": [
-            "p03-b002",
-            "p03-b003",
-            "p03-b004",
-            "p03-b005"
+            "p03-b02",
+            "p03-b03",
+            "p03-b04",
+            "p03-b05"
           ],
           "after_blocks": [
-            "p03-b003",
-            "p03-b004",
-            "p03-b005",
-            "p03-b006"
+            "p03-b03",
+            "p03-b04",
+            "p03-b05",
+            "p03-b06"
           ],
           "passed": true
         },
@@ -139,13 +141,14 @@
           "before": "Scaled Dot-Product Attention",
           "after": "Attention(Q",
           "before_blocks": [
-            "p04-b001"
+            "p04-b01",
+            "p04-b02"
           ],
           "after_blocks": [
-            "p04-b006",
-            "p04-b007",
-            "p04-b008",
-            "p04-b009"
+            "p04-b04",
+            "p04-b05",
+            "p04-b06",
+            "p04-b07"
           ],
           "passed": true
         },
@@ -154,16 +157,16 @@
           "before": "Attention(Q",
           "after": "3.2.2 Multi-Head Attention",
           "before_blocks": [
-            "p04-b006",
-            "p04-b007",
-            "p04-b008",
-            "p04-b009"
+            "p04-b04",
+            "p04-b05",
+            "p04-b06",
+            "p04-b07"
           ],
           "after_blocks": [
-            "p04-b012",
-            "p04-b013",
-            "p04-b014",
-            "p04-b015"
+            "p04-b07",
+            "p04-b08",
+            "p04-b09",
+            "p04-b10"
           ],
           "passed": true
         },
@@ -172,16 +175,16 @@
           "before": "Applications of Attention",
           "after": "Position-wise Feed-Forward",
           "before_blocks": [
-            "p05-b005",
-            "p05-b006",
-            "p05-b007",
-            "p05-b008"
+            "p05-b03",
+            "p05-b04",
+            "p05-b05",
+            "p05-b06"
           ],
           "after_blocks": [
-            "p05-b011",
-            "p05-b012",
-            "p05-b013",
-            "p05-b014"
+            "p05-b08",
+            "p05-b09",
+            "p05-b10",
+            "p05-b11"
           ],
           "passed": true
         },
@@ -190,13 +193,11 @@
           "before": "Table 1: Maximum path",
           "after": "Positional Encoding",
           "before_blocks": [
-            "p06-b001"
+            "p06-b01"
           ],
           "after_blocks": [
-            "p06-b008",
-            "p06-b009",
-            "p06-b005",
-            "p06-b010"
+            "p06-b01",
+            "p06-b02"
           ],
           "passed": true
         },
@@ -205,32 +206,30 @@
           "before": "Positional Encoding",
           "after": "Why Self-Attention",
           "before_blocks": [
-            "p06-b008",
-            "p06-b009",
-            "p06-b005",
-            "p06-b010"
+            "p06-b01",
+            "p06-b02"
           ],
           "after_blocks": [
-            "p06-b015",
-            "p06-b016",
-            "p06-b017",
-            "p06-b018"
+            "p06-b05",
+            "p06-b06",
+            "p06-b07",
+            "p06-b08"
           ],
           "passed": true
         }
       ],
-      "reading_entries": 105,
-      "distinct_reading_blocks": 105,
+      "reading_entries": 77,
+      "distinct_reading_blocks": 77,
       "arxiv_margin_stamp_in_reading_order": true,
       "numeric_page_number_entries_in_reading_order": 5,
-      "blocks_with_bbox": 105,
-      "blocks_total": 105,
+      "blocks_with_bbox": 77,
+      "blocks_total": 77,
       "bbox_coverage": 1.0
     },
     "table_1": {
       "checked_cells": 20,
-      "correct_cells": 20,
-      "rate": 1.0,
+      "correct_cells": 17,
+      "rate": 0.85,
       "observed_shape": [
         5,
         4
@@ -281,8 +280,8 @@
           "row": 1,
           "col": 1,
           "expected": "O(n2 · d)",
-          "observed": "O(n² · d)",
-          "passed": true
+          "observed": "O(n^2 · d)",
+          "passed": false
         },
         {
           "row": 1,
@@ -309,8 +308,8 @@
           "row": 2,
           "col": 1,
           "expected": "O(n · d2)",
-          "observed": "O(n · d²)",
-          "passed": true
+          "observed": "O(n · d^2)",
+          "passed": false
         },
         {
           "row": 2,
@@ -337,8 +336,8 @@
           "row": 3,
           "col": 1,
           "expected": "O(k · n · d2)",
-          "observed": "O(k · n · d²)",
-          "passed": true
+          "observed": "O(k · n · d^2)",
+          "passed": false
         },
         {
           "row": 3,
@@ -388,7 +387,7 @@
     "formulas": {
       "checked": 4,
       "found": 4,
-      "mean_raw_character_similarity": 0.9407714864000117,
+      "mean_raw_character_similarity": 0.9143406437926986,
       "numbered_equations_present": 2,
       "numbered_equations_attached": 0,
       "details": [
@@ -398,8 +397,8 @@
           "number": "(1)",
           "number_block_id": null,
           "expected": "Attention(Q, K, V ) = softmax(QKT√dk)V",
-          "observed": "Attention(Q, K, V) = softmax(QKᵀ/√d_k)V",
-          "raw_character_similarity": 0.9705882352941176,
+          "observed": "Attention(Q, K, V) = softmax(QK^T / sqrt(d_k))V",
+          "raw_character_similarity": 0.8648648648648649,
           "latex": "\\mathrm{Attention}(Q,K,V)=\\mathrm{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V"
         },
         {
@@ -418,9 +417,9 @@
           "number": null,
           "number_block_id": null,
           "expected": "PE(pos,2i) = sin(pos/100002i/dmodel)",
-          "observed": "PE_(pos,2i) = sin(pos/10000^{2i/d_model})",
+          "observed": "PE_(pos,2i) = sin(pos/10000^(2i/d_model))",
           "raw_character_similarity": 0.9315068493150684,
-          "latex": "PE_{(pos,2i)}=\\sin(pos/10000^{2i/d_{model}})"
+          "latex": "PE_{(pos,2i)}=\\sin(pos/10000^{2i/d_{model}})\\\\\nPE_{(pos,2i+1)}=\\cos(pos/10000^{2i/d_{model}})"
         },
         {
           "key": "PE_odd",
@@ -428,21 +427,26 @@
           "number": null,
           "number_block_id": null,
           "expected": "PE(pos,2i+1) = cos(pos/100002i/dmodel)",
-          "observed": "PE_(pos,2i+1) = cos(pos/10000^{2i/d_model})",
+          "observed": "PE_(pos,2i+1) = cos(pos/10000^(2i/d_model))",
           "raw_character_similarity": 0.935064935064935,
-          "latex": "PE_{(pos,2i+1)}=\\cos(pos/10000^{2i/d_{model}})"
+          "latex": "PE_{(pos,2i)}=\\sin(pos/10000^{2i/d_{model}})\\\\\nPE_{(pos,2i+1)}=\\cos(pos/10000^{2i/d_{model}})"
         }
       ],
       "note": "Raw fidelity removes whitespace only after NFKC; added markup and missing glyphs affect similarity. This is not a semantic formula score."
     },
     "contract": {
-      "valid": true,
-      "errors": [],
+      "valid": false,
+      "errors": [
+        "Missing required runtime field: sources",
+        "Missing required runtime field: uncertainty",
+        "A successful evidence-grounded result must contain sources."
+      ],
       "warnings": [
-        "Empty contract field references has an explicit field note; confirm that absence is valid."
+        "Empty contract field references has an explicit field note; confirm that absence is valid.",
+        "status_reason should explain completion and remaining limits."
       ]
     },
-    "sources": 4
+    "sources": 0
   },
   "skill": {
     "status": "success",
@@ -469,6 +473,7 @@
         "Illia Polosukhin"
       ],
       "exact_set_match": true,
+      "exact_order_match": true,
       "count": 8
     },
     "abstract_exact": true,
@@ -482,6 +487,8 @@
           "before": "Attention Is All You Need",
           "after": "The dominant sequence transduction",
           "before_blocks": [
+            "p1_b001",
+            "p1_b002",
             "p1_b003"
           ],
           "after_blocks": [
@@ -659,8 +666,8 @@
           "passed": true
         }
       ],
-      "reading_entries": 97,
-      "distinct_reading_blocks": 97,
+      "reading_entries": 99,
+      "distinct_reading_blocks": 99,
       "arxiv_margin_stamp_in_reading_order": false,
       "numeric_page_number_entries_in_reading_order": 0,
       "blocks_with_bbox": 127,
@@ -838,7 +845,7 @@
           "number": "(1)",
           "number_block_id": "p4_b010_s2",
           "expected": "Attention(Q, K, V ) = softmax(QKT√dk)V",
-          "observed": "Attention(Q, K, V ) = softmax(QKT\n√dk\n)V",
+          "observed": "Attention(Q, K, V ) = softmax(QKT√dk)V",
           "raw_character_similarity": 1.0,
           "latex": null
         },
@@ -882,28 +889,10 @@
         "Empty contract field references has an explicit field note; confirm that absence is valid."
       ]
     },
-    "sources": 45
-  },
-  "runtime": {
-    "baseline": {
-      "session_id": "a5d16192-7af8-4bd4-a6a2-b15a407d6627",
-      "elapsed_s": 623.054,
-      "model_call_end_events": 20,
-      "within_900_s": true,
-      "within_64_calls": true
-    },
-    "skill": {
-      "session_id": "6845bc81-8435-4b40-94fa-ebf43973ce91",
-      "elapsed_s": 832.466,
-      "model_call_end_events": 24,
-      "within_900_s": true,
-      "within_64_calls": true
-    },
-    "model": "kimi-k3.1-pro (latest parent selection; child sessions inherit without their own model/selection event)",
-    "skill_minus_baseline_s": 209.412
+    "sources": 69
   },
   "adverse_and_unmeasured": [
-    "Skill elapsed 832.466 s versus baseline 623.054 s; within_900_s=True. One run does not establish an efficiency gain.",
+    "Runtime was not supplied; no efficiency claim is made.",
     "Reviewed outputs can contain agent corrections; these metrics do not isolate automatic borderless-table detector accuracy.",
     "Skill formulas retain raw fragments and do not infer LaTeX; baseline normalized formulas can be more readable but less verbatim.",
     "One run per condition does not estimate variance. Other layouts, disciplines, languages, scans, full documents, and platform fixed cases remain unmeasured."

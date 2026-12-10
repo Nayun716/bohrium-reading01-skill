@@ -16,9 +16,9 @@ The public-paper comparison is documented in `docs/benchmark.md`. `scripts/evalu
 ## Evidence handling
 
 - Keep development PDFs outside the Skill package; verify the SHA-256 in `benchmark/source.json`.
-- Preserve adverse results. The first Skill comparison exceeded 900 seconds; the final recorded run finished within budget but remained slower than baseline.
+- Preserve adverse results. The first Skill comparison exceeded 900 seconds; the 72-point version remained slower than its baseline. In the repeated final comparison, the second baseline exceeded 900 seconds; both final Skill runs completed within budget.
 - Do not describe the public-paper comparison as a platform result or use it to infer hidden-case improvement.
-- The final deterministic fixes after the Agent comparison were checked by the synthetic suite and a direct public-PDF smoke test. That smoke test remains `partial`; no new Agent quality/runtime gain is claimed.
+- The direct deterministic public-PDF output remains `partial`. Two independent final Skill runs both reached reviewed `success`; their core structures are value-equal, with actual runtimes and metric reports in `benchmark/repeat_metrics.json`.
 - If a large raw JSON output is retained, split it only at explicit JSON boundaries, record component hashes, and verify recursive value equality after reconstruction. Every UTF-8 resource must remain below 500 KB and the total below 2 MB.
 
 ## Release checklist

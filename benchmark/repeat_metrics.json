@@ -1,0 +1,233 @@
+{
+  "experiment": "Development-only repeated public-paper comparison; not platform scores or fixed-case outputs.",
+  "case_id": "public-attention-pages-1-6-development-only",
+  "code": {
+    "skill_sha256": "5f239209fc58c82fa7435ec181975d768b91a634781b7cbcae08d84adc8bff1c",
+    "parser_sha256": "48d0c6c5e7281032266a04831f159a8a0225d5efc7c73f4351e8a6c144f94b5a",
+    "evaluator_sha256": "e6de462e31323f8932b6e4e2f59530a934e14f139e99f842b4faeda66837a6fa",
+    "same_code_for_skill_repeats": true
+  },
+  "input_pdf_sha256": "BDFAA68D8984F0DC02BEACA527B76F207D99B666D31D1DA728EE0728182DF697",
+  "runtime_records": {
+    "baseline_run1": {
+      "elapsed_s": 623.054,
+      "model_call_end_events": 20,
+      "within_900_s": true,
+      "source": "Native session trace recorded in metrics/iteration history."
+    },
+    "baseline_run2": {
+      "elapsed_s": 966.84,
+      "model_call_end_events": null,
+      "within_900_s": false,
+      "source": "Independent subagent start/end timestamps; local development harness did not terminate at 900 s.",
+      "output": {
+        "sha256": "ee29890ed0fa501d0648abcace00faad2d71f0535383eb610cbc30c5b9288b54",
+        "bytes": 109546
+      }
+    },
+    "skill_repeat1": {
+      "elapsed_s": 396.6,
+      "model_call_end_events": null,
+      "within_900_s": true,
+      "source": "Independent subagent start/end timestamps.",
+      "output": {
+        "sha256": "a0e3c6b5fab9e5997ef00da87494fddb7279f6bb3fafd0f328ce20eeaef527cc",
+        "bytes": 1554951
+      }
+    },
+    "skill_repeat2_packaged": {
+      "elapsed_s": 346.769,
+      "model_call_end_events": null,
+      "within_900_s": true,
+      "source": "Independent subagent start/end timestamps.",
+      "output": {
+        "sha256": "34e7025163c8323389309e65c148e481a5127c3c1729efe8b31c6c727b439077",
+        "bytes": 1557161
+      }
+    }
+  },
+  "runtime_summary": {
+    "baseline_mean_s": 794.947,
+    "skill_mean_s": 371.685,
+    "skill_minus_baseline_mean_s": -423.262,
+    "baseline_range_s": [
+      623.054,
+      966.84
+    ],
+    "skill_range_s": [
+      346.769,
+      396.6
+    ],
+    "note": "Two development runs per condition; no variance or general speedup is claimed. One baseline repeat exceeded 900 s."
+  },
+  "paired_quality": {
+    "repeat1": {
+      "baseline": {
+        "status": "success",
+        "title_exact": true,
+        "abstract_exact": true,
+        "author_exact_order": true,
+        "author_count": 8,
+        "reading_pairs": [
+          11,
+          11
+        ],
+        "arxiv_margin_stamp_in_reading_order": true,
+        "numeric_page_number_entries": 5,
+        "table_cells": [
+          20,
+          20
+        ],
+        "table_shape": [
+          5,
+          4
+        ],
+        "table_unexpected_cells": 0,
+        "formula_raw_mean": 0.9407714864000117,
+        "numbered_equations_present": 2,
+        "numbered_equations_attached": 0,
+        "contract": {
+          "valid": true,
+          "errors": [],
+          "warnings": [
+            "Empty contract field references has an explicit field note; confirm that absence is valid."
+          ]
+        },
+        "sources": 4
+      },
+      "skill": {
+        "status": "success",
+        "title_exact": true,
+        "abstract_exact": true,
+        "author_exact_order": true,
+        "author_count": 8,
+        "reading_pairs": [
+          11,
+          11
+        ],
+        "arxiv_margin_stamp_in_reading_order": false,
+        "numeric_page_number_entries": 0,
+        "table_cells": [
+          20,
+          20
+        ],
+        "table_shape": [
+          5,
+          4
+        ],
+        "table_unexpected_cells": 0,
+        "formula_raw_mean": 1.0,
+        "numbered_equations_present": 2,
+        "numbered_equations_attached": 2,
+        "contract": {
+          "valid": true,
+          "errors": [],
+          "warnings": [
+            "Empty contract field references has an explicit field note; confirm that absence is valid."
+          ]
+        },
+        "sources": 69
+      }
+    },
+    "repeat2": {
+      "baseline": {
+        "status": "success",
+        "title_exact": true,
+        "abstract_exact": true,
+        "author_exact_order": true,
+        "author_count": 8,
+        "reading_pairs": [
+          11,
+          11
+        ],
+        "arxiv_margin_stamp_in_reading_order": true,
+        "numeric_page_number_entries": 5,
+        "table_cells": [
+          17,
+          20
+        ],
+        "table_shape": [
+          5,
+          4
+        ],
+        "table_unexpected_cells": 0,
+        "formula_raw_mean": 0.9143406437926986,
+        "numbered_equations_present": 2,
+        "numbered_equations_attached": 0,
+        "contract": {
+          "valid": false,
+          "errors": [
+            "Missing required runtime field: sources",
+            "Missing required runtime field: uncertainty",
+            "A successful evidence-grounded result must contain sources."
+          ],
+          "warnings": [
+            "Empty contract field references has an explicit field note; confirm that absence is valid.",
+            "status_reason should explain completion and remaining limits."
+          ]
+        },
+        "sources": 0
+      },
+      "skill": {
+        "status": "success",
+        "title_exact": true,
+        "abstract_exact": true,
+        "author_exact_order": true,
+        "author_count": 8,
+        "reading_pairs": [
+          11,
+          11
+        ],
+        "arxiv_margin_stamp_in_reading_order": false,
+        "numeric_page_number_entries": 0,
+        "table_cells": [
+          20,
+          20
+        ],
+        "table_shape": [
+          5,
+          4
+        ],
+        "table_unexpected_cells": 0,
+        "formula_raw_mean": 1.0,
+        "numbered_equations_present": 2,
+        "numbered_equations_attached": 2,
+        "contract": {
+          "valid": true,
+          "errors": [],
+          "warnings": [
+            "Empty contract field references has an explicit field note; confirm that absence is valid."
+          ]
+        },
+        "sources": 69
+      }
+    }
+  },
+  "skill_core_structure_equal_across_repeats": true,
+  "skill_core_difference_fields": [],
+  "core_structure_definition": [
+    "title",
+    "authors",
+    "abstract",
+    "sections",
+    "table_matrices",
+    "formulas",
+    "ordered_block_ids",
+    "headers_footers",
+    "footnotes",
+    "margin_notes"
+  ],
+  "skill_review_differences_allowed": "Status notes, semantic header_rows review, evidence annotations, timestamps, and presentation-only fields may differ.",
+  "metric_adapters": [
+    "Flat baseline reading_order entries are grouped by page without reordering.",
+    "A baseline table with headers plus row.cells is converted to a matrix without changing cells.",
+    "Baseline formula_number and source_text are recognized; combined PE lines are split only for separate even/odd comparisons.",
+    "No baseline missing sources, uncertainty, or change_records field is synthesized; contract failures remain visible."
+  ],
+  "limitations": [
+    "Only one public English CS paper, pages 1-6, two final Skill runs and two baseline runs.",
+    "Repeated subagent runs have wall-clock timestamps but no native model-call counts; old trace event counts are not imputed.",
+    "The second baseline output has a different schema and fails the common runtime-field contract; the adapter does not conceal this.",
+    "Public development results do not estimate platform scores or hidden-case outcomes."
+  ]
+}

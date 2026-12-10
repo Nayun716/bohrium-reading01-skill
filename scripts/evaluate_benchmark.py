@@ -25,13 +25,24 @@ def table_canon(text: Any) -> str:
 
 
 def block_pages(result: dict[str, Any], label: str) -> list[dict[str, Any]]:
+    entries = result.get("reading_order", [])
+    if label == "baseline" and entries and isinstance(entries[0], dict) and entries[0].get("block_id"):
+        with fitz.open(args_global.pdf) as pdf:
+            pages = []
+            for page_number in result.get("requested_pages", sorted({entry["page"] for entry in entries})):
+                blocks = [{"block_id": entry["block_id"], "text": entry.get("text", ""),
+                           "bbox": entry.get("bbox") or entry.get("bbox_pdf_points"),
+                           "kind": entry.get("type", "text")} for entry in entries if entry.get("page") == page_number]
+                pages.append({"page": page_number, "height": float(pdf[page_number - 1].rect.height), "blocks": blocks})
+            return pages
     if label == "baseline":
         directory = Path(args_global.baseline).parent
         inventory_path = directory / "block_inventory.json"
         if not inventory_path.exists():
             inventory_path = directory / "baseline_block_inventory.json"
-        inventory = load_json(inventory_path)
-        return inventory["pages"]
+        if inventory_path.exists():
+            inventory = load_json(inventory_path)
+            return inventory["pages"]
     return result["document"]["pages"]
 
 
@@ -43,6 +54,9 @@ def block_maps(pages: list[dict[str, Any]]) -> dict[tuple[int, str], str]:
 def reading_blocks(result: dict[str, Any]) -> list[tuple[int, str]]:
     flattened = []
     for entry in result.get("reading_order", []):
+        if entry.get("block_id"):
+            flattened.append((entry["page"], entry["block_id"]))
+            continue
         ids = entry.get("block_ids") or entry.get("ordered_block_ids") or []
         flattened.extend((entry["page"], block_id) for block_id in ids)
     return flattened
@@ -119,6 +133,8 @@ def table_matrix(result: dict[str, Any]) -> list[list[str]]:
     table = result["tables"][0]
     if table.get("matrix"):
         return table["matrix"]
+    if table.get("headers"):
+        return [table["headers"]] + [row.get("cells", []) if isinstance(row, dict) else row for row in table.get("rows", [])]
     return [table.get("columns", [])] + table.get("rows", [])
 
 
@@ -151,11 +167,16 @@ def table_metrics(expected: list[list[str]], result: dict[str, Any]) -> dict[str
 def select_formula(result: dict[str, Any], key: str) -> dict[str, Any] | None:
     formulas = result.get("formulas", [])
     if key.startswith("("):
-        return next((item for item in formulas if item.get("number") == key), None)
+        return next((item for item in formulas if (item.get("number") or item.get("formula_number")) == key), None)
     for item in formulas:
-        text = item.get("text", "")
-        if text.startswith("PE") and (key == "PE_even") == ("2i)" in text and "2i+" not in text):
-            return item
+        text = item.get("text") or item.get("source_text", "")
+        if text.startswith("PE"):
+            lines = [line for line in text.splitlines() if line.strip()]
+            matching = [line for line in lines if (key == "PE_even") == ("2i)" in line.replace(" ", "") and "2i+" not in line.replace(" ", ""))]
+            if matching:
+                selected = dict(item)
+                selected["text"] = matching[0]
+                return selected
     return None
 
 
@@ -164,7 +185,7 @@ def formula_text(result: dict[str, Any], item: dict[str, Any]) -> str:
     if group:
         fragments = [f for f in result["formulas"] if f.get("display_group_id") == group]
         return "".join(f.get("text", "") for f in sorted(fragments, key=lambda f: f.get("fragment_index", 0)))
-    return item.get("text", "")
+    return item.get("text") or item.get("source_text", "")
 
 
 def formula_metrics(expected: dict[str, str], result: dict[str, Any]) -> dict[str, Any]:
@@ -173,7 +194,7 @@ def formula_metrics(expected: dict[str, str], result: dict[str, Any]) -> dict[st
         item = select_formula(result, key)
         observed = formula_text(result, item) if item else ""
         similarity = difflib.SequenceMatcher(None, canon(reference), canon(observed)).ratio() if observed else 0.0
-        details.append({"key": key, "found": bool(item), "number": item.get("number") if item else None,
+        details.append({"key": key, "found": bool(item), "number": (item.get("number") or item.get("formula_number")) if item else None,
                         "number_block_id": item.get("number_block_id") if item else None,
                         "expected": reference, "observed": observed,
                         "raw_character_similarity": similarity,
@@ -232,6 +253,7 @@ def evaluate(args: argparse.Namespace) -> dict[str, Any]:
             "title_exact": canon(result.get("title")) == canon(annotations["title"]),
             "authors": {"expected": annotations["authors"], "observed": author_names(result),
                         "exact_set_match": set(author_names(result)) == set(annotations["authors"]),
+                        "exact_order_match": [canon(name) for name in author_names(result)] == [canon(name) for name in annotations["authors"]],
                         "count": len(author_names(result))},
             "abstract_exact": canon(result.get("abstract")) == canon(reference_abstract),
             "reading_order": reading_metrics(annotations["reading_order_pairs"], result, pages),

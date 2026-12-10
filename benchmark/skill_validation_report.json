@@ -4,6 +4,6 @@
   "warnings": [
     "Empty contract field references has an explicit field note; confirm that absence is valid."
   ],
-  "result": "bohrium\\tests\\agent_skill_final\\result.json",
+  "result": "bohrium\\tests\\agent_revision8_run3\\result.json",
   "case": "bohrium\\submission\\benchmark\\development_case.json"
 }

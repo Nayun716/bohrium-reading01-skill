@@ -1,0 +1,3357 @@
+{
+  "case_id": "public-attention-pages-1-6-development-only",
+  "source_pdf": "bohrium/tests/public_benchmark_input/1706.03762.pdf",
+  "requested_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "status": "success",
+  "title": "Attention Is All You Need",
+  "authors": [
+    {
+      "name": "Ashish Vaswani",
+      "markers": [
+        "*"
+      ],
+      "affiliation": "Google Brain",
+      "email": "avaswani@google.com",
+      "source_text": "Ashish Vaswani*",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b03",
+        "source_excerpt": "Ashish Vaswani* / Google Brain / avaswani@google.com"
+      }
+    },
+    {
+      "name": "Noam Shazeer",
+      "markers": [
+        "*"
+      ],
+      "affiliation": "Google Brain",
+      "email": "noam@google.com",
+      "source_text": "Noam Shazeer*",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b03",
+        "source_excerpt": "Noam Shazeer* / Google Brain / noam@google.com"
+      }
+    },
+    {
+      "name": "Niki Parmar",
+      "markers": [
+        "*"
+      ],
+      "affiliation": "Google Research",
+      "email": "nikip@google.com",
+      "source_text": "Niki Parmar*",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b03",
+        "source_excerpt": "Niki Parmar* / Google Research / nikip@google.com"
+      }
+    },
+    {
+      "name": "Jakob Uszkoreit",
+      "markers": [
+        "*"
+      ],
+      "affiliation": "Google Research",
+      "email": "usz@google.com",
+      "source_text": "Jakob Uszkoreit*",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b03",
+        "source_excerpt": "Jakob Uszkoreit* / Google Research / usz@google.com"
+      }
+    },
+    {
+      "name": "Llion Jones",
+      "markers": [
+        "*"
+      ],
+      "affiliation": "Google Research",
+      "email": "llion@google.com",
+      "source_text": "Llion Jones*",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b04",
+        "source_excerpt": "Llion Jones* / Google Research / llion@google.com"
+      }
+    },
+    {
+      "name": "Aidan N. Gomez",
+      "markers": [
+        "*",
+        "†"
+      ],
+      "affiliation": "University of Toronto",
+      "email": "aidan@cs.toronto.edu",
+      "source_text": "Aidan N. Gomez* †",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b04",
+        "source_excerpt": "Aidan N. Gomez* † / University of Toronto / aidan@cs.toronto.edu"
+      }
+    },
+    {
+      "name": "Łukasz Kaiser",
+      "markers": [
+        "*"
+      ],
+      "affiliation": "Google Brain",
+      "email": "lukaszkaiser@google.com",
+      "source_text": "Łukasz Kaiser*",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b04",
+        "source_excerpt": "Łukasz Kaiser* / Google Brain / lukaszkaiser@google.com"
+      }
+    },
+    {
+      "name": "Illia Polosukhin",
+      "markers": [
+        "*",
+        "‡"
+      ],
+      "affiliation": null,
+      "email": "illia.polosukhin@gmail.com",
+      "source_text": "Illia Polosukhin* ‡",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b05",
+        "source_excerpt": "Illia Polosukhin* ‡ / illia.polosukhin@gmail.com"
+      }
+    }
+  ],
+  "abstract": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+  "sections": [
+    {
+      "number": "1",
+      "title": "Introduction",
+      "pages": [
+        2
+      ],
+      "heading_block_id": "p02-b01",
+      "content_block_ids": [
+        "p02-b02",
+        "p02-b03",
+        "p02-b04",
+        "p02-b05"
+      ],
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b01",
+        "source_excerpt": "1 Introduction"
+      }
+    },
+    {
+      "number": "2",
+      "title": "Background",
+      "pages": [
+        2
+      ],
+      "heading_block_id": "p02-b06",
+      "content_block_ids": [
+        "p02-b07",
+        "p02-b08",
+        "p02-b09",
+        "p02-b10"
+      ],
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b06",
+        "source_excerpt": "2 Background"
+      }
+    },
+    {
+      "number": "3",
+      "title": "Model Architecture",
+      "pages": [
+        2,
+        3
+      ],
+      "heading_block_id": "p02-b11",
+      "content_block_ids": [
+        "p02-b12",
+        "p03-b01",
+        "p03-b02",
+        "p03-b03"
+      ],
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b11",
+        "source_excerpt": "3 Model Architecture"
+      }
+    },
+    {
+      "number": "3.1",
+      "title": "Encoder and Decoder Stacks",
+      "pages": [
+        3
+      ],
+      "heading_block_id": "p03-b04",
+      "content_block_ids": [
+        "p03-b05",
+        "p03-b06"
+      ],
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b04",
+        "source_excerpt": "3.1 Encoder and Decoder Stacks"
+      }
+    },
+    {
+      "number": "3.2",
+      "title": "Attention",
+      "pages": [
+        3,
+        4
+      ],
+      "heading_block_id": "p03-b07",
+      "content_block_ids": [
+        "p03-b08",
+        "p04-b01",
+        "p04-b02",
+        "p04-b03"
+      ],
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b07",
+        "source_excerpt": "3.2 Attention"
+      },
+      "note": "The opening paragraph crosses pages 3–4."
+    },
+    {
+      "number": "3.2.1",
+      "title": "Scaled Dot-Product Attention",
+      "pages": [
+        4
+      ],
+      "heading_block_id": "p04-b04",
+      "content_block_ids": [
+        "p04-b05",
+        "p04-b06",
+        "p04-b07",
+        "p04-b08",
+        "p04-b09",
+        "p04-b12"
+      ],
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b04",
+        "source_excerpt": "3.2.1 Scaled Dot-Product Attention"
+      }
+    },
+    {
+      "number": "3.2.2",
+      "title": "Multi-Head Attention",
+      "pages": [
+        4,
+        5
+      ],
+      "heading_block_id": "p04-b10",
+      "content_block_ids": [
+        "p04-b11",
+        "p05-b01",
+        "p05-b02",
+        "p05-b03",
+        "p05-b04",
+        "p05-b05"
+      ],
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b10",
+        "source_excerpt": "3.2.2 Multi-Head Attention"
+      },
+      "note": "The opening paragraph crosses pages 4–5."
+    },
+    {
+      "number": "3.2.3",
+      "title": "Applications of Attention in our Model",
+      "pages": [
+        5
+      ],
+      "heading_block_id": "p05-b06",
+      "content_block_ids": [
+        "p05-b07",
+        "p05-b08",
+        "p05-b09",
+        "p05-b10"
+      ],
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b06",
+        "source_excerpt": "3.2.3 Applications of Attention in our Model"
+      }
+    },
+    {
+      "number": "3.3",
+      "title": "Position-wise Feed-Forward Networks",
+      "pages": [
+        5
+      ],
+      "heading_block_id": "p05-b11",
+      "content_block_ids": [
+        "p05-b12",
+        "p05-b13",
+        "p05-b14"
+      ],
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b11",
+        "source_excerpt": "3.3 Position-wise Feed-Forward Networks"
+      }
+    },
+    {
+      "number": "3.4",
+      "title": "Embeddings and Softmax",
+      "pages": [
+        5
+      ],
+      "heading_block_id": "p05-b15",
+      "content_block_ids": [
+        "p05-b16"
+      ],
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b15",
+        "source_excerpt": "3.4 Embeddings and Softmax"
+      }
+    },
+    {
+      "number": "3.5",
+      "title": "Positional Encoding",
+      "pages": [
+        6
+      ],
+      "heading_block_id": "p06-b02",
+      "content_block_ids": [
+        "p06-b03",
+        "p06-b04",
+        "p06-b05",
+        "p06-b06",
+        "p06-b07"
+      ],
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b02",
+        "source_excerpt": "3.5 Positional Encoding"
+      }
+    },
+    {
+      "number": "4",
+      "title": "Why Self-Attention",
+      "pages": [
+        6
+      ],
+      "heading_block_id": "p06-b08",
+      "content_block_ids": [
+        "p06-b09",
+        "p06-b10",
+        "p06-b11",
+        "p06-b12"
+      ],
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b08",
+        "source_excerpt": "4 Why Self-Attention"
+      },
+      "note": "Table 1 appears physically before the section 3.5 and section 4 headings but is discussed in section 4; it is linked by related_table_ids rather than misordered as section content. The final paragraph is incomplete because page 6 ends mid-sentence.",
+      "related_table_ids": [
+        "table-01"
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "table-01",
+      "table_number": "1",
+      "caption": "Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations for different layer types. n is the sequence length, d is the representation dimension, k is the kernel size of convolutions and r the size of the neighborhood in restricted self-attention.",
+      "headers": [
+        "Layer Type",
+        "Complexity per Layer",
+        "Sequential Operations",
+        "Maximum Path Length"
+      ],
+      "rows": [
+        {
+          "row": 1,
+          "cells": [
+            "Self-Attention",
+            "O(n^2 · d)",
+            "O(1)",
+            "O(1)"
+          ]
+        },
+        {
+          "row": 2,
+          "cells": [
+            "Recurrent",
+            "O(n · d^2)",
+            "O(n)",
+            "O(n)"
+          ]
+        },
+        {
+          "row": 3,
+          "cells": [
+            "Convolutional",
+            "O(k · n · d^2)",
+            "O(1)",
+            "O(log_k(n))"
+          ]
+        },
+        {
+          "row": 4,
+          "cells": [
+            "Self-Attention (restricted)",
+            "O(r · n · d)",
+            "O(1)",
+            "O(n/r)"
+          ]
+        }
+      ],
+      "rows_latex": [
+        [
+          "Self-Attention",
+          "O(n^2 \\cdot d)",
+          "O(1)",
+          "O(1)"
+        ],
+        [
+          "Recurrent",
+          "O(n \\cdot d^2)",
+          "O(n)",
+          "O(n)"
+        ],
+        [
+          "Convolutional",
+          "O(k \\cdot n \\cdot d^2)",
+          "O(1)",
+          "O(\\log_k(n))"
+        ],
+        [
+          "Self-Attention (restricted)",
+          "O(r \\cdot n \\cdot d)",
+          "O(1)",
+          "O(n/r)"
+        ]
+      ],
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b01",
+        "bbox_pdf_points": [
+          107.691,
+          72.0,
+          504.003,
+          183.566
+        ],
+        "source_excerpt": "Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations for different layer types. n is the sequence length, d is the representation dimension, k is the kernel size of convolutions and r the size of the neighborhood in restricted self-attention."
+      }
+    }
+  ],
+  "formulas": [
+    {
+      "formula_id": "f-display-01",
+      "kind": "display",
+      "formula_number": "(1)",
+      "source_text": "Attention(Q, K, V) = softmax(QK^T / sqrt(d_k))V",
+      "latex": "\\mathrm{Attention}(Q,K,V)=\\mathrm{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b07",
+        "bbox_pdf_points": [
+          219.97,
+          465.577,
+          504.667,
+          491.064
+        ],
+        "source_excerpt": "Attention(Q, K, V) = softmax(QK^T / sqrt(d_k))V"
+      }
+    },
+    {
+      "formula_id": "f-display-02",
+      "kind": "display",
+      "formula_number": null,
+      "source_text": "MultiHead(Q, K, V) = Concat(head_1, ..., head_h)W^O\nwhere head_i = Attention(QW_i^Q, KW_i^K, VW_i^V)",
+      "latex": "\\mathrm{MultiHead}(Q,K,V)=\\mathrm{Concat}(\\mathrm{head}_1,\\ldots,\\mathrm{head}_h)W^O\\\\\n\\text{where }\\mathrm{head}_i=\\mathrm{Attention}(QW_i^Q,KW_i^K,VW_i^V)",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b03",
+        "bbox_pdf_points": [
+          186.94,
+          146.429,
+          425.06,
+          176.323
+        ],
+        "source_excerpt": "MultiHead(Q, K, V) = Concat(head_1, ..., head_h)W^O\nwhere head_i = Attention(QW_i^Q, KW_i^K, VW_i^V)"
+      }
+    },
+    {
+      "formula_id": "f-display-03",
+      "kind": "display",
+      "formula_number": "(2)",
+      "source_text": "FFN(x) = max(0, xW_1 + b_1)W_2 + b_2",
+      "latex": "\\mathrm{FFN}(x)=\\max(0,xW_1+b_1)W_2+b_2",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b13",
+        "bbox_pdf_points": [
+          226.901,
+          569.02,
+          504.667,
+          578.781
+        ],
+        "source_excerpt": "FFN(x) = max(0, xW_1 + b_1)W_2 + b_2"
+      }
+    },
+    {
+      "formula_id": "f-display-04",
+      "kind": "display",
+      "formula_number": null,
+      "source_text": "PE_(pos,2i) = sin(pos/10000^(2i/d_model))\nPE_(pos,2i+1) = cos(pos/10000^(2i/d_model))",
+      "latex": "PE_{(pos,2i)}=\\sin(pos/10000^{2i/d_{model}})\\\\\nPE_{(pos,2i+1)}=\\cos(pos/10000^{2i/d_{model}})",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b05",
+        "bbox_pdf_points": [
+          225.694,
+          336.777,
+          386.306,
+          365.753
+        ],
+        "source_excerpt": "PE_(pos,2i) = sin(pos/10000^(2i/d_model))\nPE_(pos,2i+1) = cos(pos/10000^(2i/d_model))"
+      }
+    },
+    {
+      "formula_id": "f-inline-p02-01",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "h_t",
+        "h_{t-1}",
+        "t"
+      ],
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b03",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p02-02",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "(x_1,\\ldots,x_n)",
+        "z=(z_1,\\ldots,z_n)",
+        "(y_1,\\ldots,y_m)"
+      ],
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b12",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p03-01",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "N=6",
+        "\\mathrm{LayerNorm}(x+\\mathrm{Sublayer}(x))",
+        "\\mathrm{Sublayer}(x)",
+        "d_{model}=512"
+      ],
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b05",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p03-02",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "N=6",
+        "i"
+      ],
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b06",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p04-01",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "d_k",
+        "d_v",
+        "\\sqrt{d_k}"
+      ],
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b05",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p04-02",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "Q",
+        "K",
+        "V"
+      ],
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b06",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p04-03",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "\\frac{1}{\\sqrt{d_k}}"
+      ],
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b08",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p04-04",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "d_k",
+        "\\frac{1}{\\sqrt{d_k}}"
+      ],
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b09",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p04-05",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "d_{model}",
+        "h",
+        "d_k",
+        "d_v"
+      ],
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b11",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p04-06",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "q",
+        "k",
+        "q\\cdot k=\\sum_{i=1}^{d_k}q_i k_i",
+        "d_k"
+      ],
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b12",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p05-01",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "W_i^Q\\in\\mathbb{R}^{d_{model}\\times d_k}",
+        "W_i^K\\in\\mathbb{R}^{d_{model}\\times d_k}",
+        "W_i^V\\in\\mathbb{R}^{d_{model}\\times d_v}",
+        "W^O\\in\\mathbb{R}^{hd_v\\times d_{model}}"
+      ],
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b04",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p05-02",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "h=8",
+        "d_k=d_v=d_{model}/h=64"
+      ],
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b05",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p05-03",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "-\\infty"
+      ],
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b10",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p05-04",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "d_{model}=512",
+        "d_{ff}=2048"
+      ],
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b14",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p05-05",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "d_{model}",
+        "\\sqrt{d_{model}}"
+      ],
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b16",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p06-01",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "d_{model}"
+      ],
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b03",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p06-02",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "pos",
+        "i",
+        "2\\pi",
+        "10000\\cdot2\\pi",
+        "k",
+        "PE_{pos+k}",
+        "PE_{pos}"
+      ],
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b06",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p06-03",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "(x_1,\\ldots,x_n)",
+        "(z_1,\\ldots,z_n)",
+        "x_i,z_i\\in\\mathbb{R}^d"
+      ],
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b09",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    },
+    {
+      "formula_id": "f-inline-p06-04",
+      "kind": "inline_math_group",
+      "formula_number": null,
+      "expressions_latex": [
+        "O(n)"
+      ],
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b12",
+        "source_excerpt": "Inline mathematical expressions in this block; see reading_order text."
+      }
+    }
+  ],
+  "references": [],
+  "headers_footers": [
+    {
+      "kind": "header",
+      "text": "Provided proper attribution is provided, Google hereby grants permission to reproduce the tables and figures in this paper solely for use in journalistic or scholarly works.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b01",
+        "source_excerpt": "Provided proper attribution is provided, Google hereby grants permission to"
+      }
+    },
+    {
+      "kind": "footer",
+      "text": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b11",
+        "source_excerpt": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA."
+      }
+    },
+    {
+      "kind": "footer_page_number",
+      "text": "2",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b13",
+        "source_excerpt": "2"
+      }
+    },
+    {
+      "kind": "footer_page_number",
+      "text": "3",
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b09",
+        "source_excerpt": "3"
+      }
+    },
+    {
+      "kind": "footer_page_number",
+      "text": "4",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b13",
+        "source_excerpt": "4"
+      }
+    },
+    {
+      "kind": "footer_page_number",
+      "text": "5",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b17",
+        "source_excerpt": "5"
+      }
+    },
+    {
+      "kind": "footer_page_number",
+      "text": "6",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b13",
+        "source_excerpt": "6"
+      }
+    }
+  ],
+  "margin_notes": [
+    {
+      "text": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023",
+      "orientation": "vertical, rotated 90 degrees counterclockwise",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b00",
+        "bbox_pdf_points": [
+          18.34,
+          213.92,
+          36.34,
+          555.0
+        ],
+        "source_excerpt": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023"
+      }
+    }
+  ],
+  "reading_order": [
+    {
+      "order": 1,
+      "page": 1,
+      "block_id": "p01-b00",
+      "type": "margin_note",
+      "text": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b00",
+        "source_excerpt": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023",
+        "bbox_pdf_points": [
+          18.34,
+          213.92,
+          36.34,
+          555.0
+        ]
+      },
+      "bbox_pdf_points": [
+        18.34,
+        213.92,
+        36.34,
+        555.0
+      ],
+      "orientation": "vertical, rotated 90 degrees counterclockwise"
+    },
+    {
+      "order": 2,
+      "page": 1,
+      "block_id": "p01-b01",
+      "type": "header",
+      "text": "Provided proper attribution is provided, Google hereby grants permission to reproduce the tables and figures in this paper solely for use in journalistic or scholarly works.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b01",
+        "source_excerpt": "Provided proper attribution is provided, Google hereby grants permission to reproduce the tables and figures in this paper solely for use in journalistic or scholarly works.",
+        "bbox_pdf_points": [
+          124.313,
+          73.857,
+          487.895,
+          112.44
+        ]
+      },
+      "bbox_pdf_points": [
+        124.313,
+        73.857,
+        487.895,
+        112.44
+      ]
+    },
+    {
+      "order": 3,
+      "page": 1,
+      "block_id": "p01-b02",
+      "type": "title",
+      "text": "Attention Is All You Need",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b02",
+        "source_excerpt": "Attention Is All You Need",
+        "bbox_pdf_points": [
+          211.488,
+          150.164,
+          399.893,
+          165.641
+        ]
+      },
+      "bbox_pdf_points": [
+        211.488,
+        150.164,
+        399.893,
+        165.641
+      ]
+    },
+    {
+      "order": 4,
+      "page": 1,
+      "block_id": "p01-b03",
+      "type": "author_group",
+      "text": "Ashish Vaswani* | Google Brain | avaswani@google.com\nNoam Shazeer* | Google Brain | noam@google.com\nNiki Parmar* | Google Research | nikip@google.com\nJakob Uszkoreit* | Google Research | usz@google.com",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b03",
+        "source_excerpt": "Ashish Vaswani* | Google Brain | avaswani@google.com\nNoam Shazeer* | Google Brain | noam@google.com\nNiki Parmar* | Google Research | nikip@google.com\nJakob Uszkoreit* | Google Research | usz@google.com",
+        "bbox_pdf_points": [
+          116.681,
+          233.85,
+          497.213,
+          266.725
+        ]
+      },
+      "bbox_pdf_points": [
+        116.681,
+        233.85,
+        497.213,
+        266.725
+      ]
+    },
+    {
+      "order": 5,
+      "page": 1,
+      "block_id": "p01-b04",
+      "type": "author_group",
+      "text": "Llion Jones* | Google Research | llion@google.com\nAidan N. Gomez* † | University of Toronto | aidan@cs.toronto.edu\nŁukasz Kaiser* | Google Brain | lukaszkaiser@google.com",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b04",
+        "source_excerpt": "Llion Jones* | Google Research | llion@google.com\nAidan N. Gomez* † | University of Toronto | aidan@cs.toronto.edu\nŁukasz Kaiser* | Google Brain | lukaszkaiser@google.com",
+        "bbox_pdf_points": [
+          126.882,
+          283.847,
+          485.115,
+          316.723
+        ]
+      },
+      "bbox_pdf_points": [
+        126.882,
+        283.847,
+        485.115,
+        316.723
+      ]
+    },
+    {
+      "order": 6,
+      "page": 1,
+      "block_id": "p01-b05",
+      "type": "author_group",
+      "text": "Illia Polosukhin* ‡ | illia.polosukhin@gmail.com",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b05",
+        "source_excerpt": "Illia Polosukhin* ‡ | illia.polosukhin@gmail.com",
+        "bbox_pdf_points": [
+          238.022,
+          333.844,
+          373.976,
+          355.811
+        ]
+      },
+      "bbox_pdf_points": [
+        238.022,
+        333.844,
+        373.976,
+        355.811
+      ]
+    },
+    {
+      "order": 7,
+      "page": 1,
+      "block_id": "p01-b06",
+      "type": "abstract_heading",
+      "text": "Abstract",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b06",
+        "source_excerpt": "Abstract",
+        "bbox_pdf_points": [
+          283.758,
+          386.532,
+          328.243,
+          397.28
+        ]
+      },
+      "bbox_pdf_points": [
+        283.758,
+        386.532,
+        328.243,
+        397.28
+      ]
+    },
+    {
+      "order": 8,
+      "page": 1,
+      "block_id": "p01-b07",
+      "type": "abstract",
+      "text": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b07",
+        "source_excerpt": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism.",
+        "bbox_pdf_points": [
+          143.557,
+          414.21,
+          469.787,
+          575.844
+        ]
+      },
+      "bbox_pdf_points": [
+        143.557,
+        414.21,
+        469.787,
+        575.844
+      ]
+    },
+    {
+      "order": 9,
+      "page": 1,
+      "block_id": "p01-b08",
+      "type": "footnote",
+      "text": "*Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and started the effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models and has been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, multi-head attention and the parameter-free position representation and became the other person involved in nearly every detail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and tensor2tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, and efficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of and implementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively accelerating our research.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b08",
+        "source_excerpt": "*Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and started the effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models and has been crucially i",
+        "bbox_pdf_points": [
+          108.0,
+          597.563,
+          504.314,
+          668.5
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        597.563,
+        504.314,
+        668.5
+      ],
+      "marker": "*"
+    },
+    {
+      "order": 10,
+      "page": 1,
+      "block_id": "p01-b09",
+      "type": "footnote",
+      "text": "†Work performed while at Google Brain.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b09",
+        "source_excerpt": "†Work performed while at Google Brain.",
+        "bbox_pdf_points": [
+          126.882,
+          674.0,
+          360.0,
+          686.0
+        ]
+      },
+      "bbox_pdf_points": [
+        126.882,
+        674.0,
+        360.0,
+        686.0
+      ],
+      "marker": "†"
+    },
+    {
+      "order": 11,
+      "page": 1,
+      "block_id": "p01-b10",
+      "type": "footnote",
+      "text": "‡Work performed while at Google Research.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b10",
+        "source_excerpt": "‡Work performed while at Google Research.",
+        "bbox_pdf_points": [
+          126.882,
+          692.0,
+          370.0,
+          709.391
+        ]
+      },
+      "bbox_pdf_points": [
+        126.882,
+        692.0,
+        370.0,
+        709.391
+      ],
+      "marker": "‡"
+    },
+    {
+      "order": 12,
+      "page": 1,
+      "block_id": "p01-b11",
+      "type": "footer",
+      "text": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b11",
+        "source_excerpt": "31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.",
+        "bbox_pdf_points": [
+          108.0,
+          733.798,
+          460.137,
+          741.814
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        733.798,
+        460.137,
+        741.814
+      ]
+    },
+    {
+      "order": 13,
+      "page": 2,
+      "block_id": "p02-b01",
+      "type": "section_heading",
+      "text": "1 Introduction",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b01",
+        "source_excerpt": "1 Introduction",
+        "bbox_pdf_points": [
+          108.0,
+          73.714,
+          190.814,
+          84.462
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        73.714,
+        190.814,
+        84.462
+      ],
+      "section_number": "1"
+    },
+    {
+      "order": 14,
+      "page": 2,
+      "block_id": "p02-b02",
+      "type": "paragraph",
+      "text": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeling and machine translation [35, 2, 5]. Numerous efforts have since continued to push the boundaries of recurrent language models and encoder-decoder architectures [38, 24, 15].",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b02",
+        "source_excerpt": "Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networks in particular, have been firmly established as state of the art approaches in sequence modeling and transduction problems such as language modeli",
+        "bbox_pdf_points": [
+          108.0,
+          99.891,
+          504.167,
+          152.434
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        99.891,
+        504.167,
+        152.434
+      ]
+    },
+    {
+      "order": 15,
+      "page": 2,
+      "block_id": "p02-b03",
+      "type": "paragraph",
+      "text": "Recurrent models typically factor computation along the symbol positions of the input and output sequences. Aligning the positions to steps in computation time, they generate a sequence of hidden states h_t, as a function of the previous hidden state h_{t-1} and the input for position t. This inherently sequential nature precludes parallelization within training examples, which becomes critical at longer sequence lengths, as memory constraints limit batching across examples. Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter. The fundamental constraint of sequential computation, however, remains.",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b03",
+        "source_excerpt": "Recurrent models typically factor computation along the symbol positions of the input and output sequences. Aligning the positions to steps in computation time, they generate a sequence of hidden states h_t, as a function of the previous hi",
+        "bbox_pdf_points": [
+          108.0,
+          159.916,
+          504.351,
+          245.186
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        159.916,
+        504.351,
+        245.186
+      ]
+    },
+    {
+      "order": 16,
+      "page": 2,
+      "block_id": "p02-b04",
+      "type": "paragraph",
+      "text": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19]. In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network.",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b04",
+        "source_excerpt": "Attention mechanisms have become an integral part of compelling sequence modeling and transduction models in various tasks, allowing modeling of dependencies without regard to their distance in the input or output sequences [2, 19]. In all ",
+        "bbox_pdf_points": [
+          107.641,
+          252.668,
+          505.655,
+          294.302
+        ]
+      },
+      "bbox_pdf_points": [
+        107.641,
+        252.668,
+        505.655,
+        294.302
+      ]
+    },
+    {
+      "order": 17,
+      "page": 2,
+      "block_id": "p02-b05",
+      "type": "paragraph",
+      "text": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output. The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs.",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b05",
+        "source_excerpt": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output. The Transformer allows for significantly more pa",
+        "bbox_pdf_points": [
+          107.691,
+          301.784,
+          505.739,
+          343.418
+        ]
+      },
+      "bbox_pdf_points": [
+        107.691,
+        301.784,
+        505.739,
+        343.418
+      ]
+    },
+    {
+      "order": 18,
+      "page": 2,
+      "block_id": "p02-b06",
+      "type": "section_heading",
+      "text": "2 Background",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b06",
+        "source_excerpt": "2 Background",
+        "bbox_pdf_points": [
+          108.0,
+          364.027,
+          188.829,
+          374.775
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        364.027,
+        188.829,
+        374.775
+      ],
+      "section_number": "2"
+    },
+    {
+      "order": 19,
+      "page": 2,
+      "block_id": "p02-b07",
+      "type": "paragraph",
+      "text": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building block, computing hidden representations in parallel for all input and output positions. In these models, the number of operations required to relate signals from two arbitrary input or output positions grows in the distance between positions, linearly for ConvS2S and logarithmically for ByteNet. This makes it more difficult to learn dependencies between distant positions [12]. In the Transformer this is reduced to a constant number of operations, albeit at the cost of reduced effective resolution due to averaging attention-weighted positions, an effect we counteract with Multi-Head Attention as described in section 3.2.",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b07",
+        "source_excerpt": "The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU [16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic building block, computing hidden representations in",
+        "bbox_pdf_points": [
+          107.691,
+          390.204,
+          505.241,
+          486.384
+        ]
+      },
+      "bbox_pdf_points": [
+        107.691,
+        390.204,
+        505.241,
+        486.384
+      ]
+    },
+    {
+      "order": 20,
+      "page": 2,
+      "block_id": "p02-b08",
+      "type": "paragraph",
+      "text": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence. Self-attention has been used successfully in a variety of tasks including reading comprehension, abstractive summarization, textual entailment and learning task-independent sentence representations [4, 27, 28, 22].",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b08",
+        "source_excerpt": "Self-attention, sometimes called intra-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence. Self-attention has been used successfully in a variety of tas",
+        "bbox_pdf_points": [
+          108.0,
+          493.866,
+          505.25,
+          535.5
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        493.866,
+        505.25,
+        535.5
+      ]
+    },
+    {
+      "order": 21,
+      "page": 2,
+      "block_id": "p02-b09",
+      "type": "paragraph",
+      "text": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-aligned recurrence and have been shown to perform well on simple-language question answering and language modeling tasks [34].",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b09",
+        "source_excerpt": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-aligned recurrence and have been shown to perform well on simple-language question answering and language modeling tasks [34].",
+        "bbox_pdf_points": [
+          108.0,
+          542.981,
+          505.654,
+          573.707
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        542.981,
+        505.654,
+        573.707
+      ]
+    },
+    {
+      "order": 22,
+      "page": 2,
+      "block_id": "p02-b10",
+      "type": "paragraph",
+      "text": "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution. In the following sections, we will describe the Transformer, motivate self-attention and discuss its advantages over models such as [17, 18] and [9].",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b10",
+        "source_excerpt": "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution. In the followin",
+        "bbox_pdf_points": [
+          107.691,
+          581.188,
+          505.657,
+          622.822
+        ]
+      },
+      "bbox_pdf_points": [
+        107.691,
+        581.188,
+        505.657,
+        622.822
+      ]
+    },
+    {
+      "order": 23,
+      "page": 2,
+      "block_id": "p02-b11",
+      "type": "section_heading",
+      "text": "3 Model Architecture",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b11",
+        "source_excerpt": "3 Model Architecture",
+        "bbox_pdf_points": [
+          108.0,
+          643.431,
+          226.093,
+          654.179
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        643.431,
+        226.093,
+        654.179
+      ],
+      "section_number": "3"
+    },
+    {
+      "order": 24,
+      "page": 2,
+      "block_id": "p02-b12",
+      "type": "paragraph",
+      "text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35]. Here, the encoder maps an input sequence of symbol representations (x_1, ..., x_n) to a sequence of continuous representations z = (z_1, ..., z_n). Given z, the decoder then generates an output sequence (y_1, ..., y_m) of symbols one element at a time. At each step the model is auto-regressive [10], consuming the previously generated symbols as additional input when generating the next.",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b12",
+        "source_excerpt": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35]. Here, the encoder maps an input sequence of symbol representations (x_1, ..., x_n) to a sequence of continuous representations z = (z_1, ...,",
+        "bbox_pdf_points": [
+          108.0,
+          669.609,
+          505.743,
+          722.152
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        669.609,
+        505.743,
+        722.152
+      ]
+    },
+    {
+      "order": 25,
+      "page": 2,
+      "block_id": "p02-b13",
+      "type": "footer",
+      "text": "2",
+      "evidence": {
+        "page": 2,
+        "block_id": "p02-b13",
+        "source_excerpt": "2",
+        "bbox_pdf_points": [
+          303.509,
+          743.133,
+          308.49,
+          752.04
+        ]
+      },
+      "bbox_pdf_points": [
+        303.509,
+        743.133,
+        308.49,
+        752.04
+      ]
+    },
+    {
+      "order": 26,
+      "page": 3,
+      "block_id": "p03-b01",
+      "type": "figure",
+      "text": "Figure 1 diagram; internal labels are preserved in figure_labels.",
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b01",
+        "source_excerpt": "Figure 1 diagram; internal labels are preserved in figure_labels.",
+        "bbox_pdf_points": [
+          190.0,
+          65.0,
+          430.0,
+          400.0
+        ]
+      },
+      "bbox_pdf_points": [
+        190.0,
+        65.0,
+        430.0,
+        400.0
+      ],
+      "figure_number": "1",
+      "figure_labels": [
+        "Output Probabilities",
+        "Softmax",
+        "Linear",
+        "Add & Norm",
+        "Feed Forward",
+        "Multi-Head Attention",
+        "Masked Multi-Head Attention",
+        "N×",
+        "Positional Encoding",
+        "Input Embedding",
+        "Output Embedding",
+        "Inputs",
+        "Outputs (shifted right)"
+      ]
+    },
+    {
+      "order": 27,
+      "page": 3,
+      "block_id": "p03-b02",
+      "type": "figure_caption",
+      "text": "Figure 1: The Transformer - model architecture.",
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b02",
+        "source_excerpt": "Figure 1: The Transformer - model architecture.",
+        "bbox_pdf_points": [
+          210.011,
+          405.546,
+          401.99,
+          414.453
+        ]
+      },
+      "bbox_pdf_points": [
+        210.011,
+        405.546,
+        401.99,
+        414.453
+      ],
+      "figure_number": "1"
+    },
+    {
+      "order": 28,
+      "page": 3,
+      "block_id": "p03-b03",
+      "type": "paragraph",
+      "text": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder, shown in the left and right halves of Figure 1, respectively.",
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b03",
+        "source_excerpt": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder, shown in the left and right halves of Figure 1, respectively.",
+        "bbox_pdf_points": [
+          107.691,
+          437.598,
+          505.247,
+          468.323
+        ]
+      },
+      "bbox_pdf_points": [
+        107.691,
+        437.598,
+        505.247,
+        468.323
+      ]
+    },
+    {
+      "order": 29,
+      "page": 3,
+      "block_id": "p03-b04",
+      "type": "section_heading",
+      "text": "3.1 Encoder and Decoder Stacks",
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b04",
+        "source_excerpt": "3.1 Encoder and Decoder Stacks",
+        "bbox_pdf_points": [
+          108.0,
+          483.764,
+          253.006,
+          492.72
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        483.764,
+        253.006,
+        492.72
+      ],
+      "section_number": "3.1"
+    },
+    {
+      "order": 30,
+      "page": 3,
+      "block_id": "p03-b05",
+      "type": "paragraph",
+      "text": "Encoder: The encoder is composed of a stack of N = 6 identical layers. Each layer has two sub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, position-wise fully connected feed-forward network. We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer is LayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself. To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension d_model = 512.",
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b05",
+        "source_excerpt": "Encoder: The encoder is composed of a stack of N = 6 identical layers. Each layer has two sub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, position-wise fully connected feed-forward network. We emp",
+        "bbox_pdf_points": [
+          107.641,
+          503.702,
+          505.657,
+          579.071
+        ]
+      },
+      "bbox_pdf_points": [
+        107.641,
+        503.702,
+        505.657,
+        579.071
+      ]
+    },
+    {
+      "order": 31,
+      "page": 3,
+      "block_id": "p03-b06",
+      "type": "paragraph",
+      "text": "Decoder: The decoder is also composed of a stack of N = 6 identical layers. In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder stack. Similar to the encoder, we employ residual connections around each of the sub-layers, followed by layer normalization. We also modify the self-attention sub-layer in the decoder stack to prevent positions from attending to subsequent positions. This masking, combined with fact that the output embeddings are offset by one position, ensures that the predictions for position i can depend only on the known outputs at positions less than i.",
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b06",
+        "source_excerpt": "Decoder: The decoder is also composed of a stack of N = 6 identical layers. In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder s",
+        "bbox_pdf_points": [
+          108.0,
+          592.278,
+          504.001,
+          666.798
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        592.278,
+        504.001,
+        666.798
+      ]
+    },
+    {
+      "order": 32,
+      "page": 3,
+      "block_id": "p03-b07",
+      "type": "section_heading",
+      "text": "3.2 Attention",
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b07",
+        "source_excerpt": "3.2 Attention",
+        "bbox_pdf_points": [
+          108.0,
+          682.239,
+          170.814,
+          691.195
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        682.239,
+        170.814,
+        691.195
+      ],
+      "section_number": "3.2"
+    },
+    {
+      "order": 33,
+      "page": 3,
+      "block_id": "p03-b08",
+      "type": "paragraph",
+      "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors. The output is computed as a weighted sum",
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b08",
+        "source_excerpt": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors. The output is computed as a weighted sum",
+        "bbox_pdf_points": [
+          107.641,
+          702.336,
+          505.249,
+          722.152
+        ]
+      },
+      "bbox_pdf_points": [
+        107.641,
+        702.336,
+        505.249,
+        722.152
+      ],
+      "continues_on_page": 4
+    },
+    {
+      "order": 34,
+      "page": 3,
+      "block_id": "p03-b09",
+      "type": "footer",
+      "text": "3",
+      "evidence": {
+        "page": 3,
+        "block_id": "p03-b09",
+        "source_excerpt": "3",
+        "bbox_pdf_points": [
+          303.509,
+          743.133,
+          308.49,
+          752.04
+        ]
+      },
+      "bbox_pdf_points": [
+        303.509,
+        743.133,
+        308.49,
+        752.04
+      ]
+    },
+    {
+      "order": 35,
+      "page": 4,
+      "block_id": "p04-b01",
+      "type": "figure",
+      "text": "Figure 2 diagram; internal labels are preserved in figure_labels.",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b01",
+        "source_excerpt": "Figure 2 diagram; internal labels are preserved in figure_labels.",
+        "bbox_pdf_points": [
+          140.0,
+          65.0,
+          475.0,
+          265.0
+        ]
+      },
+      "bbox_pdf_points": [
+        140.0,
+        65.0,
+        475.0,
+        265.0
+      ],
+      "figure_number": "2",
+      "figure_labels": [
+        "Scaled Dot-Product Attention",
+        "Multi-Head Attention",
+        "MatMul",
+        "SoftMax",
+        "Mask (opt.)",
+        "Scale",
+        "Q",
+        "K",
+        "V",
+        "Linear",
+        "Concat",
+        "h"
+      ]
+    },
+    {
+      "order": 36,
+      "page": 4,
+      "block_id": "p04-b02",
+      "type": "figure_caption",
+      "text": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several attention layers running in parallel.",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b02",
+        "source_excerpt": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several attention layers running in parallel.",
+        "bbox_pdf_points": [
+          108.0,
+          275.264,
+          503.997,
+          295.08
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        275.264,
+        503.997,
+        295.08
+      ],
+      "figure_number": "2"
+    },
+    {
+      "order": 37,
+      "page": 4,
+      "block_id": "p04-b03",
+      "type": "paragraph",
+      "text": "of the values, where the weight assigned to each value is computed by a compatibility function of the query with the corresponding key.",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b03",
+        "source_excerpt": "of the values, where the weight assigned to each value is computed by a compatibility function of the query with the corresponding key.",
+        "bbox_pdf_points": [
+          108.0,
+          317.979,
+          503.995,
+          337.795
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        317.979,
+        503.995,
+        337.795
+      ],
+      "continued_from_page": 3
+    },
+    {
+      "order": 38,
+      "page": 4,
+      "block_id": "p04-b04",
+      "type": "section_heading",
+      "text": "3.2.1 Scaled Dot-Product Attention",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b04",
+        "source_excerpt": "3.2.1 Scaled Dot-Product Attention",
+        "bbox_pdf_points": [
+          108.0,
+          351.829,
+          263.885,
+          360.785
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        351.829,
+        263.885,
+        360.785
+      ],
+      "section_number": "3.2.1"
+    },
+    {
+      "order": 39,
+      "page": 4,
+      "block_id": "p04-b05",
+      "type": "paragraph",
+      "text": "We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of queries and keys of dimension d_k, and values of dimension d_v. We compute the dot products of the query with all keys, divide each by sqrt(d_k), and apply a softmax function to obtain the weights on the values.",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b05",
+        "source_excerpt": "We call our particular attention \"Scaled Dot-Product Attention\" (Figure 2). The input consists of queries and keys of dimension d_k, and values of dimension d_v. We compute the dot products of the query with all keys, divide each by sqrt(d_",
+        "bbox_pdf_points": [
+          107.532,
+          370.578,
+          504.0,
+          412.212
+        ]
+      },
+      "bbox_pdf_points": [
+        107.532,
+        370.578,
+        504.0,
+        412.212
+      ]
+    },
+    {
+      "order": 40,
+      "page": 4,
+      "block_id": "p04-b06",
+      "type": "paragraph",
+      "text": "In practice, we compute the attention function on a set of queries simultaneously, packed together into a matrix Q. The keys and values are also packed together into matrices K and V. We compute the matrix of outputs as:",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b06",
+        "source_excerpt": "In practice, we compute the attention function on a set of queries simultaneously, packed together into a matrix Q. The keys and values are also packed together into matrices K and V. We compute the matrix of outputs as:",
+        "bbox_pdf_points": [
+          108.0,
+          419.694,
+          504.17,
+          450.419
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        419.694,
+        504.17,
+        450.419
+      ]
+    },
+    {
+      "order": 41,
+      "page": 4,
+      "block_id": "p04-b07",
+      "type": "formula",
+      "text": "Attention(Q, K, V) = softmax(QK^T / sqrt(d_k))V (1)",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b07",
+        "source_excerpt": "Attention(Q, K, V) = softmax(QK^T / sqrt(d_k))V (1)",
+        "bbox_pdf_points": [
+          219.97,
+          465.577,
+          504.667,
+          491.064
+        ]
+      },
+      "bbox_pdf_points": [
+        219.97,
+        465.577,
+        504.667,
+        491.064
+      ],
+      "formula_id": "f-display-01",
+      "formula_number": "(1)"
+    },
+    {
+      "order": 42,
+      "page": 4,
+      "block_id": "p04-b08",
+      "type": "paragraph",
+      "text": "The two most commonly used attention functions are additive attention [2], and dot-product (multiplicative) attention. Dot-product attention is identical to our algorithm, except for the scaling factor of 1/sqrt(d_k). Additive attention computes the compatibility function using a feed-forward network with a single hidden layer. While the two are similar in theoretical complexity, dot-product attention is much faster and more space-efficient in practice, since it can be implemented using highly optimized matrix multiplication code.",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b08",
+        "source_excerpt": "The two most commonly used attention functions are additive attention [2], and dot-product (multiplicative) attention. Dot-product attention is identical to our algorithm, except for the scaling factor of 1/sqrt(d_k). Additive attention com",
+        "bbox_pdf_points": [
+          107.691,
+          500.319,
+          505.653,
+          566.032
+        ]
+      },
+      "bbox_pdf_points": [
+        107.691,
+        500.319,
+        505.653,
+        566.032
+      ]
+    },
+    {
+      "order": 43,
+      "page": 4,
+      "block_id": "p04-b09",
+      "type": "paragraph",
+      "text": "While for small values of d_k the two mechanisms perform similarly, additive attention outperforms dot product attention without scaling for larger values of d_k [3]. We suspect that for large values of d_k, the dot products grow large in magnitude, pushing the softmax function into regions where it has extremely small gradients 4. To counteract this effect, we scale the dot products by 1/sqrt(d_k).",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b09",
+        "source_excerpt": "While for small values of d_k the two mechanisms perform similarly, additive attention outperforms dot product attention without scaling for larger values of d_k [3]. We suspect that for large values of d_k, the dot products grow large in m",
+        "bbox_pdf_points": [
+          107.532,
+          573.355,
+          503.999,
+          618.556
+        ]
+      },
+      "bbox_pdf_points": [
+        107.532,
+        573.355,
+        503.999,
+        618.556
+      ],
+      "footnote_marker": "4"
+    },
+    {
+      "order": 44,
+      "page": 4,
+      "block_id": "p04-b10",
+      "type": "section_heading",
+      "text": "3.2.2 Multi-Head Attention",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b10",
+        "source_excerpt": "3.2.2 Multi-Head Attention",
+        "bbox_pdf_points": [
+          108.0,
+          631.553,
+          230.59,
+          640.509
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        631.553,
+        230.59,
+        640.509
+      ],
+      "section_number": "3.2.2"
+    },
+    {
+      "order": 45,
+      "page": 4,
+      "block_id": "p04-b11",
+      "type": "paragraph",
+      "text": "Instead of performing a single attention function with d_model-dimensional keys, values and queries, we found it beneficial to linearly project the queries, keys and values h times with different, learned linear projections to d_k, d_k and d_v dimensions, respectively. On each of these projected versions of queries, keys and values we then perform the attention function in parallel, yielding d_v-dimensional",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b11",
+        "source_excerpt": "Instead of performing a single attention function with d_model-dimensional keys, values and queries, we found it beneficial to linearly project the queries, keys and values h times with different, learned linear projections to d_k, d_k and ",
+        "bbox_pdf_points": [
+          107.641,
+          650.143,
+          505.241,
+          692.632
+        ]
+      },
+      "bbox_pdf_points": [
+        107.641,
+        650.143,
+        505.241,
+        692.632
+      ],
+      "continues_on_page": 5
+    },
+    {
+      "order": 46,
+      "page": 4,
+      "block_id": "p04-b12",
+      "type": "footnote",
+      "text": "4To illustrate why the dot products get large, assume that the components of q and k are independent random variables with mean 0 and variance 1. Then their dot product, q · k = sum_{i=1}^{d_k} q_i k_i, has mean 0 and variance d_k.",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b12",
+        "source_excerpt": "4To illustrate why the dot products get large, assume that the components of q and k are independent random variables with mean 0 and variance 1. Then their dot product, q · k = sum_{i=1}^{d_k} q_i k_i, has mean 0 and variance d_k.",
+        "bbox_pdf_points": [
+          107.776,
+          700.788,
+          504.002,
+          723.9
+        ]
+      },
+      "bbox_pdf_points": [
+        107.776,
+        700.788,
+        504.002,
+        723.9
+      ],
+      "marker": "4"
+    },
+    {
+      "order": 47,
+      "page": 4,
+      "block_id": "p04-b13",
+      "type": "footer",
+      "text": "4",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b13",
+        "source_excerpt": "4",
+        "bbox_pdf_points": [
+          303.509,
+          743.133,
+          308.49,
+          752.04
+        ]
+      },
+      "bbox_pdf_points": [
+        303.509,
+        743.133,
+        308.49,
+        752.04
+      ]
+    },
+    {
+      "order": 48,
+      "page": 5,
+      "block_id": "p05-b01",
+      "type": "paragraph",
+      "text": "output values. These are concatenated and once again projected, resulting in the final values, as depicted in Figure 2.",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b01",
+        "source_excerpt": "output values. These are concatenated and once again projected, resulting in the final values, as depicted in Figure 2.",
+        "bbox_pdf_points": [
+          108.0,
+          75.208,
+          503.997,
+          95.024
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        75.208,
+        503.997,
+        95.024
+      ],
+      "continued_from_page": 4
+    },
+    {
+      "order": 49,
+      "page": 5,
+      "block_id": "p05-b02",
+      "type": "paragraph",
+      "text": "Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b02",
+        "source_excerpt": "Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this.",
+        "bbox_pdf_points": [
+          108.0,
+          102.505,
+          503.997,
+          122.321
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        102.505,
+        503.997,
+        122.321
+      ]
+    },
+    {
+      "order": 50,
+      "page": 5,
+      "block_id": "p05-b03",
+      "type": "formula",
+      "text": "MultiHead(Q, K, V) = Concat(head_1, ..., head_h)W^O; where head_i = Attention(QW_i^Q, KW_i^K, VW_i^V)",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b03",
+        "source_excerpt": "MultiHead(Q, K, V) = Concat(head_1, ..., head_h)W^O; where head_i = Attention(QW_i^Q, KW_i^K, VW_i^V)",
+        "bbox_pdf_points": [
+          186.94,
+          146.429,
+          425.06,
+          176.323
+        ]
+      },
+      "bbox_pdf_points": [
+        186.94,
+        146.429,
+        425.06,
+        176.323
+      ],
+      "formula_id": "f-display-02",
+      "formula_number": null
+    },
+    {
+      "order": 51,
+      "page": 5,
+      "block_id": "p05-b04",
+      "type": "paragraph",
+      "text": "Where the projections are parameter matrices W_i^Q in R^{d_model x d_k}, W_i^K in R^{d_model x d_k}, W_i^V in R^{d_model x d_v} and W^O in R^{hd_v x d_model}.",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b04",
+        "source_excerpt": "Where the projections are parameter matrices W_i^Q in R^{d_model x d_k}, W_i^K in R^{d_model x d_k}, W_i^V in R^{d_model x d_v} and W^O in R^{hd_v x d_model}.",
+        "bbox_pdf_points": [
+          107.532,
+          203.681,
+          502.824,
+          229.027
+        ]
+      },
+      "bbox_pdf_points": [
+        107.532,
+        203.681,
+        502.824,
+        229.027
+      ]
+    },
+    {
+      "order": 52,
+      "page": 5,
+      "block_id": "p05-b05",
+      "type": "paragraph",
+      "text": "In this work we employ h = 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model/h = 64. Due to the reduced dimension of each head, the total computational cost is similar to that of single-head attention with full dimensionality.",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b05",
+        "source_excerpt": "In this work we employ h = 8 parallel attention layers, or heads. For each of these we use d_k = d_v = d_model/h = 64. Due to the reduced dimension of each head, the total computational cost is similar to that of single-head attention with ",
+        "bbox_pdf_points": [
+          108.0,
+          235.014,
+          504.002,
+          265.899
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        235.014,
+        504.002,
+        265.899
+      ]
+    },
+    {
+      "order": 53,
+      "page": 5,
+      "block_id": "p05-b06",
+      "type": "section_heading",
+      "text": "3.2.3 Applications of Attention in our Model",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b06",
+        "source_excerpt": "3.2.3 Applications of Attention in our Model",
+        "bbox_pdf_points": [
+          108.0,
+          281.045,
+          302.858,
+          290.001
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        281.045,
+        302.858,
+        290.001
+      ],
+      "section_number": "3.2.3"
+    },
+    {
+      "order": 54,
+      "page": 5,
+      "block_id": "p05-b07",
+      "type": "paragraph",
+      "text": "The Transformer uses multi-head attention in three different ways:",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b07",
+        "source_excerpt": "The Transformer uses multi-head attention in three different ways:",
+        "bbox_pdf_points": [
+          107.691,
+          300.218,
+          372.606,
+          309.125
+        ]
+      },
+      "bbox_pdf_points": [
+        107.691,
+        300.218,
+        372.606,
+        309.125
+      ]
+    },
+    {
+      "order": 55,
+      "page": 5,
+      "block_id": "p05-b08",
+      "type": "list_item",
+      "text": "In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and values come from the output of the encoder. This allows every position in the decoder to attend over all positions in the input sequence. This mimics the typical encoder-decoder attention mechanisms in sequence-to-sequence models such as [38, 2, 9].",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b08",
+        "source_excerpt": "In \"encoder-decoder attention\" layers, the queries come from the previous decoder layer, and the memory keys and values come from the output of the encoder. This allows every position in the decoder to attend over all positions in the input",
+        "bbox_pdf_points": [
+          135.397,
+          321.062,
+          505.242,
+          373.606
+        ]
+      },
+      "bbox_pdf_points": [
+        135.397,
+        321.062,
+        505.242,
+        373.606
+      ],
+      "bullet": "•"
+    },
+    {
+      "order": 56,
+      "page": 5,
+      "block_id": "p05-b09",
+      "type": "list_item",
+      "text": "The encoder contains self-attention layers. In a self-attention layer all of the keys, values and queries come from the same place, in this case, the output of the previous layer in the encoder. Each position in the encoder can attend to all positions in the previous layer of the encoder.",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b09",
+        "source_excerpt": "The encoder contains self-attention layers. In a self-attention layer all of the keys, values and queries come from the same place, in this case, the output of the previous layer in the encoder. Each position in the encoder can attend to al",
+        "bbox_pdf_points": [
+          135.397,
+          380.535,
+          504.003,
+          422.169
+        ]
+      },
+      "bbox_pdf_points": [
+        135.397,
+        380.535,
+        504.003,
+        422.169
+      ],
+      "bullet": "•"
+    },
+    {
+      "order": 57,
+      "page": 5,
+      "block_id": "p05-b10",
+      "type": "list_item",
+      "text": "Similarly, self-attention layers in the decoder allow each position in the decoder to attend to all positions in the decoder up to and including that position. We need to prevent leftward information flow in the decoder to preserve the auto-regressive property. We implement this inside of scaled dot-product attention by masking out (setting to -infinity) all values in the input of the softmax which correspond to illegal connections. See Figure 2.",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b10",
+        "source_excerpt": "Similarly, self-attention layers in the decoder allow each position in the decoder to attend to all positions in the decoder up to and including that position. We need to prevent leftward information flow in the decoder to preserve the auto",
+        "bbox_pdf_points": [
+          135.397,
+          429.098,
+          504.003,
+          481.641
+        ]
+      },
+      "bbox_pdf_points": [
+        135.397,
+        429.098,
+        504.003,
+        481.641
+      ],
+      "bullet": "•"
+    },
+    {
+      "order": 58,
+      "page": 5,
+      "block_id": "p05-b11",
+      "type": "section_heading",
+      "text": "3.3 Position-wise Feed-Forward Networks",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b11",
+        "source_excerpt": "3.3 Position-wise Feed-Forward Networks",
+        "bbox_pdf_points": [
+          108.0,
+          498.133,
+          292.866,
+          507.089
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        498.133,
+        292.866,
+        507.089
+      ],
+      "section_number": "3.3"
+    },
+    {
+      "order": 59,
+      "page": 5,
+      "block_id": "p05-b12",
+      "type": "paragraph",
+      "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully connected feed-forward network, which is applied to each position separately and identically. This consists of two linear transformations with a ReLU activation in between.",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b12",
+        "source_excerpt": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully connected feed-forward network, which is applied to each position separately and identically. This consists of two linear transformations wi",
+        "bbox_pdf_points": [
+          108.0,
+          518.651,
+          504.343,
+          549.376
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        518.651,
+        504.343,
+        549.376
+      ]
+    },
+    {
+      "order": 60,
+      "page": 5,
+      "block_id": "p05-b13",
+      "type": "formula",
+      "text": "FFN(x) = max(0, xW_1 + b_1)W_2 + b_2 (2)",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b13",
+        "source_excerpt": "FFN(x) = max(0, xW_1 + b_1)W_2 + b_2 (2)",
+        "bbox_pdf_points": [
+          226.901,
+          569.02,
+          504.667,
+          578.781
+        ]
+      },
+      "bbox_pdf_points": [
+        226.901,
+        569.02,
+        504.667,
+        578.781
+      ],
+      "formula_id": "f-display-03",
+      "formula_number": "(2)"
+    },
+    {
+      "order": 61,
+      "page": 5,
+      "block_id": "p05-b14",
+      "type": "paragraph",
+      "text": "While the linear transformations are the same across different positions, they use different parameters from layer to layer. Another way of describing this is as two convolutions with kernel size 1. The dimensionality of input and output is d_model = 512, and the inner-layer has dimensionality d_ff = 2048.",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b14",
+        "source_excerpt": "While the linear transformations are the same across different positions, they use different parameters from layer to layer. Another way of describing this is as two convolutions with kernel size 1. The dimensionality of input and output is",
+        "bbox_pdf_points": [
+          107.532,
+          590.965,
+          505.745,
+          633.295
+        ]
+      },
+      "bbox_pdf_points": [
+        107.532,
+        590.965,
+        505.745,
+        633.295
+      ]
+    },
+    {
+      "order": 62,
+      "page": 5,
+      "block_id": "p05-b15",
+      "type": "section_heading",
+      "text": "3.4 Embeddings and Softmax",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b15",
+        "source_excerpt": "3.4 Embeddings and Softmax",
+        "bbox_pdf_points": [
+          108.0,
+          649.091,
+          240.024,
+          658.047
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        649.091,
+        240.024,
+        658.047
+      ],
+      "section_number": "3.4"
+    },
+    {
+      "order": 63,
+      "page": 5,
+      "block_id": "p05-b16",
+      "type": "paragraph",
+      "text": "Similarly to other sequence transduction models, we use learned embeddings to convert the input tokens and output tokens to vectors of dimension d_model. We also use the usual learned linear transformation and softmax function to convert the decoder output to predicted next-token probabilities. In our model, we share the same weight matrix between the two embedding layers and the pre-softmax linear transformation, similar to [30]. In the embedding layers, we multiply those weights by sqrt(d_model).",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b16",
+        "source_excerpt": "Similarly to other sequence transduction models, we use learned embeddings to convert the input tokens and output tokens to vectors of dimension d_model. We also use the usual learned linear transformation and softmax function to convert th",
+        "bbox_pdf_points": [
+          108.0,
+          669.609,
+          505.744,
+          723.0
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        669.609,
+        505.744,
+        723.0
+      ]
+    },
+    {
+      "order": 64,
+      "page": 5,
+      "block_id": "p05-b17",
+      "type": "footer",
+      "text": "5",
+      "evidence": {
+        "page": 5,
+        "block_id": "p05-b17",
+        "source_excerpt": "5",
+        "bbox_pdf_points": [
+          303.509,
+          743.133,
+          308.49,
+          752.04
+        ]
+      },
+      "bbox_pdf_points": [
+        303.509,
+        743.133,
+        308.49,
+        752.04
+      ]
+    },
+    {
+      "order": 65,
+      "page": 6,
+      "block_id": "p06-b01",
+      "type": "table",
+      "text": "Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations for different layer types. n is the sequence length, d is the representation dimension, k is the kernel size of convolutions and r the size of the neighborhood in restricted self-attention.",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b01",
+        "source_excerpt": "Table 1: Maximum path lengths, per-layer complexity and minimum number of sequential operations for different layer types. n is the sequence length, d is the representation dimension, k is the kernel size of convolutions and r the size of t",
+        "bbox_pdf_points": [
+          107.691,
+          72.0,
+          504.003,
+          183.566
+        ]
+      },
+      "bbox_pdf_points": [
+        107.691,
+        72.0,
+        504.003,
+        183.566
+      ],
+      "table_id": "table-01"
+    },
+    {
+      "order": 66,
+      "page": 6,
+      "block_id": "p06-b02",
+      "type": "section_heading",
+      "text": "3.5 Positional Encoding",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b02",
+        "source_excerpt": "3.5 Positional Encoding",
+        "bbox_pdf_points": [
+          108.0,
+          214.563,
+          215.198,
+          223.519
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        214.563,
+        215.198,
+        223.519
+      ],
+      "section_number": "3.5"
+    },
+    {
+      "order": 67,
+      "page": 6,
+      "block_id": "p06-b03",
+      "type": "paragraph",
+      "text": "Since our model contains no recurrence and no convolution, in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence. To this end, we add \"positional encodings\" to the input embeddings at the bottoms of the encoder and decoder stacks. The positional encodings have the same dimension d_model as the embeddings, so that the two can be summed. There are many choices of positional encodings, learned and fixed [9].",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b03",
+        "source_excerpt": "Since our model contains no recurrence and no convolution, in order for the model to make use of the order of the sequence, we must inject some information about the relative or absolute position of the tokens in the sequence. To this end, ",
+        "bbox_pdf_points": [
+          108.0,
+          234.657,
+          505.248,
+          298.109
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        234.657,
+        505.248,
+        298.109
+      ]
+    },
+    {
+      "order": 68,
+      "page": 6,
+      "block_id": "p06-b04",
+      "type": "paragraph",
+      "text": "In this work, we use sine and cosine functions of different frequencies:",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b04",
+        "source_excerpt": "In this work, we use sine and cosine functions of different frequencies:",
+        "bbox_pdf_points": [
+          108.0,
+          305.591,
+          389.862,
+          314.498
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        305.591,
+        389.862,
+        314.498
+      ]
+    },
+    {
+      "order": 69,
+      "page": 6,
+      "block_id": "p06-b05",
+      "type": "formula",
+      "text": "PE_(pos,2i) = sin(pos/10000^(2i/d_model)); PE_(pos,2i+1) = cos(pos/10000^(2i/d_model))",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b05",
+        "source_excerpt": "PE_(pos,2i) = sin(pos/10000^(2i/d_model)); PE_(pos,2i+1) = cos(pos/10000^(2i/d_model))",
+        "bbox_pdf_points": [
+          225.694,
+          336.777,
+          386.306,
+          365.753
+        ]
+      },
+      "bbox_pdf_points": [
+        225.694,
+        336.777,
+        386.306,
+        365.753
+      ],
+      "formula_id": "f-display-04",
+      "formula_number": null
+    },
+    {
+      "order": 70,
+      "page": 6,
+      "block_id": "p06-b06",
+      "type": "paragraph",
+      "text": "where pos is the position and i is the dimension. That is, each dimension of the positional encoding corresponds to a sinusoid. The wavelengths form a geometric progression from 2pi to 10000 · 2pi. We chose this function because we hypothesized it would allow the model to easily learn to attend by relative positions, since for any fixed offset k, PE_{pos+k} can be represented as a linear function of PE_pos.",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b06",
+        "source_excerpt": "where pos is the position and i is the dimension. That is, each dimension of the positional encoding corresponds to a sinusoid. The wavelengths form a geometric progression from 2pi to 10000 · 2pi. We chose this function because we hypothes",
+        "bbox_pdf_points": [
+          107.641,
+          378.163,
+          504.343,
+          431.56
+        ]
+      },
+      "bbox_pdf_points": [
+        107.641,
+        378.163,
+        504.343,
+        431.56
+      ]
+    },
+    {
+      "order": 71,
+      "page": 6,
+      "block_id": "p06-b07",
+      "type": "paragraph",
+      "text": "We also experimented with using learned positional embeddings [9] instead, and found that the two versions produced nearly identical results (see Table 3 row (E)). We chose the sinusoidal version because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training.",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b07",
+        "source_excerpt": "We also experimented with using learned positional embeddings [9] instead, and found that the two versions produced nearly identical results (see Table 3 row (E)). We chose the sinusoidal version because it may allow the model to extrapolat",
+        "bbox_pdf_points": [
+          107.532,
+          438.347,
+          504.002,
+          479.981
+        ]
+      },
+      "bbox_pdf_points": [
+        107.532,
+        438.347,
+        504.002,
+        479.981
+      ]
+    },
+    {
+      "order": 72,
+      "page": 6,
+      "block_id": "p06-b08",
+      "type": "section_heading",
+      "text": "4 Why Self-Attention",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b08",
+        "source_excerpt": "4 Why Self-Attention",
+        "bbox_pdf_points": [
+          108.0,
+          497.814,
+          225.041,
+          508.562
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        497.814,
+        225.041,
+        508.562
+      ],
+      "section_number": "4"
+    },
+    {
+      "order": 73,
+      "page": 6,
+      "block_id": "p06-b09",
+      "type": "paragraph",
+      "text": "In this section we compare various aspects of self-attention layers to the recurrent and convolutional layers commonly used for mapping one variable-length sequence of symbol representations (x_1, ..., x_n) to another sequence of equal length (z_1, ..., z_n), with x_i, z_i in R^d, such as a hidden layer in a typical sequence transduction encoder or decoder. Motivating our use of self-attention we consider three desiderata.",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b09",
+        "source_excerpt": "In this section we compare various aspects of self-attention layers to the recurrent and convolutional layers commonly used for mapping one variable-length sequence of symbol representations (x_1, ..., x_n) to another sequence of equal leng",
+        "bbox_pdf_points": [
+          106.834,
+          522.261,
+          505.654,
+          574.805
+        ]
+      },
+      "bbox_pdf_points": [
+        106.834,
+        522.261,
+        505.654,
+        574.805
+      ]
+    },
+    {
+      "order": 74,
+      "page": 6,
+      "block_id": "p06-b10",
+      "type": "paragraph",
+      "text": "One is the total computational complexity per layer. Another is the amount of computation that can be parallelized, as measured by the minimum number of sequential operations required.",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b10",
+        "source_excerpt": "One is the total computational complexity per layer. Another is the amount of computation that can be parallelized, as measured by the minimum number of sequential operations required.",
+        "bbox_pdf_points": [
+          108.0,
+          582.286,
+          504.0,
+          602.102
+        ]
+      },
+      "bbox_pdf_points": [
+        108.0,
+        582.286,
+        504.0,
+        602.102
+      ]
+    },
+    {
+      "order": 75,
+      "page": 6,
+      "block_id": "p06-b11",
+      "type": "paragraph",
+      "text": "The third is the path length between long-range dependencies in the network. Learning long-range dependencies is a key challenge in many sequence transduction tasks. One key factor affecting the ability to learn such dependencies is the length of the paths forward and backward signals have to traverse in the network. The shorter these paths between any combination of positions in the input and output sequences, the easier it is to learn long-range dependencies [12]. Hence we also compare the maximum path length between any two input and output positions in networks composed of the different layer types.",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b11",
+        "source_excerpt": "The third is the path length between long-range dependencies in the network. Learning long-range dependencies is a key challenge in many sequence transduction tasks. One key factor affecting the ability to learn such dependencies is the len",
+        "bbox_pdf_points": [
+          107.691,
+          609.584,
+          504.001,
+          683.945
+        ]
+      },
+      "bbox_pdf_points": [
+        107.691,
+        609.584,
+        504.001,
+        683.945
+      ]
+    },
+    {
+      "order": 76,
+      "page": 6,
+      "block_id": "p06-b12",
+      "type": "paragraph",
+      "text": "As noted in Table 1, a self-attention layer connects all positions with a constant number of sequentially executed operations, whereas a recurrent layer requires O(n) sequential operations. In terms of computational complexity, self-attention layers are faster than recurrent layers when the sequence",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b12",
+        "source_excerpt": "As noted in Table 1, a self-attention layer connects all positions with a constant number of sequentially executed operations, whereas a recurrent layer requires O(n) sequential operations. In terms of computational complexity, self-attenti",
+        "bbox_pdf_points": [
+          107.641,
+          691.427,
+          504.345,
+          722.152
+        ]
+      },
+      "bbox_pdf_points": [
+        107.641,
+        691.427,
+        504.345,
+        722.152
+      ],
+      "truncated_by_requested_page_range": true
+    },
+    {
+      "order": 77,
+      "page": 6,
+      "block_id": "p06-b13",
+      "type": "footer",
+      "text": "6",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b13",
+        "source_excerpt": "6",
+        "bbox_pdf_points": [
+          303.509,
+          743.133,
+          308.49,
+          752.04
+        ]
+      },
+      "bbox_pdf_points": [
+        303.509,
+        743.133,
+        308.49,
+        752.04
+      ]
+    }
+  ],
+  "field_evidence": {
+    "title": {
+      "page": 1,
+      "block_id": "p01-b02",
+      "bbox_pdf_points": [
+        211.488,
+        150.164,
+        399.893,
+        165.641
+      ],
+      "source_excerpt": "Attention Is All You Need"
+    },
+    "authors": {
+      "page": 1,
+      "block_ids": [
+        "p01-b03",
+        "p01-b04",
+        "p01-b05"
+      ],
+      "source_excerpt": "Ashish Vaswani* through Illia Polosukhin* ‡"
+    },
+    "abstract": {
+      "page": 1,
+      "block_id": "p01-b07",
+      "bbox_pdf_points": [
+        143.557,
+        414.21,
+        469.787,
+        575.844
+      ],
+      "source_excerpt": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism."
+    },
+    "sections": {
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "block_ids": [
+        "p02-b01",
+        "p02-b06",
+        "p02-b11",
+        "p03-b04",
+        "p03-b07",
+        "p04-b04",
+        "p04-b10",
+        "p05-b06",
+        "p05-b11",
+        "p05-b15",
+        "p06-b02",
+        "p06-b08"
+      ],
+      "source_excerpt": "1 Introduction through 4 Why Self-Attention"
+    },
+    "tables": {
+      "page": 6,
+      "block_id": "p06-b01",
+      "source_excerpt": "Table 1: Maximum path lengths"
+    },
+    "formulas": {
+      "pages": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "block_ids": [
+        "p04-b07",
+        "p05-b03",
+        "p05-b13",
+        "p06-b05",
+        "p02-b03",
+        "p02-b12",
+        "p03-b05",
+        "p03-b06",
+        "p04-b05",
+        "p04-b06",
+        "p04-b08",
+        "p04-b09",
+        "p04-b11",
+        "p04-b12",
+        "p05-b04",
+        "p05-b05",
+        "p05-b10",
+        "p05-b14",
+        "p05-b16",
+        "p06-b03",
+        "p06-b06",
+        "p06-b09",
+        "p06-b12"
+      ],
+      "source_excerpt": "Display equations (1), unnumbered MultiHead, (2), and unnumbered positional-encoding pair; inline groups itemized separately."
+    },
+    "references": {
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "block_ids": [],
+      "reviewed_block_ids": [
+        "p02-b01",
+        "p02-b02",
+        "p02-b03",
+        "p02-b04",
+        "p02-b05",
+        "p02-b06",
+        "p02-b07",
+        "p02-b08",
+        "p02-b09",
+        "p02-b10",
+        "p02-b11",
+        "p02-b12",
+        "p03-b03",
+        "p03-b04",
+        "p03-b05",
+        "p03-b06",
+        "p03-b07",
+        "p03-b08",
+        "p04-b03",
+        "p04-b04",
+        "p04-b05",
+        "p04-b06",
+        "p04-b08",
+        "p04-b09",
+        "p04-b10",
+        "p04-b11",
+        "p05-b01",
+        "p05-b02",
+        "p05-b04",
+        "p05-b05",
+        "p05-b06",
+        "p05-b07",
+        "p05-b08",
+        "p05-b09",
+        "p05-b10",
+        "p05-b11",
+        "p05-b12",
+        "p05-b14",
+        "p05-b15",
+        "p05-b16",
+        "p06-b02",
+        "p06-b03",
+        "p06-b04",
+        "p06-b06",
+        "p06-b07",
+        "p06-b08",
+        "p06-b09",
+        "p06-b10",
+        "p06-b11",
+        "p06-b12"
+      ],
+      "source_excerpt": "No bibliography or reference-list entry appears in the requested pages; all body blocks were reviewed."
+    },
+    "headers_footers": {
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "block_ids": [
+        "p01-b01",
+        "p01-b11",
+        "p02-b13",
+        "p03-b09",
+        "p04-b13",
+        "p05-b17",
+        "p06-b13"
+      ],
+      "source_excerpt": "Permission header, conference footer, and printed page numbers 2–6."
+    },
+    "margin_notes": {
+      "page": 1,
+      "block_id": "p01-b00",
+      "source_excerpt": "arXiv:1706.03762v7 [cs.CL] 2 Aug 2023"
+    },
+    "reading_order": {
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "block_ids": [
+        "p01-b00",
+        "p01-b01",
+        "p01-b02",
+        "p01-b03",
+        "p01-b04",
+        "p01-b05",
+        "p01-b06",
+        "p01-b07",
+        "p01-b08",
+        "p01-b09",
+        "p01-b10",
+        "p01-b11",
+        "p02-b01",
+        "p02-b02",
+        "p02-b03",
+        "p02-b04",
+        "p02-b05",
+        "p02-b06",
+        "p02-b07",
+        "p02-b08",
+        "p02-b09",
+        "p02-b10",
+        "p02-b11",
+        "p02-b12",
+        "p02-b13",
+        "p03-b01",
+        "p03-b02",
+        "p03-b03",
+        "p03-b04",
+        "p03-b05",
+        "p03-b06",
+        "p03-b07",
+        "p03-b08",
+        "p03-b09",
+        "p04-b01",
+        "p04-b02",
+        "p04-b03",
+        "p04-b04",
+        "p04-b05",
+        "p04-b06",
+        "p04-b07",
+        "p04-b08",
+        "p04-b09",
+        "p04-b10",
+        "p04-b11",
+        "p04-b12",
+        "p04-b13",
+        "p05-b01",
+        "p05-b02",
+        "p05-b03",
+        "p05-b04",
+        "p05-b05",
+        "p05-b06",
+        "p05-b07",
+        "p05-b08",
+        "p05-b09",
+        "p05-b10",
+        "p05-b11",
+        "p05-b12",
+        "p05-b13",
+        "p05-b14",
+        "p05-b15",
+        "p05-b16",
+        "p05-b17",
+        "p06-b01",
+        "p06-b02",
+        "p06-b03",
+        "p06-b04",
+        "p06-b05",
+        "p06-b06",
+        "p06-b07",
+        "p06-b08",
+        "p06-b09",
+        "p06-b10",
+        "p06-b11",
+        "p06-b12",
+        "p06-b13"
+      ],
+      "source_excerpt": "Globally ordered block list; each entry carries its own page/block evidence."
+    }
+  },
+  "field_notes": {
+    "title": "Exact title transcribed from page 1 and visually checked.",
+    "authors": "Eight authors are in printed reading order. Contribution/affiliation markers are retained separately; Illia Polosukhin has no affiliation line on page 1, so affiliation is null rather than inferred.",
+    "abstract": "Complete abstract from page 1; wording and punctuation retained, with layout line wrapping removed and English-to-German kept as a lexical hyphenated compound.",
+    "sections": "Twelve numbered headings occur on pages 2–6. Full paragraph text is stored in reading_order and linked by content_block_ids to avoid divergent duplicate transcriptions. Cross-page and page-range-truncated paragraphs are explicitly marked.",
+    "tables": "One table occurs on pages 1–6: Table 1 on page 6. Caption, four headers, and all sixteen body cells are included. Mathematical cell values also have LaTeX equivalents.",
+    "formulas": "All four displayed formula groups are included, preserving numbers (1) and (2) and null for unnumbered groups. Inline mathematics is grouped by source block; table-cell formulas are preserved in tables rather than duplicated as display formulas. LaTeX is a visual transcription, not a claim about the PDF character stream.",
+    "references": "Empty because no bibliography or reference-list entries occur on pages 1–6. In-text bracketed citation markers are retained verbatim in section/reading-order text but are not expanded or resolved using external knowledge.",
+    "headers_footers": "Includes the page 1 permission header, page 1 conference footer, and printed page-number footers on pages 2–6. Page 1 has no printed numeral.",
+    "margin_notes": "One vertical arXiv identifier/date stamp occurs in the left margin of page 1. No other margin notes were visually found on pages 1–6. Bottom footnotes are separately recorded in footnotes and reading_order, not misclassified as margin notes.",
+    "reading_order": "Contains all front matter, body paragraphs, headings, figure captions and labels, table/formula references, footnotes, running matter, and the incomplete final fragment on page 6. Author rows use vertical bars only to delimit visually parallel author cells; those bars are not source glyphs."
+  },
+  "transcription_conventions": [
+    "Source wording, capitalization, punctuation, citation markers, and lexical hyphens are preserved. Layout line breaks are removed; words split only by end-of-line typesetting are rejoined (for example transduc- + tion becomes transduction).",
+    "Mathematical notation in prose source_text uses plain-text placeholders such as d_model and sqrt(d_k); formulas supplies visually verified LaTeX. No mathematical value is inferred beyond the visible notation.",
+    "Bounding boxes are PDF points in reading-order coordinates [xMin, yMin, xMax, yMax], origin at the top left, as emitted by pdftotext -bbox-layout. A few figure/footnote boxes are approximate visual regions and are not relied on for text identity.",
+    "The last prose block on page 6 ends with 'when the sequence' because the requested page range ends there; no text from page 7 was read or added."
+  ],
+  "footnotes": [
+    {
+      "marker": "*",
+      "text": "*Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and started the effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models and has been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, multi-head attention and the parameter-free position representation and became the other person involved in nearly every detail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase and tensor2tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, and efficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of and implementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively accelerating our research.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b08",
+        "source_excerpt": "*Equal contribution. Listing order is random."
+      }
+    },
+    {
+      "marker": "†",
+      "text": "†Work performed while at Google Brain.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b09",
+        "source_excerpt": "†Work performed while at Google Brain."
+      }
+    },
+    {
+      "marker": "‡",
+      "text": "‡Work performed while at Google Research.",
+      "evidence": {
+        "page": 1,
+        "block_id": "p01-b10",
+        "source_excerpt": "‡Work performed while at Google Research."
+      }
+    },
+    {
+      "marker": "4",
+      "text": "4To illustrate why the dot products get large, assume that the components of q and k are independent random variables with mean 0 and variance 1. Then their dot product, q · k = sum_{i=1}^{d_k} q_i k_i, has mean 0 and variance d_k.",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b12",
+        "source_excerpt": "4To illustrate why the dot products get large"
+      }
+    }
+  ],
+  "uncertainties": [
+    {
+      "uncertainty_id": "u01",
+      "status": "resolved",
+      "severity": "low",
+      "fields": [
+        "formulas",
+        "tables"
+      ],
+      "pages": [
+        4,
+        5,
+        6
+      ],
+      "description": "Raw PDF extraction flattened or reordered radicals, superscripts, subscripts, and the summation. These were checked against 160-dpi page renders and transcribed into LaTeX; residual risk concerns typographic representation only, not the visible mathematical content.",
+      "evidence": {
+        "block_ids": [
+          "p04-b07",
+          "p04-b12",
+          "p05-b03",
+          "p05-b04",
+          "p05-b13",
+          "p06-b01",
+          "p06-b05"
+        ]
+      }
+    },
+    {
+      "uncertainty_id": "u02",
+      "status": "accepted_scope_limit",
+      "severity": "low",
+      "fields": [
+        "reading_order"
+      ],
+      "pages": [
+        3,
+        4
+      ],
+      "description": "Figure labels and captions were manually transcribed, but diagram geometry and arrow connectivity are not serialized because the output_contract has no figures field. The figure blocks explicitly state this scope rather than treating labels as body prose.",
+      "evidence": {
+        "block_ids": [
+          "p03-b01",
+          "p03-b02",
+          "p04-b01",
+          "p04-b02"
+        ]
+      }
+    }
+  ],
+  "change_records": [
+    {
+      "change_id": "c01",
+      "stage": "initial_extraction",
+      "fields": [
+        "all"
+      ],
+      "change": "Created independent layout, raw, and bbox text extractions for pages 1–6 using pdftotext; rendered pages independently with pdftoppm. No prior baseline, submitted Skill, benchmark script, or self-test result was used.",
+      "evidence": {
+        "work_files": [
+          "pages1-6-layout.txt",
+          "pages1-6-raw.txt",
+          "pages1-6-bbox.html",
+          "page-01.png through page-06.png"
+        ]
+      }
+    },
+    {
+      "change_id": "c02",
+      "stage": "visual_correction",
+      "fields": [
+        "formulas"
+      ],
+      "change": "Corrected equation (1) from raw extraction order 'softmax(QKT / √ dk)V' to the visually displayed softmax(QK^T / sqrt(d_k))V, retaining formula number (1).",
+      "evidence": {
+        "page": 4,
+        "block_id": "p04-b07"
+      }
+    },
+    {
+      "change_id": "c03",
+      "stage": "visual_correction",
+      "fields": [
+        "formulas"
+      ],
+      "change": "Restored MultiHead/head_i line structure and projection-matrix superscripts/subscripts that raw extraction had split across lines.",
+      "evidence": {
+        "page": 5,
+        "block_ids": [
+          "p05-b03",
+          "p05-b04"
+        ]
+      }
+    },
+    {
+      "change_id": "c04",
+      "stage": "visual_correction",
+      "fields": [
+        "tables"
+      ],
+      "change": "Restored the two-line 'Sequential Operations' header and verified all exponents, products, log_k(n), and n/r cells against the page render.",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b01"
+      }
+    },
+    {
+      "change_id": "c05",
+      "stage": "visual_correction",
+      "fields": [
+        "formulas"
+      ],
+      "change": "Corrected flattened positional-encoding exponents from raw '100002i/dmodel' to 10000^(2i/d_model) for both sine and cosine lines.",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b05"
+      }
+    },
+    {
+      "change_id": "c06",
+      "stage": "scope_preservation",
+      "fields": [
+        "sections",
+        "reading_order"
+      ],
+      "change": "Kept the page 6 final paragraph as an incomplete fragment ending 'when the sequence'; did not complete it from page 7 or prior knowledge.",
+      "evidence": {
+        "page": 6,
+        "block_id": "p06-b12"
+      }
+    },
+    {
+      "change_id": "c07",
+      "stage": "classification_review",
+      "fields": [
+        "headers_footers",
+        "margin_notes",
+        "references"
+      ],
+      "change": "Classified the vertical arXiv stamp as a margin note, permission/conference text and numerals as running matter, and left references empty because no bibliography entries are present in the requested pages.",
+      "evidence": {
+        "block_ids": [
+          "p01-b00",
+          "p01-b01",
+          "p01-b11",
+          "p02-b13",
+          "p03-b09",
+          "p04-b13",
+          "p05-b17",
+          "p06-b13"
+        ]
+      }
+    },
+    {
+      "change_id": "c08",
+      "stage": "structural_review",
+      "fields": [
+        "sections",
+        "tables",
+        "reading_order"
+      ],
+      "change": "Removed the physical Table 1 float from section 4 content_block_ids and linked it with related_table_ids instead, preserving its actual position before the section 3.5 and section 4 headings while retaining its semantic discussion in section 4.",
+      "evidence": {
+        "page": 6,
+        "block_ids": [
+          "p06-b01",
+          "p06-b02",
+          "p06-b08",
+          "p06-b12"
+        ]
+      }
+    }
+  ],
+  "verification": {
+    "pages_visually_reviewed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "render_files": [
+      "bohrium/tests/agent_baseline_run2_work/page-01.png",
+      "bohrium/tests/agent_baseline_run2_work/page-02.png",
+      "bohrium/tests/agent_baseline_run2_work/page-03.png",
+      "bohrium/tests/agent_baseline_run2_work/page-04.png",
+      "bohrium/tests/agent_baseline_run2_work/page-05.png",
+      "bohrium/tests/agent_baseline_run2_work/page-06.png"
+    ],
+    "render_resolution_dpi": 160,
+    "requested_fields_reviewed": [
+      "title",
+      "authors",
+      "abstract",
+      "sections",
+      "tables",
+      "formulas",
+      "references",
+      "headers_footers",
+      "margin_notes",
+      "reading_order"
+    ],
+    "all_requested_fields_have_page_block_evidence": true,
+    "json_validation": "passed_contract_type_block_reference_table_and_formula_checks",
+    "external_sources_used": false,
+    "prior_baseline_or_skill_results_used": false
+  },
+  "run": {
+    "start_timestamp": "2026-12-10T13:32:21.3173030+08:00",
+    "end_timestamp": "2026-12-10T13:48:28.157015+08:00",
+    "elapsed_seconds": 966.84,
+    "timezone": "Asia/Shanghai"
+  }
+}

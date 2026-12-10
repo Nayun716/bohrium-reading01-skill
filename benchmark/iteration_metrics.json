@@ -1,6 +1,6 @@
 {
   "purpose": "Actual development iteration evidence; not formal test output.",
-  "comparability_warning": "v1/v2 used a three-page derivative PDF; later runs used pages 1-6 of the full source. Runtime and counts across scopes are not comparable. The current parser was directly smoke-tested after the final Agent comparison; no new Agent quality/runtime measurement is claimed for the last deterministic fixes.",
+  "comparability_warning": "v1/v2 used a three-page derivative PDF; later runs used pages 1-6 of the full source. Runtime and counts across scopes are not comparable. Current revision8 has two final Skill Agent repeats and two baseline runs; earlier versions remain historical and are not pooled with the final repeats.",
   "records": {
     "v1_original_parser": {
       "source_file": "result.json",
@@ -69,8 +69,8 @@
       "margin_notes": 1,
       "elapsed_s": 1.031
     },
-    "reviewed_skill_agent": {
-      "source_file": "skill_result.json",
+    "reviewed_skill_agent_72_point_version": {
+      "source_file": "Historical Attempt 147644 output; superseded by the repeat2 components",
       "status": "success",
       "title": "Attention Is All You Need",
       "selected_pages": [
@@ -96,7 +96,7 @@
       "elapsed_s": 1.047
     },
     "current_parser_after_review": {
-      "source_file": "result.json",
+      "source_file": "metrics_automatic.json",
       "status": "partial",
       "title": "Attention Is All You Need",
       "selected_pages": [
@@ -110,16 +110,20 @@
       "empty_contract_fields": [
         "references"
       ],
-      "authors_count": 11,
-      "formula_count": 13,
+      "authors_count": 8,
+      "authors_exact_order": true,
+      "formula_count": 10,
+      "formula_raw_mean": 1.0,
+      "numbered_equations_attached": 2,
       "table_shapes": [
         [
-          6,
-          5
+          5,
+          4
         ]
       ],
+      "table_cells_correct": 20,
       "margin_notes": 1,
-      "elapsed_s": 1.0
+      "elapsed_s": 1.531
     }
   },
   "agent_runtime_iterations": {
@@ -129,13 +133,39 @@
       "model_call_end_events": 32,
       "within_900_s": false
     },
-    "skill_final": {
+    "skill_final_72_point_version": {
       "session_id": "6845bc81-8435-4b40-94fa-ebf43973ce91",
       "session_elapsed_s": 832.466,
       "model_call_end_events": 24,
       "within_900_s": true,
       "agent_finalized_at_s": 769.389
     },
-    "change": "The final Skill prohibits development self-tests during scored cases and requires finalization by 780 seconds. One run per version; this is not a variance estimate."
+    "skill_revision8_preautomation": {
+      "session_elapsed_s": 780.459,
+      "model_call_end_events": null,
+      "within_900_s": true,
+      "status": "success",
+      "note": "Agent still corrected reading order, formula fragments, footnote continuation, and MultiHead grouping; excluded from final repeats."
+    },
+    "skill_revision8_repeat1": {
+      "session_elapsed_s": 396.6,
+      "model_call_end_events": null,
+      "within_900_s": true,
+      "status": "success"
+    },
+    "skill_revision8_repeat2": {
+      "session_elapsed_s": 346.769,
+      "model_call_end_events": null,
+      "within_900_s": true,
+      "status": "success"
+    },
+    "baseline_repeat2": {
+      "session_elapsed_s": 966.84,
+      "model_call_end_events": null,
+      "within_900_s": false,
+      "status": "success",
+      "note": "Local development run was not forcibly terminated at 900 seconds."
+    },
+    "change": "The final Skill uses 480-second extraction, 600-second optional-work, and 660-second validation convergence thresholds. Two final Skill runs share code and core structures; old per-version runs remain separate history."
   }
 }

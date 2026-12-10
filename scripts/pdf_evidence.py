@@ -37,6 +37,9 @@ ABSTRACT_RE = re.compile(r"^(?:abstract|摘要)\s*[:：]?\s*(.*)$", re.I | re.S)
 REFERENCES_RE = re.compile(r"^(?:references|bibliography|参考文献)\s*$", re.I)
 FORMULA_NO_RE = re.compile(r"(?:\(|［|\[)\d+(?:[.\-–]\d+)*(?:\)|］|\])\s*$")
 UNREADABLE_RE = re.compile(r"\ufffd|\(cid:\d+\)|[\x00-\x08\x0b\x0c\x0e-\x1f]")
+AFFILIATION_RE = re.compile(
+    r"university|institute|department|laboratory|college|academy|research|centre|center|school|hospital|brain|大学|学院|研究所|实验室|研究院",
+    re.I)
 COMMON_HEADINGS = {
     "introduction": 1, "background": 1, "methods": 1, "methodology": 1,
     "materials and methods": 1, "results": 1, "discussion": 1,
@@ -239,6 +242,81 @@ def html_table(matrix: list[list[str]]) -> str:
         cells = "".join("<td>" + html.escape(cell).replace("\n", "<br>") + "</td>" for cell in row)
         rows.append("<tr>" + cells + "</tr>")
     return "<table>" + "".join(rows) + "</table>"
+
+
+def refine_borderless_table(table: dict[str, Any], blocks: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Recover regular borderless grids from complete cell-text blocks, not word-width cuts."""
+    if table.get("source_tool") != "pymupdf-text-candidate":
+        return None
+    source = [block for block in blocks if block.get("kind") == "table_cell_text"
+              and block.get("superseded_by") == table["table_id"] and block.get("bbox")
+              and normalized(block.get("text", ""))]
+    if len(source) < 6:
+        return None
+    def row_y(block: dict[str, Any]) -> float:
+        baselines = [span["bbox"][3] for span in block.get("spans", [])
+                     if span.get("script") == "baseline" and span.get("bbox")]
+        return statistics.median(baselines) if baselines else (block["bbox"][1] + block["bbox"][3]) / 2
+    rows: list[list[dict[str, Any]]] = []
+    for block in sorted(source, key=lambda item: (row_y(item), item["bbox"][0])):
+        if not rows or abs(row_y(block) - statistics.median(row_y(item) for item in rows[-1])) > 2.5:
+            rows.append([block])
+        else:
+            rows[-1].append(block)
+    left_edge = table["bbox"][0]
+    anchored = [[*sorted(row, key=lambda item: item["bbox"][0])] for row in rows
+                if min(item["bbox"][0] for item in row) <= left_edge + 5]
+    if len(anchored) < 3:
+        return None
+    counts = [len(row) for row in anchored]
+    column_count = statistics.mode(counts)
+    if column_count < 2 or counts.count(column_count) < 3 or any(count != column_count for count in counts):
+        return None
+    centers = [statistics.median((row[col]["bbox"][0] + row[col]["bbox"][2]) / 2 for row in anchored)
+               for col in range(column_count)]
+    if any(b <= a for a, b in zip(centers, centers[1:])):
+        return None
+    merged_rows: list[list[list[dict[str, Any]]]] = []
+    for row in rows:
+        row = sorted(row, key=lambda item: item["bbox"][0])
+        is_anchor = min(item["bbox"][0] for item in row) <= left_edge + 5
+        if is_anchor:
+            merged_rows.append([[item] for item in row])
+            continue
+        if not merged_rows or len(row) > column_count:
+            return None
+        assignments: dict[int, list[dict[str, Any]]] = {}
+        for item in row:
+            center = (item["bbox"][0] + item["bbox"][2]) / 2
+            col = min(range(column_count), key=lambda index: abs(centers[index] - center))
+            if col in assignments:
+                return None
+            assignments[col] = [item]
+        for col, items in assignments.items():
+            merged_rows[-1][col].extend(items)
+    if any(len(row) != column_count for row in merged_rows):
+        return None
+    matrix = []
+    cells = []
+    for row_index, row in enumerate(merged_rows):
+        values = []
+        for col_index, items in enumerate(row):
+            text = "\n".join(item["text"] for item in items)
+            values.append(text)
+            cells.append({"row": row_index, "col": col_index,
+                          "bbox": clean_bbox(union_bbox([item["bbox"] for item in items])),
+                          "text": text, "covered": False,
+                          "source_block_ids": [item["block_id"] for item in items]})
+        matrix.append(values)
+    refined = dict(table)
+    refined_bbox = clean_bbox(union_bbox([block["bbox"] for block in source]))
+    refined.update({"bbox": refined_bbox, "n_rows": len(matrix), "n_cols": column_count, "matrix": matrix, "cells": cells,
+                    "spans": [], "markdown": markdown_table(matrix), "html": html_table(matrix),
+                    "source_tool": "pymupdf-text-center-clusters",
+                    "evidence": {"page": table["page"], "bbox": refined_bbox,
+                                 "source_block_ids": [block["block_id"] for block in source]},
+                    "note": "Regular column centers and continuation rows were inferred from complete cell-text blocks; semantic headers and grid still require visual verification."})
+    return refined
 
 
 def infer_spans(rows: list[Any], matrix: list[list[str]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -508,6 +586,11 @@ def extract_fitz_page(page: Any, page_number: int, deadline: float | None = None
                 block["superseded_by"] = next(table["table_id"] for table in tables if table["bbox"] and
                                                table["bbox"][0] <= cx <= table["bbox"][2] and table["bbox"][1] <= cy <= table["bbox"][3])
         retained.append(block)
+    for index, table in enumerate(tables):
+        refined = refine_borderless_table(table, retained)
+        if refined:
+            tables[index] = refined
+            table_warnings.append(f"Table {table['table_id']} was rebuilt from {refined['n_rows']}x{refined['n_cols']} cell-center clusters; verify visually.")
     for table in tables:
         retained.append({"kind": "table", "page": page_number, "block_id": table["table_id"],
                          "bbox": table["bbox"], "text": "", "source_tool": table["source_tool"], "column_path": ""})
@@ -580,15 +663,39 @@ def mark_running_matter(pages: list[dict[str, Any]]) -> None:
             if region:
                 key = running_key(block["text"])
                 occurrences[key].add(page["page"])
-                candidates.append((block, region, key))
+                candidates.append((block, region, key, page))
     threshold = max(2, math.ceil(len(pages) * 0.5))
-    for block, region, key in candidates:
+    for block, region, key, page in candidates:
         page_number_only = bool(re.fullmatch(r"(?:page\s*)?[-–—]?\s*\d+\s*[-–—]?", normalized(block["text"]), re.I))
         if page_number_only and region == "footer" and block["bbox"][1] <= page["height"] * 0.92:
             page_number_only = False  # Avoid numeric footnote markers above the page-number band.
-        if len(occurrences[key]) >= threshold or page_number_only:
+        venue_footer = bool(region == "footer" and block["bbox"][1] > page["height"] * 0.90
+                            and len(normalized(block["text"])) <= 250
+                            and re.search(r"\b(?:conference|proceedings|journal|copyright|preprint)\b|©|all rights reserved",
+                                          block["text"], re.I))
+        if len(occurrences[key]) >= threshold or page_number_only or venue_footer:
             block["kind"] = region
-            block["detection"] = "repeated margin text" if len(occurrences[key]) >= threshold else "page number in margin"
+            block["detection"] = ("repeated margin text" if len(occurrences[key]) >= threshold else
+                                  "page number in margin" if page_number_only else "venue/copyright notice in bottom margin")
+
+
+def block_baseline(block: dict[str, Any]) -> float:
+    values = [span["bbox"][3] for span in block.get("spans", [])
+              if span.get("script") == "baseline" and span.get("bbox")]
+    if values:
+        return statistics.median(values)
+    bbox = block.get("bbox") or [0, 0, 0, 0]
+    return (bbox[1] + bbox[3]) / 2
+
+
+def is_short_math_fragment(block: dict[str, Any]) -> bool:
+    text = normalized(block.get("text", ""))
+    if not text or len(text) > 30 or re.search(r"\b(?:the|and|where|which|with|from|that)\b", text, re.I):
+        return False
+    if re.search(r"[=+^≈≤≥<>±×÷∑∫√]|[αβγδεζηθικλμνξοπρστυφχψω]", text):
+        return True
+    return any(re.search(r"math|cmmi|cmsy|cmex|symbol|mtmi|cmr", str(font), re.I)
+               for font in block.get("fonts", []))
 
 
 def attach_formula_numbers(page: dict[str, Any]) -> None:
@@ -617,6 +724,7 @@ def attach_formula_numbers(page: dict[str, Any]) -> None:
                 other is not target and other is not number_block and other.get("bbox")
                 and other["bbox"][0] > b[2] + 2 and other["bbox"][0] < a[0] - 2
                 and min(a[3], other["bbox"][3]) - max(a[1], other["bbox"][1]) > min(a[3] - a[1], other["bbox"][3] - other["bbox"][1]) * 0.2
+                and not is_short_math_fragment(other)
                 for other in text_blocks)
             if intervening:
                 continue  # A separate text region lies between the expression and number.
@@ -650,19 +758,41 @@ def order_pages(pages: list[dict[str, Any]]) -> None:
                 block["kind"] = "margin_note"
                 block["detection"] = "vertical text outside the central body region"
                 continue
-            small = median_size and block.get("font_size") and block["font_size"] < median_size * 0.88
-            marker = bool(re.match(r"^(?:\d+|[*†‡§]|\[\d+\])", text))
+            small = median_size and block.get("font_size") and block["font_size"] < median_size * 0.97
+            marker = bool(re.match(r"^(?:\d+|[*†‡§∗]|\[\d+\])", text))
             above_separator = any(0 <= block["bbox"][1] - y <= 120 for y in page.get("footnote_separators", []))
-            explicit = bool(re.match(r"^(?:[*†‡§]|received\b|corresponding author\b)", text, re.I))
+            explicit = bool(re.match(r"^(?:[*†‡§∗]|received\b|corresponding author\b)", text, re.I))
             if small and block["bbox"][1] > page["height"] * 0.55 and (above_separator and marker or explicit):
                 block["kind"] = "footnote"
                 block["detection"] = "small bottom text with separator or explicit footnote marker"
+        footnote_boxes = [block["bbox"] for block in page["blocks"] if block["kind"] == "footnote" and block.get("bbox")]
+        for block in page["blocks"]:
+            if block["kind"] != TEXT or not block.get("bbox") or not block.get("font_size"):
+                continue
+            small = median_size and block["font_size"] < median_size * 0.97
+            contained_in_footnote = any(
+                min(block["bbox"][2], box[2]) - max(block["bbox"][0], box[0]) > 0
+                and block["bbox"][1] >= box[1] - 2 and block["bbox"][1] <= box[3] + 24
+                for box in footnote_boxes)
+            if small and block["bbox"][1] > page["height"] * 0.55 and contained_in_footnote:
+                block["kind"] = "footnote"
+                block["detection"] = "small bottom text continuing or nested in an explicit footnote region"
         attach_formula_numbers(page)
         body = [b for b in page["blocks"] if b["kind"] in {TEXT, "table", "image"}]
         located = [b for b in body if b.get("bbox")]
         unlocated = [b for b in body if not b.get("bbox")]
         ordered = order_xy(located)
         ordered += sorted(unlocated, key=lambda b: b.get("original_block_index", 0))
+        start = 0
+        while start < len(ordered):
+            split_from = ordered[start].get("split_from")
+            end = start + 1
+            while split_from and end < len(ordered) and ordered[end].get("split_from") == split_from:
+                end += 1
+            if end - start > 1:
+                ordered[start:end] = sorted(ordered[start:end], key=lambda block: int(
+                    re.search(r"_s(\d+)$", block["block_id"]).group(1)) if re.search(r"_s(\d+)$", block["block_id"]) else 0)
+            start = end
         page["ordering_warnings"] = []
         for block in unlocated:
             block["order_warning"] = "Missing bbox; appended in source order rather than placed at a fabricated coordinate."
@@ -672,10 +802,33 @@ def order_pages(pages: list[dict[str, Any]]) -> None:
             if block["kind"] == "formula_number" and block.get("attached_to"):
                 attached[block["attached_to"]].append(block)
         expanded = []
-        for block in ordered:
+        consumed_formula_fragments = set()
+        for index, block in enumerate(ordered):
+            if block["block_id"] in consumed_formula_fragments:
+                continue
             expanded.append(block)
-            expanded.extend(attached.get(block["block_id"], []))
+            for number in attached.get(block["block_id"], []):
+                following = index + 1
+                while following < len(ordered):
+                    candidate = ordered[following]
+                    if (candidate["kind"] == TEXT and candidate.get("bbox") and number.get("bbox")
+                            and candidate["bbox"][0] < number["bbox"][0]
+                            and abs(block_baseline(candidate) - block_baseline(block)) <= 10
+                            and is_short_math_fragment(candidate)):
+                        expanded.append(candidate)
+                        consumed_formula_fragments.add(candidate["block_id"])
+                        following += 1
+                    else:
+                        break
+                expanded.append(number)
         ordered = expanded
+        if page["page"] == 1:
+            front_end = next((index for index, block in enumerate(ordered)
+                              if block["kind"] == TEXT and ABSTRACT_RE.match(normalized(block.get("text", "")))), 0)
+            if front_end:
+                ordered[:front_end] = sorted(ordered[:front_end], key=lambda block: (
+                    block.get("original_block_index", 0),
+                    int(re.search(r"_s(\d+)$", block["block_id"]).group(1)) if re.search(r"_s(\d+)$", block["block_id"]) else 0))
         ordered += sorted([b for b in page["blocks"] if b["kind"] == "footnote"],
                           key=lambda b: b["bbox"][1] if b.get("bbox") else 0)
         for index, block in enumerate(ordered, 1):
@@ -733,11 +886,80 @@ def formula_record(block: dict[str, Any]) -> dict[str, Any] | None:
             "source_tool": block["source_tool"], "note": note}
 
 
+def page_formula_clusters(page: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], set[str]]:
+    """Join short mathematical fragments only on the same baseline and within one display band."""
+    by_id = {block["block_id"]: block for block in page["blocks"]}
+    clusters: dict[str, dict[str, Any]] = {}
+    consumed: set[str] = set()
+    for target in page["blocks"]:
+        if target["kind"] != TEXT or not target.get("bbox"):
+            continue
+        number_block = by_id.get(target.get("formula_number_block_id"))
+        if target.get("formula_number") and (not number_block or not number_block.get("bbox")):
+            continue
+        if not target.get("formula_number") and ("=" not in target.get("text", "") or len(target["text"]) > 300):
+            continue
+        fragments = []
+        for other in page["blocks"]:
+            if other is target or other is number_block or other["kind"] != TEXT or not other.get("bbox"):
+                continue
+            a = target["bbox"]; b = other["bbox"]
+            if number_block:
+                n = number_block["bbox"]
+                in_horizontal_span = b[0] >= a[0] + 2 and b[2] <= n[2] + 2
+            else:
+                in_horizontal_span = b[0] >= a[0] + 2 and b[0] - a[2] <= 220
+            same_baseline = abs(block_baseline(other) - block_baseline(target)) <= 10
+            if in_horizontal_span and same_baseline and is_short_math_fragment(other):
+                fragments.append(other)
+        if not fragments or (not number_block and len(fragments) < 2):
+            continue
+        fragments.sort(key=lambda block: (block["bbox"][0], block["bbox"][1]))
+        merged = dict(target)
+        parts = [target] + fragments
+        merged["text"] = "".join(block["text"] for block in parts)
+        merged["bbox"] = union_bbox([block["bbox"] for block in parts])
+        merged["spans"] = [span for block in parts for span in block.get("spans", [])]
+        merged["fonts"] = sorted({font for block in parts for font in block.get("fonts", [])})
+        record = formula_record(merged)
+        if record:
+            record["fragment_block_ids"] = [block["block_id"] for block in parts]
+            record["note"] += " Short same-baseline mathematical fragments were concatenated without adding characters."
+            clusters[target["block_id"]] = record
+            consumed.update(block["block_id"] for block in fragments)
+    return clusters, consumed
+
+
 def consolidate_formula_numbers(formulas: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Return candidates unchanged; attachment is exclusively geometry-gated per page."""
     # A second document-level pass lacks page width and intervening-block context,
     # and can attach a number from the opposite column. Do not reintroduce it.
     return list(formulas)
+
+
+def author_role_parts(block: dict[str, Any]) -> dict[str, Any] | None:
+    """Separate a leading person-name line from affiliation/email lines without deleting evidence."""
+    raw_lines = block.get("lines") or block.get("text", "").splitlines()
+    lines = [normalized(line) for line in raw_lines if normalized(line)]
+    if not lines:
+        return None
+    name_text = None
+    for line in lines[:2]:
+        candidate = re.sub(r"[∗*†‡§]+$", "", line).strip()
+        words = candidate.split()
+        if (2 <= len(words) <= 6 and 4 <= len(candidate) <= 100 and "@" not in candidate
+                and not AFFILIATION_RE.search(candidate) and all(any(char.isalpha() for char in word) for word in words)
+                and not re.match(r"^(?:abstract|keywords?|introduction|references)\b", candidate, re.I)):
+            name_text = line
+            break
+    emails = sorted({email for line in lines for email in re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", line)})
+    affiliation_lines = [line for line in lines if "@" not in line and AFFILIATION_RE.search(line)]
+    if name_text in affiliation_lines:
+        name_text = None  # An affiliation-only block must not become a person merely because it has two words.
+    if not name_text and not affiliation_lines and not emails:
+        return None
+    return {"name_text": name_text, "name": re.sub(r"[∗*†‡§]+$", "", name_text).strip() if name_text else None,
+            "affiliations": affiliation_lines, "emails": emails}
 
 
 def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
@@ -754,7 +976,7 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
     title_block = max(title_candidates, key=lambda b: (b.get("font_size") or 0, -(b["bbox"][1])), default=None)
     document: dict[str, Any] = {"title": title_block["text"] if title_block else None,
                                 "title_evidence": title_block["block_id"] if title_block else None,
-                                "authors": [], "affiliations": [], "abstract": "", "keywords": "",
+                                "authors": [], "affiliations": [], "emails": [], "abstract": "", "keywords": "",
                                 "sections": [], "figures": [], "tables": [], "formulas": [],
                                 "references": [], "headers_footers": [], "footnotes": [], "margin_notes": [],
                                 "continuations": [], "pages": pages}
@@ -762,6 +984,7 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
     in_abstract = False
     in_references = False
     in_keywords = False
+    front_matter_open = True
     for page in pages:
         for block in page["blocks"]:
             if block["kind"] in {"header", "footer"}:
@@ -777,6 +1000,7 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
     previous_body = None
     for page in pages:
         by_id = {b["block_id"]: b for b in page["blocks"]}
+        formula_clusters, formula_fragments = page_formula_clusters(page)
         for block_id in page.get("ordered_block_ids", []):
             block = by_id[block_id]
             kind = block["kind"]
@@ -814,6 +1038,7 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                 continue
             abstract_match = ABSTRACT_RE.match(text)
             if abstract_match:
+                front_matter_open = False
                 in_abstract = True
                 in_references = False
                 in_keywords = False
@@ -826,6 +1051,7 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                 previous_body = block
                 continue
             if REFERENCES_RE.match(text):
+                front_matter_open = False
                 in_references = True
                 in_abstract = False
                 in_keywords = False
@@ -843,6 +1069,7 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                                 (median_size and (block.get("font_size") or 0) >= median_size * 1.05) or
                                 (len(block.get("lines", [])) == 1 and len(text) < 90 and not text.endswith("."))))
             if is_common or is_numbered:
+                front_matter_open = False
                 in_abstract = False
                 in_references = False
                 number = heading.group(1) if heading else None
@@ -866,7 +1093,7 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                     in_keywords = True
                     keyword_parts.append(text)
                 else:
-                    abstract_parts.append(text)
+                    abstract_parts.append(block["text"].strip())
             elif re.match(r"^(?:key\s*words?|keywords?|关键词)\b", text, re.I):
                 in_keywords = True
                 keyword_parts.append(text)
@@ -879,20 +1106,25 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                     "bbox": block["bbox"], "source_tool": block["source_tool"]})
             if CAPTION_RE.match(text):
                 block["element_type"] = "caption"
-            formula = formula_record(block)
+            formula = formula_clusters.get(block_id)
+            if formula is None and block_id not in formula_fragments:
+                formula = formula_record(block)
             if formula:
                 document["formulas"].append(formula)
                 block["element_type"] = "formula_candidate"
-            if page["page"] == 1 and not in_abstract and not in_references and block is not title_block:
-                affiliation_like = bool(re.search(
-                    r"university|institute|department|laboratory|college|academy|research|centre|center|school|hospital|大学|学院|研究所|实验室|研究院",
-                    text, re.I))
-                if affiliation_like:
-                    document["affiliations"].append({"text": block["text"], "page": 1, "block_id": block_id})
-                if title_block and block["bbox"] and title_block["bbox"] and block["bbox"][1] >= title_block["bbox"][3] - 2 and block["bbox"][1] < page["height"] * 0.45:
-                    document["authors"].append({"text": block["text"], "page": 1, "block_id": block_id,
-                                                "contains_affiliation": affiliation_like,
-                                                "note": "Geometric block candidate; mixed author/affiliation roles require verification."})
+            if page["page"] == 1 and front_matter_open and not in_references and block is not title_block:
+                roles = author_role_parts(block)
+                if roles and title_block and block["bbox"] and title_block["bbox"] and block["bbox"][1] >= title_block["bbox"][3] - 2 and block["bbox"][1] < page["height"] * 0.45:
+                    if roles["name_text"]:
+                        document["authors"].append({"text": roles["name_text"], "name": roles["name"],
+                                                    "page": 1, "block_id": block_id,
+                                                    "contains_affiliation": bool(roles["affiliations"]),
+                                                    "note": "Leading name line separated from affiliation/email lines; author-list membership still requires review."})
+                    if roles["affiliations"]:
+                        document["affiliations"].append({"text": "\n".join(roles["affiliations"]), "page": 1,
+                                                         "block_id": block_id})
+                    for email in roles["emails"]:
+                        document["emails"].append({"text": email, "page": 1, "block_id": block_id})
             if previous_body and previous_body["page"] != page["page"]:
                 left = normalized(previous_body["text"]); right = text
                 same_column = previous_body.get("column_path") == block.get("column_path")
@@ -903,6 +1135,11 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                     document["continuations"].append(continuation)
             previous_body = block
         document["tables"].extend(t for t in page["tables"] if t["table_id"] not in {x["table_id"] for x in document["tables"]})
+    first_page_blocks = {block["block_id"]: block for block in pages[0]["blocks"]} if pages else {}
+    document["authors"].sort(key=lambda item: (
+        first_page_blocks.get(item["block_id"], {}).get("original_block_index", 0),
+        first_page_blocks.get(item["block_id"], {}).get("bbox", [0, 0])[1],
+        first_page_blocks.get(item["block_id"], {}).get("bbox", [0, 0])[0]))
     document["abstract"] = "\n\n".join(abstract_parts)
     document["keywords"] = "\n".join(keyword_parts)
     document["formulas"] = consolidate_formula_numbers(document["formulas"])
@@ -971,6 +1208,48 @@ def write_document_artifacts(document: dict[str, Any], prefix: Path) -> None:
                     output.write(f"<!-- {block_id}; attached_to={block.get('attached_to')} -->\n{block['text']}\n\n")
 
 
+def write_review_packet(document: dict[str, Any], prefix: Path, result: dict[str, Any]) -> None:
+    """Write a compact agent-facing review view without duplicating all text spans."""
+    packet = {key: document.get(key) for key in (
+        "title", "title_evidence", "authors", "affiliations", "emails", "abstract", "keywords",
+        "sections", "figures", "tables", "formulas", "references", "headers_footers", "footnotes",
+        "margin_notes", "continuations", "diagnostics", "rendered_previews", "selected_pages",
+        "source_page_count", "page_count", "scanned_pages")}
+    packet.update({
+        "schema_version": "pdf-evidence-review/v1",
+        "full_document": artifact_file(prefix, ".json").name,
+        "evidence_index": prefix.name + "_evidence.jsonl",
+        "field_notes": result.get("field_notes", {}),
+        "uncertainty": result.get("uncertainty", []),
+        "pages": [{"page": page["page"], "width": page["width"], "height": page["height"],
+                   "ordered_block_ids": page.get("ordered_block_ids", []),
+                   "ordering_warnings": page.get("ordering_warnings", []),
+                   "table_warnings": page.get("table_warnings", [])} for page in document["pages"]],
+    })
+    packet_path = artifact_file(prefix, ".review.json")
+    write_json(packet_path, packet)
+    lines = ["# Targeted review checklist", "",
+             "Use this packet first; consult the full document only for blocks that require correction.", "",
+             f"- Title candidate: {document.get('title')!r}",
+             f"- Authors: {len(document['authors'])}; affiliations: {len(document['affiliations'])}; emails: {len(document['emails'])}",
+             f"- Abstract characters: {len(document['abstract'])}; sections: {len(document['sections'])}",
+             f"- Tables: {len(document['tables'])}; formulas: {len(document['formulas'])}; references: {len(document['references'])}",
+             f"- Running matter: {len(document['headers_footers'])}; footnotes: {len(document['footnotes'])}; margin notes: {len(document['margin_notes'])}",
+             f"- Pages selected: {document.get('selected_pages')}; previews already rendered: {len(document.get('rendered_previews', []))}", "",
+             "## Required checks", "",
+             "- Confirm title, author-name membership, abstract boundaries, and section hierarchy against page 1 and relevant headings.",
+             "- Confirm each table matrix against its rendered page; do not infer a semantic header from Markdown formatting.",
+             "- Confirm equation-number links and formula fragments against rendered pages; leave LaTeX null unless independently verified.",
+             "- Confirm that headers, footers, footnotes, and vertical margin notes are absent from body prose but retained in their categories.",
+             "- Confirm every empty requested category against the selected-page scope and retain its field note.",
+             "- Resolve every item in uncertainty, or preserve an honest partial status.", ""]
+    for table in document["tables"]:
+        lines.append(f"- Table {table['table_id']} on page {table['page']}: inspect shape {table['n_rows']}x{table['n_cols']} and all spans.")
+    for item in result.get("uncertainty", []):
+        lines.append(f"- Resolve or retain: {item.get('what')} — {item.get('why')}")
+    artifact_file(prefix, ".review.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+
+
 def render_page(pdf_path: Path, page_number: int, target: Path, dpi: int = 180,
                 timeout: float | None = None) -> tuple[bool, str]:
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -992,6 +1271,54 @@ def render_page(pdf_path: Path, page_number: int, target: Path, dpi: int = 180,
         if proc.returncode == 0 and target.exists():
             return True, "pdftoppm"
     return False, "no renderer succeeded"
+
+
+def render_review_previews(pdf_path: Path, document: dict[str, Any], output: Path,
+                           stem: str, deadline: float | None) -> tuple[list[dict[str, Any]], list[int]]:
+    """Render review pages in one PyMuPDF session and reuse current OCR renders."""
+    page_numbers = [page["page"] for page in document["pages"]]
+    if len(page_numbers) <= 24:
+        selected = set(page_numbers)
+    else:
+        selected = set(page_numbers[:1] + page_numbers[-1:])
+        for category in ("tables", "formulas", "figures", "references", "footnotes"):
+            selected.update(item["page"] for item in document[category])
+    previews = []
+    failed = []
+    pending = []
+    for page_number in sorted(selected):
+        ocr_render = output / "rendered" / stem / f"page_{page_number:04d}.png"
+        if ocr_render.is_file():
+            previews.append({"page": page_number, "path": str(ocr_render), "renderer": "reused current OCR render"})
+        else:
+            pending.append(page_number)
+    if fitz is not None and pending:
+        try:
+            with fitz.open(pdf_path) as source:
+                for page_number in pending:
+                    check_deadline(deadline)
+                    preview = output / "previews" / stem / f"page_{page_number:04d}.png"
+                    preview.parent.mkdir(parents=True, exist_ok=True)
+                    try:
+                        source[page_number - 1].get_pixmap(dpi=130, alpha=False).save(preview)
+                        previews.append({"page": page_number, "path": str(preview), "renderer": "pymupdf"})
+                    except Exception:
+                        failed.append(page_number)
+        except Exception:
+            failed.extend(pending)
+            pending = []
+        pending = []
+    elif pending:
+        for page_number in pending:
+            check_deadline(deadline)
+            preview = output / "previews" / stem / f"page_{page_number:04d}.png"
+            rendered, renderer = render_page(pdf_path, page_number, preview, dpi=130,
+                                              timeout=remaining_seconds(deadline, 120))
+            if rendered:
+                previews.append({"page": page_number, "path": str(preview), "renderer": renderer})
+            else:
+                failed.append(page_number)
+    return sorted(previews, key=lambda item: item["page"]), sorted(set(failed))
 
 
 def tesseract_language(command: str) -> str:
@@ -1270,17 +1597,9 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
         for warning in page.get("ordering_warnings", []):
             add_uncertainty(result, f"Page {page['page']} reading order", warning, page=page["page"])
     document = classify_document(pages)
-    document["rendered_previews"] = []
-    preview_pages = sorted(({pages[0]["page"]} if pages else set()) | {table["page"] for table in document["tables"]})
-    for page_number in preview_pages:
-        check_deadline(deadline)
-        preview = output / "previews" / stem / f"page_{page_number:04d}.png"
-        rendered, renderer = render_page(pdf_path, page_number, preview, dpi=130,
-                                         timeout=remaining_seconds(deadline, 120))
-        if rendered:
-            document["rendered_previews"].append({"page": page_number, "path": str(preview), "renderer": renderer})
-        else:
-            add_uncertainty(result, f"Page {page_number} preview", "Rendering failed; inspect the PDF with the declared pdf-render tool.", page=page_number)
+    document["rendered_previews"], preview_failures = render_review_previews(pdf_path, document, output, stem, deadline)
+    for page_number in preview_failures:
+        add_uncertainty(result, f"Page {page_number} preview", "Rendering failed; inspect the PDF with the declared pdf-render tool.", page=page_number)
     document["diagnostics"] = document_diagnostics(document)
     document.update({"source_pdf": str(pdf_path), "page_count": len(pages),
                      "source_page_count": source_page_count, "selected_pages": [p["page"] for p in pages],
@@ -1296,9 +1615,57 @@ def process_pdf(pdf_path: Path, output: Path, work: Path, ocr_dir: Path | None,
     if not document["title"]:
         add_uncertainty(result, "Document title", "No reliable title candidate was detected.")
     if document["formulas"]:
-        add_uncertainty(result, "Formula representation", "Formula candidates retain raw text and span geometry; LaTeX was intentionally not inferred.")
+        document["formula_representation"] = "Raw Unicode, span geometry and equation-number links; LaTeX is null unless independently verified. This is a representation choice, not an unresolved extraction error."
     write_document_artifacts(document, prefix)
+    write_review_packet(document, prefix, result)
     return document, prefix
+
+
+def add_parse_sources(result: dict[str, Any], document: dict[str, Any], prefix: Path) -> None:
+    """Attach field-level locators so the agent need not rebuild routine evidence links."""
+    blocks = {block["block_id"]: (page["page"], block) for page in document["pages"] for block in page["blocks"]}
+    existing = {(item.get("claim"), item.get("block_id")) for item in result.get("sources", [])}
+    artifact = artifact_file(prefix, ".json").name
+    def add(claim: str, page: int | None, block_id: str | None, bbox: Any,
+            source_tool: str, quote: str) -> None:
+        key = (claim, block_id)
+        if key in existing or not page or not block_id:
+            return
+        result["sources"].append({"claim": claim, "page": page, "block_id": block_id, "bbox": bbox,
+                                  "source_tool": source_tool, "quote": quote, "artifact": artifact})
+        existing.add(key)
+    title_block = blocks.get(document.get("title_evidence"))
+    if title_block:
+        add("title", title_block[0], document["title_evidence"], title_block[1]["bbox"],
+            title_block[1]["source_tool"], document["title"] or "")
+    for category in ("authors", "affiliations", "emails", "references", "footnotes"):
+        for item in document[category]:
+            block = blocks.get(item.get("block_id"))
+            if block:
+                add(category, item.get("page", block[0]), item["block_id"], block[1]["bbox"],
+                    block[1]["source_tool"], item.get("text", ""))
+    abstract_section = next((section for section in document["sections"] if section["title"] == "Abstract"), None)
+    if abstract_section:
+        for block_id in abstract_section["block_ids"][1:]:
+            block = blocks.get(block_id)
+            if block:
+                add("abstract", block[0], block_id, block[1]["bbox"], block[1]["source_tool"], block[1]["text"])
+    for section in document["sections"]:
+        block = blocks.get(section["block_id"])
+        if block:
+            add("sections", section["page"], section["block_id"], block[1]["bbox"], block[1]["source_tool"],
+                " ".join(value for value in (section.get("number"), section["title"]) if value))
+    for table in document["tables"]:
+        add("tables", table["page"], table["table_id"], table["bbox"], table["source_tool"], table["markdown"])
+    for formula in document["formulas"]:
+        add("formulas", formula["page"], formula["block_id"], formula["bbox"], formula["source_tool"], formula["text"])
+    for figure in document["figures"]:
+        add("figures", figure["page"], figure["block_id"], figure["bbox"], figure["source_tool"], figure.get("caption") or "Image region")
+    for category, key in (("headers_footers", "headers_footers"), ("margin_notes", "margin_notes")):
+        for item in document[key]:
+            block = blocks.get(item.get("block_id"))
+            if block:
+                add(category, item["page"], item["block_id"], block[1]["bbox"], block[1]["source_tool"], item["text"])
 
 
 def auto_populate_parse_contract(case: dict[str, Any], result: dict[str, Any],
@@ -1316,6 +1683,7 @@ def auto_populate_parse_contract(case: dict[str, Any], result: dict[str, Any],
         "abstract": document["abstract"], "keywords": document["keywords"],
         "authors": document["authors"], "authorlist": document["authors"],
         "affiliations": document["affiliations"], "affiliationlist": document["affiliations"],
+        "emails": document["emails"], "emailaddresses": document["emails"],
         "sections": document["sections"], "sectiontree": document["sections"],
         "sectionhierarchy": document["sections"],
         "tables": document["tables"], "tablelist": document["tables"], "tabledata": document["tables"],
@@ -1346,7 +1714,7 @@ def auto_populate_parse_contract(case: dict[str, Any], result: dict[str, Any],
             continue
         kinds = kind if isinstance(kind, list) else [kind]
         if "array" in kinds and isinstance(value, list) and isinstance(spec, dict) and isinstance(spec.get("items"), dict) and spec["items"].get("type") == "string":
-            if key in {"authors", "authorlist", "affiliations", "affiliationlist", "references", "referencelist", "bibliography"}:
+            if key in {"authors", "authorlist", "affiliations", "affiliationlist", "emails", "emailaddresses", "references", "referencelist", "bibliography"}:
                 value = [item.get("text", "") if isinstance(item, dict) else str(item) for item in value]
         if "string" in kinds and value is None and key in {"title", "documenttitle", "papertitle", "abstract", "keywords", "markdown"}:
             value = ""
@@ -1358,6 +1726,7 @@ def auto_populate_parse_contract(case: dict[str, Any], result: dict[str, Any],
         filled.append(name)
         if value in (None, "", [], {}):
             notes[name] = "The deterministic parser detected no value in the selected pages; verify before treating this as a true absence."
+    add_parse_sources(result, document, prefixes[0])
     if filled:
         add_change(result, "contract_auto_fill", "Populated explicitly named parsing fields: " + ", ".join(filled))
     return filled
@@ -1372,8 +1741,8 @@ def main() -> int:
     parser.add_argument("--work", default="/app/work")
     parser.add_argument("--ocr-dir", type=Path)
     parser.add_argument("--pages", help="One-based page selection, for example 1-3,5; overrides an explicit case page range.")
-    parser.add_argument("--budget-seconds", type=float, default=600.0,
-                        help="Internal extraction budget; defaults to 600 s to reserve 300 s for agent review and contract completion.")
+    parser.add_argument("--budget-seconds", type=float, default=480.0,
+                        help="Internal extraction budget; defaults to 480 s to reserve 420 s for agent review and contract completion.")
     args = parser.parse_args()
     started = time.monotonic()
     deadline = started + max(0.001, args.budget_seconds)
@@ -1447,6 +1816,8 @@ def main() -> int:
                 "has_text_layer": any(d["has_text_layer"] for d in documents),
                 "scanned": any(d["scanned_pages"] for d in documents)})
             auto_filled = auto_populate_parse_contract(case, result, documents, prefixes)
+            for document, prefix in zip(documents, prefixes):
+                write_review_packet(document, prefix, result)
             result["status"] = "partial"
             result["status_reason"] = ("Time budget exhausted after at least one complete document; review partial checkpoints and task-specific fields."
                                        if deadline_hit else

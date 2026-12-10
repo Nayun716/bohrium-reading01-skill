@@ -33,11 +33,13 @@ def make_basic(path: Path) -> None:
         if number == 1:
             page.insert_textbox(fitz.Rect(50, 55, 545, 105), "A Synthetic Two Column Study", fontsize=16, align=1)
             page.insert_text((50, 120), "Alice Example", fontsize=10)
-            page.insert_text((50, 145), "Abstract", fontsize=12)
-            page.insert_textbox(fitz.Rect(50, 160, 545, 205), "Synthetic evidence only; not a competition case.", fontsize=10)
-            page.insert_text((50, 225), "1. Introduction", fontsize=12)
-            page.insert_textbox(fitz.Rect(325, 235, 545, 760), "RIGHT_OMEGA follows the left column. " * 8, fontsize=10)
-            page.insert_textbox(fitz.Rect(50, 255, 270, 760), "LEFT_ALPHA precedes the right column. " * 8, fontsize=10)
+            page.insert_text((50, 160), "Abstract", fontsize=12)
+            page.insert_textbox(fitz.Rect(50, 180, 545, 220), "Synthetic evidence only; not a competition case.", fontsize=10)
+            page.insert_text((50, 240), "1. Introduction", fontsize=12)
+            page.insert_textbox(fitz.Rect(325, 260, 545, 630), "RIGHT_OMEGA follows the left column. " * 8, fontsize=10)
+            page.insert_textbox(fitz.Rect(50, 280, 270, 630), "LEFT_ALPHA precedes the right column. " * 8, fontsize=10)
+            page.insert_text((50, 650), "*Equal contribution. Synthetic author note.", fontsize=8)
+            page.insert_text((50, 790), "Synthetic Conference Proceedings Footer", fontsize=8)
         else:
             page.insert_text((50, 60), "2. Results", fontsize=12)
             page.insert_text((50, 85), "Table 1. Synthetic measurements", fontsize=10)
@@ -72,6 +74,7 @@ def make_complex(path: Path) -> None:
                         ((60, 292), "C"), ((190, 292), "D"), ((320, 292), "2")]:
         page.insert_text(point, text, fontsize=10)
     page.insert_text((50, 360), "E = mc^2", fontsize=14)
+    page.insert_text((160, 360), "+ 1", fontsize=14)
     page.insert_text((250, 360), "(3)", fontsize=12)
     page.insert_text((50, 410), "References", fontsize=12)
     page.insert_text((50, 435), "[1] Synthetic reference", fontsize=9)
@@ -155,9 +158,17 @@ def main() -> int:
         texts = [by_id[block_id]["text"] for block_id in first["ordered_block_ids"]]
         left = next(i for i, text in enumerate(texts) if "LEFT_ALPHA" in text)
         right = next(i for i, text in enumerate(texts) if "RIGHT_OMEGA" in text)
-        assert left < right and len(doc["headers_footers"]) == 4
+        assert left < right and len(doc["headers_footers"]) == 5
         assert doc["tables"][0]["matrix"] == [["Sample", "Value"], ["A", "1.0"], ["B", "2.0"]]
         assert not doc["formulas"]  # LEFT_ALPHA and other identifiers are not formulas.
+        assert [author["name"] for author in doc["authors"]] == ["Alice Example"]
+        roles = pe.author_role_parts({"lines": ["Google Brain", "avaswani@google.com"]})
+        assert roles["name"] is None and roles["affiliations"] == ["Google Brain"] and roles["emails"] == ["avaswani@google.com"]
+        assert len(doc["footnotes"]) == 1 and "Synthetic author note" in doc["footnotes"][0]["text"]
+        assert "Equal contribution" not in doc["abstract"] and "Conference Proceedings" not in doc["abstract"]
+        assert (root / "layout_output" / "document_synthetic.review.json").is_file()
+        assert len(doc["rendered_previews"]) == 2
+        assert any(source.get("claim") == "authors" and source.get("quote") == "Alice Example" for source in result["sources"])
 
     @register("merged_cells_and_formula_number")
     def test_complex(root: Path) -> None:
@@ -167,6 +178,7 @@ def main() -> int:
         assert any(span["colspan"] == 2 for span in doc["tables"][0]["spans"])
         formula = next(item for item in doc["formulas"] if "E = mc" in item["text"])
         assert formula["number"] == "(3)" and formula["number_block_id"]
+        assert formula["text"] == "E = mc^2+ 1" and len(formula["fragment_block_ids"]) == 2
         ids = doc["pages"][0]["ordered_block_ids"]
         assert ids.index(formula["block_id"]) < ids.index(doc["references"][0]["block_id"])
 

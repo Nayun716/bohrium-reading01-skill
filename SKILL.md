@@ -30,7 +30,7 @@ python "$SKILL_DIR/scripts/pdf_evidence.py" \
   --output "$OUTPUT" --work "$WORK"
 ```
 
-The command writes a minimal result before parsing, then checkpoints each extracted page to `result.json` and `document_<name>.partial.json`, and creates `run_manifest.json`, per-document JSON and Markdown, an evidence JSONL index, and real PNG previews for the first selected page and detected table pages. Its internal default budget is 600 seconds, reserving 300 seconds of the 900-second contract for evidence review and case-specific completion; `--budget-seconds` can lower it. Use `--pages 1-3,5` when the case explicitly limits pages; explicit `pages`, `page_numbers`, or `page_range` fields in `case.json` are also honored. It returns nonzero only for a fatal interruption; per-document failures remain represented in the partial result and manifest.
+The command writes a minimal result before parsing, then checkpoints each extracted page to `result.json` and `document_<name>.partial.json`. It creates `run_manifest.json`, per-document JSON and Markdown, an evidence JSONL index, a compact `document_<name>.review.json` plus checklist, and batch-rendered PNG previews for all selected pages when at most 24 pages are selected (key structural pages for longer documents). Current OCR renders are reused rather than rendered twice. Its internal default budget is 480 seconds, reserving 420 seconds of the 900-second contract for evidence review and case-specific completion; `--budget-seconds` can lower it. Use `--pages 1-3,5` when the case explicitly limits pages; explicit `pages`, `page_numbers`, or `page_range` fields in `case.json` are also honored. It returns nonzero only for a fatal interruption; per-document failures remain represented in the partial result and manifest.
 
 If PyMuPDF is unavailable, the script uses `pdftotext -bbox-layout`. In that fallback, table and font-level structure require agent review. Do not install packages during a scored run unless the environment explicitly permits it.
 
@@ -50,16 +50,18 @@ If neither the declared OCR tool nor Tesseract is available, keep the rendered i
 
 ## 4. Verify structure before using it
 
-- Open the rendered preview for pages involved in the answer, especially multi-column pages, tables, formulas, and low-confidence OCR.
+Read `document_<name>.review.json` and its `.review.md` checklist first. This compact view contains the fields requiring judgment, field notes, uncertainties, and preview paths; do not read the full span-level document end to end unless a specific correction requires it. Routine field-level sources are already attached in `result.json`; verify them instead of rebuilding the evidence index. Do not create additional audit scripts, regenerate existing evidence, or reformat unrelated artifacts; those are optional work and must stop at the convergence deadline.
+
+- Open the already rendered preview for pages involved in the answer, especially multi-column pages, tables, formulas, and low-confidence OCR. Do not rerender a listed preview without a concrete reason.
 - In the per-document JSON, follow `ordered_block_ids`; do not use raw content-stream order as reading order. Blocks with `split_from` were separated from a mixed-column source block.
 - Check that headers and footers are in `headers_footers`, not body prose. Vertical identifiers outside the central body are retained in `margin_notes`, not the reading order. Treat `continuations` as candidates: they are deliberately not auto-merged.
-- For tables, use `matrix`, `cells`, and `spans`; Markdown and HTML are presentations. The first Markdown row is not proof of a semantic header. Borderless detection is bounded by the caption and next structural heading, but split/merged columns still require visual correction. Verify grid-inferred spans visually.
-- For formulas, use raw Unicode `text` and `spans` with font, flags, script, and bbox. `number_block_id` links an adjacent equation number when present. `latex: null` means no reliable LaTeX conversion was made.
+- For tables, use `matrix`, `cells`, and `spans`; Markdown and HTML are presentations. The first Markdown row is not proof of a semantic header. Borderless detection is bounded by the caption and next structural heading. A regular candidate may be rebuilt from complete cell-text blocks using column centers and continuation rows, with `source_block_ids` preserved; inconsistent layouts retain the original candidate. Verify all inferred grids and spans visually.
+- For formulas, use raw Unicode `text` and `spans` with font, flags, script, and bbox. `fragment_block_ids` preserves the members of a same-baseline display cluster, and `number_block_id` links an adjacent equation number when present. `latex: null` means no reliable LaTeX conversion was made; it is not an unresolved error when the contract requests raw formulas.
 - Check `conflicts`, unreadable-character entries, and low OCR confidence. Record disagreements rather than silently choosing a convenient reading.
 
 ## 5. Complete the case-specific result
 
-Use the per-document JSON and evidence JSONL as the source of truth. The parser conservatively auto-fills unambiguous fields such as `title`, `abstract`, `sections`, `tables`, `formulas`, `references`, and `reading_order`; review those values rather than assuming they are complete. It never auto-fills `answer`, translations, or scientific conclusions. For extraction, translation, or question answering, answer only the requested scope; a translation may be new text, but its source quote and location must remain unchanged.
+Use the per-document JSON and evidence JSONL as the source of truth. The parser conservatively auto-fills unambiguous fields such as `title`, `abstract`, `sections`, `tables`, `formulas`, `references`, and `reading_order`; review those values rather than assuming they are complete. Author candidates contain a separated leading name line, while affiliation and email lines are retained in their own categories; verify author-list membership. Abstract text must exclude author footnotes and venue/copyright running matter. The parser never auto-fills `answer`, translations, or scientific conclusions. For extraction, translation, or question answering, answer only the requested scope; a translation may be new text, but its source quote and location must remain unchanged.
 
 Each key claim or extracted value needs a source object with `page`, `block_id` or table/figure locator, `bbox` when available, `source_tool`, and an exact `quote` where practical. Cite the smallest sufficient block. For an unsupported item, write the contract's explicit not-reported representation and add a located uncertainty; do not infer it from domain priors.
 
@@ -77,7 +79,7 @@ A successful result with an unexplained empty contract field or no sources fails
 
 During development only, run `python "$SKILL_DIR/scripts/self_test.py"` for synthetic regression tests. Do not run self-tests or Benchmark scripts during a scored case. The public-paper development comparison and its adverse results are documented in `docs/benchmark.md`; it is not a formal case or a substitute for current-case review.
 
-At 720 seconds elapsed, stop optional refinements and complete only requested fields. By 780 seconds, run validation and leave the best honest result on disk; unresolved review remains `partial` rather than crossing the 900-second hard limit. Ensure `result.json`, the best available structured document, evidence index, run manifest, and rendered previews remain on disk. A located partial result is preferable to an unverifiable polished answer.
+At 600 seconds elapsed, stop optional refinements and complete only requested fields. By 660 seconds, run validation and leave the best honest result on disk; unresolved review remains `partial` rather than crossing the 900-second hard limit. Ensure `result.json`, the best available structured document, evidence index, run manifest, and rendered previews remain on disk. A located partial result is preferable to an unverifiable polished answer.
 
 ## Failure handling
 

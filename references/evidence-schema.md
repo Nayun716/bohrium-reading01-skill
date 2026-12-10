@@ -58,11 +58,15 @@ For a table cell, add `table_id`, `row`, and `col`; for a figure or formula, add
 
 ## Tables
 
-Each table contains `table_id`, `page`, `bbox`, `n_rows`, `n_cols`, `header_rows`, `matrix`, `cells`, `spans`, `markdown`, `html`, and `source_tool`. Matrix row and column indices are zero-based in `cells`. A cell with `covered: true` belongs to a detected merged region. Span records inferred from a cell bbox covering global grid intervals carry a verification note. `header_rows: null` means the semantic header depth was not established. Markdown's mandatory first-row header is presentational only.
+Each table contains `table_id`, `page`, `bbox`, `n_rows`, `n_cols`, `header_rows`, `matrix`, `cells`, `spans`, `markdown`, `html`, and `source_tool`. Matrix row and column indices are zero-based in `cells`. A cell with `covered: true` belongs to a detected merged region. Center-clustered borderless cells additionally carry `source_block_ids`; their table bbox covers all contributing source blocks. Span records inferred from a cell bbox covering global grid intervals carry a verification note. `header_rows: null` means the semantic header depth was not established. Markdown's mandatory first-row header is presentational only.
 
 ## Formulas
 
-Formula candidates contain `formula_id`, optional `number` and `number_block_id`, `page`, `block_id`, `bbox`, raw `text`, `spans`, `source_tool`, and `latex`. A `formula_number` block remains separately indexed with `attached_to` but does not act as a separate column during ordering. Span `script` records an available superscript flag; ordinary baseline spans are marked `baseline`. Multi-block displays may additionally use `display_group_id`, `display_group_block_ids`, and `fragment_index` after visual review. `latex: null` is intentional unless a reliable conversion has been independently verified.
+Formula candidates contain `formula_id`, optional `number` and `number_block_id`, `page`, `block_id`, `bbox`, raw `text`, `spans`, `source_tool`, and `latex`. A `formula_number` block remains separately indexed with `attached_to` but does not act as a separate column during ordering. Same-baseline display clusters retain every source ID in `fragment_block_ids`; text is concatenated without adding characters. Span `script` records an available superscript flag; ordinary baseline spans are marked `baseline`. Multi-line displays may additionally use `display_group_id`, `display_group_block_ids`, and `fragment_index` after visual review. `latex: null` is intentional unless a reliable conversion has been independently verified and is not itself an unresolved error for a raw-formula contract.
+
+## Review packet
+
+`document_<name>.review.json` contains contract-relevant fields, tables, formulas, running matter, field notes, uncertainties, per-page ordering warnings, and existing preview paths, but omits the full span-level page payload. Its `.review.md` companion is a targeted checklist. These are review views, not a second source of truth; corrections must remain synchronized with `result.json` and the full document artifact.
 
 ## External OCR handoff
 
