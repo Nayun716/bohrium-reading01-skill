@@ -13,7 +13,7 @@
 - 原始对照使用案例给定的 5 个公共术语。后续公平对照把 `shared_glossary.json` 中同一份 25 项领域词表同时提供给未加载 Skill 的 baseline 和 Skill 评测口径；baseline 不读取 Skill、脚本或既有译文。
 - 原始 baseline 分为 30 段，共享术语 baseline 分为 29 段，Skill 按证据块分为 41 段。段数本身不是完整性结论；统一评测以 Skill 的 41 个真实源段为参照映射 baseline，并保留页级回退标记。
 - `glossary_inclusion_criteria` 已写入指标文件：纳入需要稳定译名的领域概念与模型/架构名称；格式标签和硬件标识分别由图表、数字与单位检查处理，不计入领域术语数。
-- 原始输入、真实输出和计算报告均在 `benchmark/`，结果文件以 `dev_` 标识开发证据。PDF 不放入 UTF-8 文本包，来源文件给出 URL 和哈希。
+- `benchmark/` 保留输入说明、聚合指标、配置和预算证据，不收录完整模型译文或预生成结果。PDF 不放入 UTF-8 文本包，来源文件给出 URL 和哈希；复现时由使用者从公开输入重新生成输出，并通过显式路径传给评估器。
 
 ## 原始 CS 对照的共同口径
 
@@ -41,7 +41,7 @@ Skill 内部核验另记录占位符 135/135、原锁定术语 67/67、数字与
 
 ## 共享术语公平对照
 
-新增 `dev_baseline_shared_glossary_result.json` 是未加载 Skill、但获得同一 25 项词表的真实 baseline；`dev_budget_v5_result.json` 是实际使用同一词表的 Skill 输出。该实验比较“只有词表”与“词表 + Skill 强制保护、回填和核验”，避免把 baseline 未见词表或事后清理词表误作机制优势。
+共享术语对照向未加载 Skill 的 baseline 和实际 Skill 运行提供同一 25 项词表。该实验比较“只有词表”与“词表 + Skill 强制保护、回填和核验”，避免把 baseline 未见词表或事后清理词表误作机制优势；聚合结果保存在 `metrics_shared_glossary.json`。
 
 | 指标 | 共享术语 baseline | v5 Skill |
 |---|---:|---:|
@@ -102,12 +102,12 @@ $$
 |---|---:|---:|---:|---|
 | v1 | 44 | 962.676 s | 6 | 超过 900 秒预算；41/41 段机械通过，但 6 项人工复核。 |
 | v2 | 36 | 589.399 s | 4 | 每批 15 段并修正单位词尾边界；回到预算内，复核降为 1 项。 |
-| v2 人工抽查 | — | — | — | 发现机械全通过的 `2 Aug 2023` 被错译为“2023 年 2 月”；错误原样保留在 `dev_iteration_v2_result.json`。 |
+| v2 人工抽查 | — | — | — | 发现机械全通过的 `2 Aug 2023` 被错译为“2023 年 2 月”；历史错误未回改，审计表保留该不利证据。 |
 | v3 | 41 | 610.880 s | 4 | 完整日期原子化保护；合法空参考文献增加限定豁免。 |
 | v4 | 38 | 449.504 s | 4 | 6000 字符批次与 840 秒投影；41/41 段、日期和合同验证通过。 |
 | v5 预算验证 | 31 | 818.68 s（并行） | 2 | 21 段/8000 字符、按批次投影，2 批无截断；6 项源文连续性或抽取形式复核。 |
 
-v1–v5 的代码、词表和运行条件随迭代变化，不能当作同版本重复试验或估计方差。公式 Skill 曾因会话中断续跑；最终只使用真实批次译文确定性合并。合法空 `captions`、`formulas` 和 `manual_review_list` 不再被误判为成功结果缺字段，核心字段为空仍会报错。当前合成回归测试为 13 项。
+v1–v5 的代码、词表和运行条件随迭代变化，不能当作同版本重复试验或估计方差。公式 Skill 曾因会话中断续跑；最终只使用真实批次译文确定性合并。合法空 `captions`、`formulas` 和 `manual_review_list` 不再被误判为成功结果缺字段，核心字段为空仍会报错。当前合成回归测试为 15 项。
 
 ## 复现
 
@@ -116,13 +116,13 @@ v1–v5 的代码、词表和运行条件随迭代变化，不能当作同版本
 ```bash
 python scripts/evaluate_benchmark.py \
   --case benchmark/development_case.json \
-  --baseline benchmark/dev_baseline_result.json \
-  --skill benchmark/dev_final_result.json \
+  --baseline /path/to/regenerated-baseline-result.json \
+  --skill /path/to/regenerated-skill-result.json \
   --glossary benchmark/shared_glossary.json \
   --model-usage benchmark/model_usage_final.json \
   --output benchmark/metrics_reproduced.json
 ```
 
-共享术语和公式/非 CS 对照分别替换为 `dev_baseline_shared_glossary_result.json`、`dev_formula_baseline_result.json` 与相应 case/skill 输出。恢复真实耗时时必须同时传 `--database`、`--parent-session-id` 和对应的 `--baseline-session-id` / `--skill-session-id`，避免混用不同运行；没有数据库时省略运行时字段，不估算。
+共享术语和公式/非 CS 对照使用相应 case，并传入重新生成的 baseline/Skill 结果路径。恢复真实耗时时必须同时传 `--database`、`--parent-session-id` 和对应的 `--baseline-session-id` / `--skill-session-id`，避免混用不同运行；没有数据库时省略运行时字段，不估算。
 
-运行 `python scripts/self_test.py` 检查 13 项合成测试，再核对 `final_verification.json`、`response_budget.json`、`budget_plan_final.json`、`formula_metrics.json` 和 `manual_audit.md`。所有结果只证明所述公开样例上的能力和限制，不证明平台案例、扫描件或所有长文上的相同表现。
+运行 `python scripts/self_test.py` 检查 15 项合成测试，再核对 `final_verification.json`、`response_budget.json`、`budget_plan_final.json`、`formula_metrics.json` 和 `manual_audit.md`。所有结果只证明所述公开样例上的能力和限制，不证明平台案例、扫描件或所有长文上的相同表现。

@@ -7,10 +7,13 @@ import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
-from case_io import validate_result, write_json
+from case_io import initial_result, utc_now, validate_result, write_json
 from pdf_evidence import portable_tool_path
 from translation_pipeline import (
     collect_translations,
+    command_merge,
+    command_verify,
+    measured_translation_metrics,
     merge_segment,
     plan_batches,
     protect_text,
@@ -43,6 +46,15 @@ def main() -> int:
     assert verification["placeholder"]["preserved"] == 3
     assert not verification["placeholder"]["violations"]
     assert not verification["citation_marks"]["violations"]
+    runtime_metrics = measured_translation_metrics([segment], verification, [], 12.3456)
+    assert runtime_metrics["segments_total"] == 1
+    assert runtime_metrics["segments_translated"] == 1
+    assert runtime_metrics["segments_untranslated"] == 0
+    assert runtime_metrics["untranslated_reasons"] == {}
+    assert runtime_metrics["term_occurrences_checked"] == verification["term_consistency"]["checked"]
+    assert runtime_metrics["numbers_checked"] == verification["numbers_units"]["checked"]
+    assert runtime_metrics["citations_preserved"] == 1
+    assert runtime_metrics["elapsed_s"] == 12.346
 
     damaged = merge_segment(segment, {"seg_id": segment["seg_id"], "translation": f"仅 {tokens[0]}。",
                                       "sentence_alignment": [], "flags": []})
@@ -96,6 +108,35 @@ def main() -> int:
     contract_result["translation_scope"]["include_references"] = True
     errors, _ = validate_result(contract_case, contract_result)
     assert any("references" in error for error in errors)
+
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        output, work = root / "output", root / "work"
+        merge_case = {"case_id": "metrics-merge-demo", "output_contract": {"properties": {
+            "segments": {"type": "array"}, "verification": {"type": "object"}}}}
+        case_path = root / "case.json"
+        write_json(case_path, merge_case)
+        write_json(output / "result.json", initial_result(merge_case))
+        write_json(work / "translation" / "protected_segments.json", {
+            "segments": [segment], "all_segments": [segment], "excluded_segments": [],
+            "glossary": glossary, "budget": {}, "run_started_at": utc_now()})
+        write_json(work / "translation" / "batches" / "batch_001.json", {"batch_id": "batch_001"})
+        write_json(work / "translation" / "translations" / "batch_001.translation.json", {
+            "batch_id": "batch_001", "translations": [{"seg_id": segment["seg_id"],
+                "translation": translated_protected, "sentence_alignment": [{"src": protected, "tgt": translated_protected}],
+                "notes": "", "flags": []}]})
+        merge_args = SimpleNamespace(case=str(case_path), output=str(output), work=str(work), translations_dir=None)
+        assert command_merge(merge_args) == 0
+        merged = json.loads((output / "result.json").read_text(encoding="utf-8"))
+        expected_metrics = {"segments_total", "segments_translated", "segments_untranslated", "untranslated_reasons",
+                            "term_occurrences_checked", "term_consistency_violations", "numbers_checked",
+                            "numbers_preserved", "citations_checked", "citations_preserved", "review_items", "elapsed_s"}
+        assert expected_metrics <= merged["metrics"].keys()
+        assert merged["metrics"]["segments_translated"] == 1
+        assert command_verify(merge_args) == 0
+        verified = json.loads((output / "result.json").read_text(encoding="utf-8"))
+        assert expected_metrics <= verified["metrics"].keys()
+
     many = [{"seg_id": f"s{index:02d}", "source_text": "x" * 1000, "protected_text": "x" * 1000} for index in range(12)]
     assert len(plan_batches(many, [], 15, 6000)) == 2
     budget_segments = [
@@ -121,7 +162,8 @@ def main() -> int:
     print(json.dumps({"valid": True, "tests": ["placeholder_roundtrip", "tamper_rejection", "duplicate_rejection",
                                                  "negation_review", "batch_context", "unit_token_boundary", "atomic_date",
                                                  "scope_aware_empty_references", "batch_character_limit", "budget_priority_shrinkage",
-                                                 "batch_time_projection", "portable_tool_paths", "legitimate_empty_collections"],
+                                                 "batch_time_projection", "portable_tool_paths", "legitimate_empty_collections", "runtime_metrics",
+                                                  "merge_metrics_persist_through_verify"],
                       "data": "synthetic only"},
                      ensure_ascii=False, indent=2))
     return 0

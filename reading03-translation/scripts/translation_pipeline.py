@@ -544,6 +544,31 @@ def verify_segments(segments: list[dict[str, Any]], glossary: list[dict[str, Any
     return verification, unique
 
 
+def measured_translation_metrics(segments: list[dict[str, Any]], verification: dict[str, Any],
+                                 review: list[dict[str, Any]], elapsed_s: float) -> dict[str, Any]:
+    """Return measured runtime counts without altering status or verification semantics."""
+    untranslated_reasons: Counter[str] = Counter()
+    for segment in segments:
+        translation = str(segment.get("translation", ""))
+        if translation.startswith("[UNTRANSLATED:"):
+            reason = translation.removeprefix("[UNTRANSLATED:").removesuffix("]").strip()
+            untranslated_reasons[reason or "unspecified"] += 1
+    return {
+        "segments_total": len(segments),
+        "segments_translated": verification["translated_segments"],
+        "segments_untranslated": len(segments) - verification["translated_segments"],
+        "untranslated_reasons": dict(sorted(untranslated_reasons.items())),
+        "term_occurrences_checked": verification["term_consistency"]["checked"],
+        "term_consistency_violations": len(verification["term_consistency"]["violations"]),
+        "numbers_checked": verification["numbers_units"]["checked"],
+        "numbers_preserved": verification["numbers_units"]["preserved"],
+        "citations_checked": verification["citation_marks"]["checked"],
+        "citations_preserved": verification["citation_marks"]["preserved"],
+        "review_items": len(review),
+        "elapsed_s": round(elapsed_s, 3),
+    }
+
+
 def critical_failures(verification: dict[str, Any]) -> list[str]:
     failures: list[str] = []
     if not verification.get("segment_count_match"):
@@ -849,7 +874,9 @@ def command_merge(args: argparse.Namespace) -> int:
                          "chars_target": sum(len(s["translation"]) for s in segments),
                          "placeholders_checked": verification["placeholder"]["checked"],
                          "model_requests": model_requests(work),
-                         "merge_elapsed_s": round(time.monotonic() - started, 3)}
+                         "merge_elapsed_s": round(time.monotonic() - started, 3),
+                         **measured_translation_metrics(segments, verification, review,
+                                                        elapsed_since(prepared.get("run_started_at")))}
     failures = critical_failures(verification)
     budget = prepared.get("budget", {})
     budget_limited = bool(prepared.get("excluded_segments"))

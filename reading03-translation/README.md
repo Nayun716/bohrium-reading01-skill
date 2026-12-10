@@ -86,7 +86,7 @@ python "$SKILL_DIR/scripts/validate_result.py" \
 | `manual_review.md` | 需人工确认的段落、页码和具体原因。 |
 | `run_manifest.json` 与证据索引 | 抽取工具实测版本、文档状态、页/块定位；工具与 PDF 路径采用可移植名称，不记录本机用户目录。 |
 
-`model_requests` 只来自 Agent 实际写入的 `WORK/model_usage.json`，未知时为 `null`。脚本耗时只是对应确定性阶段的耗时，不冒充端到端模型运行时间或平台评分。
+`model_requests` 只来自 Agent 实际写入的 `WORK/model_usage.json`，未知时为 `null`。`metrics` 还记录源段/已译/未译计数、未译原因、术语检查与违例、数字和引用检查/保留、复核项数及从抽取起点计算的 `elapsed_s`。`merge_elapsed_s` 仅测量合并阶段，所有计数来自当前运行。
 
 ## 自查与最小示例
 
@@ -95,6 +95,6 @@ python "$SKILL_DIR/scripts/self_test.py"
 python "$SKILL_DIR/scripts/translation_pipeline.py" render --output "$OUTPUT"
 ```
 
-13 项合成测试覆盖术语/数字/引用回填、占位符篡改拒绝、重复段号拒绝、否定限定复核、批次上下文、按批次时间投影、可移植路径和合法空集合。`examples/` 提供明确标注的合成输入输出，不是正式案例或预制答案。开发期公开论文自对照及复现口径见 `docs/benchmark.md`；共享术语公平对照、真实 token/批次预算和 q-bio 公式证据分别见 `metrics_shared_glossary.json`、`response_budget.json`、`formula_metrics.json`，均不是平台 benchmark 分数。
+15 项合成测试覆盖术语/数字/引用回填、占位符篡改拒绝、重复段号拒绝、否定限定复核、批次上下文、按批次时间投影、可移植路径、合法空集合和运行时指标写盘。`examples/` 提供明确标注的合成输入输出，不是正式案例或预制答案。开发期公开论文自对照及复现口径见 `docs/benchmark.md`；共享术语公平对照、真实 token/批次预算和 q-bio 公式证据分别见 `metrics_shared_glossary.json`、`response_budget.json`、`formula_metrics.json`，均不是平台 benchmark 分数。
 
 术语字段见 `references/glossary-format.md`，段号与句级对齐见 `references/alignment-spec.md`，未译标记见 `references/untranslated-marks.md`。方法边界和维护限制分别见 `docs/methods.md`、`docs/limitations.md`；16 句风险导向人工抽检及历史日期错误反例见 `docs/manual_audit.md`。
