@@ -1,0 +1,76 @@
+{
+  "schema_version": "notes-r10-development/v1",
+  "development_only": true,
+  "paper_id": "P2",
+  "case_id": "dev-P2-drug-resistance",
+  "fresh_model_written_responses": true,
+  "historical_responses_reused": false,
+  "execution_mode": "interrupted_and_resumed",
+  "initial_subagent_returned_error": true,
+  "section_writing": {
+    "last_checkpoint_s": 408.765,
+    "batches": 9,
+    "section_occurrences": 13,
+    "selected_sections": 10,
+    "requested_sections": 10,
+    "replan_triggered": false,
+    "excluded_batch_ids": []
+  },
+  "finalization": {
+    "resumed_active_s": 1323.379,
+    "last_checkpoint_s": 1672.437,
+    "wall_clock_from_prepare_to_final_report_s": 2023.637,
+    "notes_run_clock_reset": false,
+    "within_900_s": false,
+    "timing_note": "The run was interrupted after all section responses and resumed in another session. Neither the original monotonic clock nor the historical checkpoints were reset."
+  },
+  "precheck": {
+    "duplicate_section_failures": [
+      "s4",
+      "s10"
+    ],
+    "structured_errors_after_duplicate_repairs": 7,
+    "final_error_count": 0,
+    "final_outputs_unchanged": true,
+    "note": "Duplicate repairs consolidated existing text and anchors; no new section generation."
+  },
+  "final": {
+    "status": "partial",
+    "verification_errors": 0,
+    "contract_errors": 0,
+    "selected_sections": 10,
+    "section_notes_for_selected": 10,
+    "anchors": {
+      "resolved": 109,
+      "total": 109,
+      "rate": 1.0
+    },
+    "numeric_claims_L1": "11/11",
+    "numeric_tokens": {
+      "checked": 29,
+      "ungrounded": 0,
+      "chinese_numeral_tokens": 0,
+      "note": "Checks note-side numeric/citation/formula tokens against L1 quotes; it is not a semantic accuracy score."
+    },
+    "paper_card_item_counts": {
+      "research_question": 1,
+      "data": 3,
+      "method": 4,
+      "findings": 6,
+      "limitations": 4,
+      "preconditions": 8
+    },
+    "knowledge_points": 10,
+    "conflicts": 0,
+    "visual_pages_reviewed": 2,
+    "model_calls": null,
+    "model_calls_note": "No isolated request record; unknown."
+  },
+  "evidence": {
+    "report": "runs/R10_P2_fresh/agent_finalization_report.md",
+    "verification": "runs/R10_P2_fresh/output/verification.json",
+    "checkpoints": "runs/R10_P2_fresh/output/checkpoints.jsonl",
+    "finalization_logs": "runs/R10_P2_fresh/work/finalization_logs/"
+  },
+  "interpretation": "All 10 sections were drafted by 408.765s without per-batch precheck or replanning, but the interrupted/resumed run exceeded 900s and remains partial. The result supports coverage compatibility and precheck diagnosis, not runtime compliance."
+}

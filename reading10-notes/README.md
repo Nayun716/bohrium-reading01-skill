@@ -16,10 +16,10 @@
 ```bash
 python scripts/pdf_evidence.py --case /input/case.json --task /input/task.md --input-root /input --output /app/output --work /app/work --budget-seconds 300
 python scripts/notes_pipeline.py prepare --case /input/case.json --task /input/task.md --output /app/output --work /app/work --budget-seconds 660 --max-batches 30 --elapsed-before-notes-s <实际解析秒数>
-# Agent 读取 work/notes/batches，写 responses、paper_card.json、knowledge_points.json
+# Agent 读取 work/notes/batches，按 section_ids_to_write 写 responses，再写 paper_card.json、knowledge_points.json
 python scripts/notes_pipeline.py checkpoint --output /app/output --work /app/work
-# 每批响应后预检（--stage responses），卡片写完后用 --stage all；只读，不消耗模型请求
-python scripts/notes_pipeline.py precheck --case /input/case.json --output /app/output --work /app/work --stage all
+# 字段写完后只做收尾预检；不要在章节批次之间运行
+python scripts/notes_pipeline.py precheck --case /input/case.json --output /app/output --work /app/work
 python scripts/notes_pipeline.py merge --case /input/case.json --output /app/output --work /app/work
 python scripts/notes_pipeline.py verify --case /input/case.json --output /app/output --work /app/work
 python scripts/validate_result.py --case /input/case.json --result /app/output/result.json

@@ -9,11 +9,12 @@
 1. 复用阅读01的 `pdf_evidence.py`：恢复多栏阅读顺序、分离页眉页脚、抽取表格与公式候选、保留块几何和 OCR 交接。
 2. 按解析器 `sections[].block_ids` 建立唯一章节归属，严格沿 `ordered_block_ids` 排列。重复归属先记警告并归到首个源章节；不把标题之前的元数据伪装成论文新章节。
 3. 由页码、源章节和源块生成稳定锚点。L1/L2/L3 的用途与校验见 `references/anchor-granularity.md`。
-4. 使用扩展的 `config/rules.json` 扫描范围、样本、条件、假设、对照和阈值候选。切句先把 PDF 硬换行折回同一句，并跳过小数点、章节号和 `et al.` 等缩写；通过字符偏移映射还原为原文逐字子串，因此候选 `quote` 仍满足 L1 校验。候选只用于召回，Agent 必须核对上下文后才能写入 `preconditions`。
+4. 使用扩展的 `config/rules.json` 扫描范围、样本、条件、假设、对照和阈值候选。候选只用于召回，Agent 必须核对上下文后才能写入 `preconditions`。
 5. 用括号模式和“后缀首字母精确等于缩写”产生候选，先修复换行断词，再剔除 `on the`、`The` 或前导句片段；支持 mNF/mPF 这类大小写混合缩写。知识点按 NFKC、大小写、空白、连字符归一化后合并；非相同定义保留在 `alternative_definitions` 并产出待审冲突，不静默选一。
-6. 预算使用 660 秒内部合并期限，为 900 秒合同留 240 秒；摘要最多 30 批。批次默认最多 6000 源字符、1–3 节；按 `ceil(源字符×1.25+2500)` 估算响应，内部阈值 13000 tokens，为 16384 上限保留 3384 tokens。1.25 系数参考 R2 最大实测输出 4555/5105 tokens，仍标为启发式。checkpoint 只统计响应中真实存在的 section ID，并按所选批次的并集去重；空响应不计，跨批拆分的同一节不重复计为缺失。完成两批后按此速率外推并在预计超过 600 秒时返回 `replan_now`；每批后从 `notes_run.json` 的单调时钟自动计算总耗时，600 秒停止新批次，660 秒必须合并。方法与实验优先于普通正文，References 及其后内容最低；首个不可承受的高优先级批次可保留最长可承担的完整节前缀，不增加批次数，随后停止低优先级补位。卡片和知识点合并为一次模型响应，merge 前再执行一次 checkpoint。视觉复核只在具体证据异常或关键结论必须依赖图像时进行，最多 2 页且须在 600 秒前开始。优先级、裁批、首轮/重规划计划、历史 checkpoint、排除章节和覆盖页全部落盘。
-7. 合并后独立重算锚点、字段、token、覆盖和合同检查。内部 ID 不参与科学数值匹配；中文数字表达也会触发数值主张检查，笔记须保留源数字与量级形式。
-8. `precheck` 在合并前提供同一套检查：它与 merge 共用 `assemble_notes` 和 `verify_loaded`，因此错误集合一致，但不写 `result.json` 或 `verification.json`，也不消耗模型请求。`--stage responses` 把卡片、知识点和尚未写作批次的错误列入延后项；`--stage all` 用于收尾。`repair_hints` 给出包含该数字的源文片段，`precondition_coverage` 按章节优先级列出所选节内未使用的条件候选，`findings_without_precondition` 列出缺少条件关联的发现。checkpoint 的完成度按所选批次的唯一章节并集计算，跨批拆分的同一节只计一次，合法空响应不再虚增缺口。
+6. 预算使用 660 秒内部合并期限，为 900 秒合同留 240 秒；摘要最多 30 批。批次默认最多 6000 源字符、1–3 节；按 `ceil(源字符×1.25+2500)` 估算响应，内部阈值 13000 tokens，为 16384 上限保留 3384 tokens。1.25 系数参考 R2 最大实测输出 4555/5105 tokens，仍标为启发式。完成两批后 checkpoint 按 section occurrence 外推并在预计超过 600 秒时返回 `replan_now`；每批后从 `notes_run.json` 的单调时钟自动计算总耗时，600 秒停止新批次，660 秒必须合并。方法与实验优先于普通正文，References 及其后内容统一为最低优先级；首个不可承受的高优先级批次出现后停止低优先级补位。卡片、知识点和 merge 前也执行 phase checkpoint。优先级、首轮/重规划计划、历史 checkpoint、排除批次和覆盖页全部落盘。
+7. 卡片、知识点和冲突文件完成后运行一次 `precheck`，与 merge 共用 `assemble_notes()` 和 `verify_loaded()`；它只写 `work/notes/precheck_report.json`，对最终 `result.json`、`verification.json` 做前后 SHA-256 不变性检查。无错误直接 merge；有错误按源定位提示修正后重检。预检不在章节批次之间运行，不参与预算重规划或候选扩展。merge 仍是权威收尾。
+8. 合并后独立重算锚点、字段、token、覆盖和合同检查。内部 ID 不参与科学数值匹配；中文数字表达也会触发数值主张检查，笔记须保留源数字与量级形式。
+9. 同一节跨批次时，`prepare` 在已选批次中指定唯一 `section_note_owner_batch_ids`。仅 `section_ids_to_write` 生成章节笔记；`evidence_only_section_ids` 仍是必读证据，但不得重复输出该节。所有者取已选顺序中的首个出现批次，避免后续前缀式重规划把唯一响应留在被取消的后续批次。
 
 ## 模型分工
 
@@ -34,9 +35,8 @@
 ```bash
 python scripts/pdf_evidence.py --case case.json --task task.md --input-root . --output output --work work --budget-seconds 300
 python scripts/notes_pipeline.py prepare --case case.json --task task.md --output output --work work --elapsed-before-notes-s <实测秒数>
-# Agent 按批次写入 work/notes/responses，并写 paper_card.json 与 knowledge_points.json
-python scripts/notes_pipeline.py precheck --case case.json --output output --work work --stage responses
-python scripts/notes_pipeline.py precheck --case case.json --output output --work work --stage all
+# Agent 按批次所有者标记写入 work/notes/responses，并写 paper_card.json 与 knowledge_points.json
+python scripts/notes_pipeline.py precheck --case case.json --output output --work work
 python scripts/notes_pipeline.py merge --case case.json --output output --work work
 python scripts/notes_pipeline.py verify --case case.json --output output --work work
 python scripts/validate_result.py --case case.json --result output/result.json

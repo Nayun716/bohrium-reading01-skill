@@ -379,15 +379,16 @@ def main() -> int:
                                   template_tokens=2500, max_batches=30)
         summary = np.prepare(prep)
         assert summary["sections"] == 2 and summary["batches_selected"] >= 1
+        selected_batches = [load_json(work / "notes" / "batches" / f"{batch_id}.json")
+                            for batch_id in load_json(work / "notes" / "budget_plan.json")["selected_batch_ids"]]
+        written_ids = [section_id for batch in selected_batches for section_id in batch["section_ids_to_write"]]
+        assert len(written_ids) == len(set(written_ids)) == 2
+        assert all(set(batch["section_ids_to_write"]).isdisjoint(batch["evidence_only_section_ids"])
+                   for batch in selected_batches)
         notes_dir = work / "notes"
         plan = load_json(notes_dir / "budget_plan.json")
         anchors = load_json(notes_dir / "anchors.json")["anchors"]
         by_block = {a["block_id"]: a for a in anchors}
-        first_batch_id = plan["selected_batch_ids"][0]
-        write_json(notes_dir / "responses" / f"{first_batch_id}.json", {"batch_id": first_batch_id, "section_notes": []})
-        empty_checkpoint = np.checkpoint_report(output, work, 0)
-        assert empty_checkpoint["completed_section_occurrences"] == 0
-        assert first_batch_id not in empty_checkpoint["completed_batch_ids"]
         for batch_id in plan["selected_batch_ids"]:
             batch = load_json(notes_dir / "batches" / f"{batch_id}.json")
             notes = []
@@ -406,11 +407,12 @@ def main() -> int:
         assert result["status"] == "success" and verification["anchor_resolvability"]["rate"] == 1
         assert verification["anchor_granularity"]["numeric_L1_compliant"] == verification["anchor_granularity"]["numeric_claims"]
         assert (output / "notes.md").is_file() and (output / "manual_review.md").is_file()
-        precheck_args = argparse.Namespace(case=str(case_path), output=str(output), work=str(work), stage="all")
+        precheck_args = argparse.Namespace(case=str(case_path), output=str(output), work=str(work))
         precheck = np.precheck(precheck_args)
         assert precheck["valid"] and precheck["error_count"] == 0
-        assert precheck["precondition_coverage"]["available"]
+        assert precheck["final_outputs_unchanged"]
         # Precheck must report exactly the errors merge would report, with repair guidance.
+        first_batch_id = plan["selected_batch_ids"][0]
         first_response_path = notes_dir / "responses" / f"{first_batch_id}.json"
         good_response = load_json(first_response_path)
         broken_response = json.loads(json.dumps(good_response))
@@ -420,14 +422,12 @@ def main() -> int:
         assert not precheck["valid"] and precheck["error_count"] >= 1
         assert any("1000" in hint["error"] for hint in precheck["repair_hints"])
         assert all(hint["action"] for hint in precheck["repair_hints"])
+        assert precheck["final_outputs_unchanged"]
         np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
         assert set(load_json(output / "verification.json")["errors"]) == set(precheck["errors"])
         write_json(first_response_path, good_response)
         restored = np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
         assert restored["verification_errors"] == 0 and restored["contract_errors"] == 0
-        # Card and knowledge errors can be deferred while only section responses exist.
-        response_only = np.precheck(argparse.Namespace(case=str(case_path), output=str(output), work=str(work), stage="responses"))
-        assert response_only["stage"] == "responses" and "deferred_until_finalization" in response_only
         # A numeric claim cannot silently fall back to a section-level anchor.
         broken = json.loads(json.dumps(result))
         broken["paper_card"]["findings"]["items"][0]["anchors"] = [{"anchor_id": by_block["p1_b004"]["anchor_id"], "artifact": "document_synthetic.json", "level": "L3"}]
@@ -467,17 +467,17 @@ def main() -> int:
         assert sections[1]["category"] == "findings"
         batches, limit = np.plan_batches(sections, 6000, 13000, 2500)
         assert limit == 6000 and all(batch["estimated_response_tokens"] <= 13000 for batch in batches)
-        high_value = {"batch_id": "batch_007", "categories": ["findings"], "section_ids": ["a", "b", "c"],
-                      "source_chars": 3000, "estimated_response_tokens": 6250,
-                      "chunks": [{"section_id": section_id, "category": "findings", "source_text": "x" * 1000,
-                                  "pages": [index + 1]} for index, section_id in enumerate(("a", "b", "c"))]}
-        trimmed = np.affordable_batch_prefix(high_value, 500, 560, 40, 2500)
-        assert trimmed["section_ids"] == ["a"] and trimmed["source_chars"] == 1000
-        assert trimmed["estimated_response_tokens"] == 3750
-        assert trimmed["trimmed_from_original_section_ids"] == ["a", "b", "c"]
-        assert np.affordable_batch_prefix(high_value, 0, 200, 40, 2500) is None
-        body_batch = dict(high_value, categories=["body"])
-        assert np.affordable_batch_prefix(body_batch, 500, 560, 40, 2500) is None
+        split_responses = [
+            {"batch_id": "batch_004", "section_ids": ["s4"]},
+            {"batch_id": "batch_005", "section_ids": ["s4"]},
+            {"batch_id": "batch_007", "section_ids": ["s8", "s9", "s10"]},
+            {"batch_id": "batch_008", "section_ids": ["s10"]},
+        ]
+        np.annotate_section_response_owners(split_responses)
+        assert split_responses[0]["section_ids_to_write"] == ["s4"]
+        assert split_responses[1]["section_ids_to_write"] == [] and split_responses[1]["evidence_only_section_ids"] == ["s4"]
+        assert split_responses[2]["section_note_owner_batch_ids"]["s10"] == "batch_007"
+        assert split_responses[3]["section_ids_to_write"] == []
         inheritance = [
             {"title": "Experiments", "level": 1, "blocks": [{"kind": "text"}]},
             {"title": "Ablation details", "level": 2, "blocks": [{"kind": "text"}]},
@@ -491,24 +491,6 @@ def main() -> int:
             {"id": "kp2", "term": "graph-network", "aliases": ["图网络"], "definition": "Second definition", "anchors": [anchors[1]]},
         ])
         assert len(merged) == 1 and len(conflicts) == 1 and merged[0]["alternative_definitions"]
-
-    @register("wrapped_sentence_and_decimal_candidate_integrity")
-    def test_wrapped_sentence_candidates(root: Path) -> None:
-        text = ("Models lose only 0.5 points when the\nsetting changes. We use 16K tokens for the WSJ only setting and\n"
-                "retain 32K tokens otherwise. As shown by Devlin et al. (2019), the\n"
-                "setup requires 3.2.1 style numbering to stay intact.")
-        sentences = list(np.sentence_spans(text))
-        assert sentences and all(sentence in text for sentence in sentences)
-        assert any("0.5 points when the\nsetting changes." in sentence for sentence in sentences)
-        assert not any(sentence.rstrip().endswith(" 0.") for sentence in sentences)
-        assert any("et al. (2019), the\nsetup requires 3.2.1" in sentence for sentence in sentences)
-        sections = [{"section_id": "s1", "blocks": [{"kind": "text", "text": text, "anchor": {
-            "anchor_id": "p1_s1_b001", "artifact": "document_synthetic.json", "level": "L1", "page": 1,
-            "section_id": "s1", "block_id": "p1_b001", "bbox": [0, 0, 10, 10], "quote": text}}]}]
-        candidates = np.extract_preconditions(sections)
-        assert any("0.5 points when the\nsetting changes." in item["text"] for item in candidates)
-        assert all(item["anchors"][0]["quote"] in text for item in candidates)
-        assert list(np.sentence_spans("   \n  ")) == []
 
     @register("embedded_heading_split_and_numeric_row_guard")
     def test_embedded_heading_split(root: Path) -> None:
@@ -533,24 +515,6 @@ def main() -> int:
         make_basic(root / "deadline_input" / "synthetic.pdf")
         result = run_parser(root, "deadline", {"case_id": "deadline", "pdf_path": "synthetic.pdf", "output_contract": {"answer": {"type": "string"}}}, ["--budget-seconds", "0.001"])
         assert result["status"] == "partial" and result["metrics"]["processed_pages"] == 0
-
-        output = root / "deadline_notes_output"
-        work = root / "deadline_notes_work"
-        batch_dir = work / "notes" / "batches"
-        response_dir = work / "notes" / "responses"
-        output.mkdir(parents=True, exist_ok=True)
-        batch_dir.mkdir(parents=True, exist_ok=True)
-        response_dir.mkdir(parents=True, exist_ok=True)
-        write_json(output / "budget_plan.json", {"selected_batch_ids": ["batch_001", "batch_002"]})
-        for batch_id in ("batch_001", "batch_002"):
-            write_json(batch_dir / f"{batch_id}.json", {"batch_id": batch_id, "section_ids": ["s4"]})
-        write_json(response_dir / "batch_001.json", {"batch_id": "batch_001", "section_notes": []})
-        write_json(response_dir / "batch_002.json", {"batch_id": "batch_002", "section_notes": [{"section_id": "s4"}]})
-        split_checkpoint = np.checkpoint_report(output, work, 10.0)
-        assert split_checkpoint["completion_unit"] == "unique_section_ids_over_selected_batches"
-        assert split_checkpoint["completed_section_occurrences"] == 1
-        assert split_checkpoint["remaining_section_occurrences"] == 0
-        assert set(split_checkpoint["completed_batch_ids"]) == {"batch_001", "batch_002"}
 
     @register("no_document_is_honest")
     def test_missing(root: Path) -> None:

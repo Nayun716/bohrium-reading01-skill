@@ -1,0 +1,97 @@
+{
+  "schema_version": "notes-r10-r3-replay/v1",
+  "development_only": true,
+  "model_calls": 0,
+  "papers": {
+    "P1": {
+      "payload_fields": {
+        "section_notes": {
+          "equal": true,
+          "r3_sha256": "b58ea9d95a768a55f72cdf3afcd81fa2655809be359954beb02410b338acfb85",
+          "r10_sha256": "b58ea9d95a768a55f72cdf3afcd81fa2655809be359954beb02410b338acfb85"
+        },
+        "paper_card": {
+          "equal": true,
+          "r3_sha256": "153a96b15207be424692460d3d5b2f5c205ba9680bcef47b8135f2a19b2a0de2",
+          "r10_sha256": "153a96b15207be424692460d3d5b2f5c205ba9680bcef47b8135f2a19b2a0de2"
+        },
+        "knowledge_points": {
+          "equal": true,
+          "r3_sha256": "41331c2c077247286ea49af6fb45921ef28dbaf069508611fbf4929a5071eb53",
+          "r10_sha256": "41331c2c077247286ea49af6fb45921ef28dbaf069508611fbf4929a5071eb53"
+        },
+        "conflicts": {
+          "equal": false,
+          "r3_sha256": "6d6f283f2916cd2cef83d15aeeea23206b3722eb4ccbe491424b310b58fb0c65",
+          "r10_sha256": "da100e711cf958c76059cac281987d6b5b1eb2f59c584f2965f2abd706423600"
+        }
+      },
+      "all_payload_fields_equal": false,
+      "core_payload_fields_equal": true,
+      "conflicts_after_exact_dedup_equal": true,
+      "r3_conflict_count": 2,
+      "r10_conflict_count": 3,
+      "known_r3_remerge_conflict_duplication_preserved": true,
+      "r3_verification_errors": 0,
+      "r10_precheck_errors": 0,
+      "r10_final_verification_errors": 0,
+      "r10_contract_errors": 0,
+      "final_outputs_unchanged_by_precheck": true,
+      "selected_sections": 13,
+      "section_notes_for_selected": 13,
+      "anchors": {
+        "resolved": 70,
+        "total": 70,
+        "rate": 1.0
+      },
+      "numeric_claims_L1": "20/20",
+      "ungrounded_tokens": 0
+    },
+    "P3": {
+      "payload_fields": {
+        "section_notes": {
+          "equal": true,
+          "r3_sha256": "f1c7d8427a899fe314ba3bff5a9fa3073a15b585b234f35dff6482eefac94c88",
+          "r10_sha256": "f1c7d8427a899fe314ba3bff5a9fa3073a15b585b234f35dff6482eefac94c88"
+        },
+        "paper_card": {
+          "equal": true,
+          "r3_sha256": "c4766ac1e0134cdf50be4e04a5222299eb01389ef2e276fcd66aa0aa940971b6",
+          "r10_sha256": "c4766ac1e0134cdf50be4e04a5222299eb01389ef2e276fcd66aa0aa940971b6"
+        },
+        "knowledge_points": {
+          "equal": true,
+          "r3_sha256": "733ae0463b478ec1e70288905bbdf75d2d03d792f22a160ca6fc1bd706570a9a",
+          "r10_sha256": "733ae0463b478ec1e70288905bbdf75d2d03d792f22a160ca6fc1bd706570a9a"
+        },
+        "conflicts": {
+          "equal": true,
+          "r3_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "r10_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "all_payload_fields_equal": true,
+      "core_payload_fields_equal": true,
+      "conflicts_after_exact_dedup_equal": true,
+      "r3_conflict_count": 0,
+      "r10_conflict_count": 0,
+      "known_r3_remerge_conflict_duplication_preserved": false,
+      "r3_verification_errors": 0,
+      "r10_precheck_errors": 0,
+      "r10_final_verification_errors": 0,
+      "r10_contract_errors": 0,
+      "final_outputs_unchanged_by_precheck": true,
+      "selected_sections": 13,
+      "section_notes_for_selected": 13,
+      "anchors": {
+        "resolved": 164,
+        "total": 164,
+        "rate": 1.0
+      },
+      "numeric_claims_L1": "34/34",
+      "ungrounded_tokens": 0
+    }
+  },
+  "valid": true,
+  "interpretation": "R10 reproduces R3's section notes, paper card and knowledge points exactly on both historical fresh runs. P1's repeated merge duplicates supplied conflicts, a pre-existing R3 behavior intentionally left unchanged; the conflict sets are identical after exact deduplication. Precheck adds no model calls and leaves final outputs unchanged. This is compatibility evidence, not a new quality or runtime gain."
+}

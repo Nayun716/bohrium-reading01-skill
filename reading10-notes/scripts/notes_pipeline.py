@@ -137,69 +137,9 @@ def build_sections(artifact: str, document: dict[str, Any]) -> tuple[list[dict[s
     return sections, anchors, warnings
 
 
-SENTENCE_ABBREVIATIONS = {"al", "cf", "dr", "e.g", "eq", "eqs", "et al", "etc", "fig", "figs", "i.e",
-                          "mr", "mrs", "ms", "no", "nos", "prof", "sec", "secs", "st", "vs"}
-
-
-def flatten_wrapped_text(text: str) -> tuple[str, list[int]]:
-    """Join PDF hard line wraps while keeping a map back to original character offsets."""
-    chars: list[str] = []
-    mapping: list[int] = []
-    position = 0
-    for match in re.finditer(r"\s+", text):
-        segment = text[position:match.start()]
-        for offset, char in enumerate(segment):
-            chars.append(char)
-            mapping.append(position + offset)
-        if chars and match.end() < len(text):
-            chars.append(" ")
-            mapping.append(match.start())
-        position = match.end()
-    for offset, char in enumerate(text[position:]):
-        chars.append(char)
-        mapping.append(position + offset)
-    return "".join(chars), mapping
-
-
 def sentence_spans(text: str) -> Iterable[str]:
-    """Yield complete sentences as exact substrings of the source block.
-
-    Hard-wrapped PDF lines belong to one sentence, decimal points and common
-    abbreviations do not terminate it. Returned quotes keep the original line
-    breaks so L1 verbatim-substring verification remains valid.
-    """
-    text = str(text or "")
-    if not text.strip():
-        return
-    flattened, mapping = flatten_wrapped_text(text)
-    start = 0
-    for match in re.finditer(r"[.!?。！？]+", flattened):
-        end = match.end()
-        previous = flattened[match.start() - 1] if match.start() else ""
-        following = flattened[end] if end < len(flattened) else ""
-        if match.group(0) == "." and previous.isdigit() and following.isdigit():
-            continue  # decimal or section number such as 0.5 or 3.2.1
-        prefix = flattened[start:match.start()]
-        word = re.search(r"([A-Za-z]+(?:\s+[A-Za-z]+)?)$", prefix)
-        if match.group(0) == "." and word and word.group(1).casefold() in SENTENCE_ABBREVIATIONS:
-            continue
-        if following and not following.isspace() and following not in ")]}\"'”’":
-            continue  # punctuation inside a token, URL or bracketed expression
-        left, right = start, end
-        while left < right and flattened[left].isspace():
-            left += 1
-        if left < right:
-            original_start = mapping[left]
-            original_end = mapping[right - 1] + 1
-            sentence = text[original_start:original_end].strip()
-            if sentence and sentence in text:
-                yield sentence
-        start = end
-    left = start
-    while left < len(flattened) and flattened[left].isspace():
-        left += 1
-    if left < len(flattened):
-        sentence = text[mapping[left]:].strip()
+    for match in re.finditer(r"[^.!?。！？\n]+(?:[.!?。！？]+|$)", text or ""):
+        sentence = match.group(0).strip()
         if sentence and sentence in text:
             yield sentence
 
@@ -478,37 +418,6 @@ def priority_key(batch: dict[str, Any]) -> tuple[int, int]:
     return rank, int(batch["batch_id"].split("_")[-1])
 
 
-def affordable_batch_prefix(batch: dict[str, Any], projected_s: float, budget_s: float,
-                            observed_rate_s_per_section: float, template_tokens: int) -> dict[str, Any] | None:
-    """Keep the longest affordable prefix of whole sections in a high-value batch."""
-    if priority_key(batch)[0] > 2:
-        return None
-    selected_ids = []
-    selected_chunks = []
-    for section_id in batch.get("section_ids", []):
-        candidate_ids = selected_ids + [section_id]
-        estimate = max(5.0, observed_rate_s_per_section * len(candidate_ids))
-        if projected_s + estimate > budget_s:
-            break
-        selected_ids = candidate_ids
-        selected_chunks.extend(chunk for chunk in batch["chunks"] if chunk["section_id"] == section_id)
-    if not selected_ids or len(selected_ids) == len(batch.get("section_ids", [])):
-        return None
-    trimmed = deepcopy(batch)
-    source_chars = sum(len(chunk["source_text"]) for chunk in selected_chunks)
-    trimmed.update({
-        "source_chars": source_chars,
-        "section_ids": selected_ids,
-        "pages": sorted({page for chunk in selected_chunks for page in chunk["pages"]}),
-        "categories": list(dict.fromkeys(chunk["category"] for chunk in selected_chunks)),
-        "estimated_response_tokens": int(math.ceil(source_chars * RESPONSE_TOKENS_PER_SOURCE_CHAR + template_tokens)),
-        "chunks": selected_chunks,
-        "trimmed_from_original_section_ids": list(batch["section_ids"]),
-        "selection_note": "Only a whole-section prefix fit the remaining budget; omitted sections remain explicitly excluded.",
-    })
-    return trimmed
-
-
 def deadline_status(elapsed_s: float, completed_section_occurrences: int = 0,
                     remaining_section_occurrences: int = 0,
                     elapsed_before_notes_s: float = 0.0) -> dict[str, Any]:
@@ -561,36 +470,48 @@ def checkpoint_report(output: Path, work: Path, supplied_elapsed_s: float | None
     plan_path = output / "budget_plan.json"
     if plan_path.exists():
         plan = load_json(plan_path)
-        # A section split across several chunks/batches is written once, so completion is
-        # measured over the union of selected section IDs rather than per-batch occurrences.
-        expected_by_batch = {}
         for batch_id in plan.get("selected_batch_ids", []):
             batch_path = work / "notes" / "batches" / f"{batch_id}.json"
             if not batch_path.exists():
                 continue
-            expected_by_batch[batch_id] = {section_id for section_id in load_json(batch_path).get("section_ids", [])
-                                           if section_id}
-        completed_ids: set[str] = set()
-        for batch_id, expected_ids in expected_by_batch.items():
-            response_path = work / "notes" / "responses" / f"{batch_id}.json"
-            if not response_path.exists():
-                continue
-            response = load_json(response_path)
-            completed_ids.update(note.get("section_id") for note in items_value(response.get("section_notes", []))
-                                 if note.get("section_id"))
-        all_expected = set().union(*expected_by_batch.values()) if expected_by_batch else set()
-        completed_occurrences = len(all_expected & completed_ids)
-        remaining_occurrences = len(all_expected - completed_ids)
-        completed_batches = [batch_id for batch_id, expected_ids in expected_by_batch.items()
-                             if expected_ids and expected_ids <= (completed_ids & all_expected)]
+            occurrences = len(load_json(batch_path).get("section_ids", []))
+            if (work / "notes" / "responses" / f"{batch_id}.json").exists():
+                completed_occurrences += occurrences
+                completed_batches.append(batch_id)
+            else:
+                remaining_occurrences += occurrences
     report = deadline_status(elapsed, completed_occurrences, remaining_occurrences, elapsed_before)
     report.update({"elapsed_source": source, "completed_batch_ids": completed_batches,
-                   "completion_unit": "unique_section_ids_over_selected_batches",
                    "supplied_elapsed_ignored": bool(state and supplied_elapsed_s is not None)})
     write_json(output / "deadline_status.json", report)
     with (output / "checkpoints.jsonl").open("a", encoding="utf-8", newline="\n") as handle:
         handle.write(json.dumps(report, ensure_ascii=False) + "\n")
     return report
+
+
+def annotate_section_response_owners(selected: list[dict[str, Any]]) -> None:
+    """Assign exactly one response owner when a section spans several selected batches.
+
+    The first selected occurrence owns the note so later budget replanning cannot strand
+    the only written response in a deselected companion batch. Other batches remain
+    required evidence inputs but must return an empty section_notes array for that section.
+    """
+    owners: dict[str, str] = {}
+    for batch in selected:
+        for section_id in batch.get("section_ids", []):
+            owners.setdefault(section_id, batch["batch_id"])
+    for batch in selected:
+        section_ids = batch.get("section_ids", [])
+        batch["section_note_owner_batch_ids"] = {section_id: owners[section_id] for section_id in section_ids}
+        batch["section_ids_to_write"] = [section_id for section_id in section_ids
+                                         if owners[section_id] == batch["batch_id"]]
+        batch["evidence_only_section_ids"] = [section_id for section_id in section_ids
+                                              if owners[section_id] != batch["batch_id"]]
+        if batch["evidence_only_section_ids"]:
+            batch["response_policy"] = (
+                "Write one note only for section_ids_to_write, after reading every selected chunk belonging to that section. "
+                "For evidence_only_section_ids, use this batch as source evidence but emit no section note here; the owner "
+                "batch writes the single consolidated note. An empty section_notes array is valid when this batch owns none.")
 
 
 def prepare(args: argparse.Namespace) -> dict[str, Any]:
@@ -654,15 +575,11 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
             break
         estimate = projected_by_batch[batch["batch_id"]]
         if projected + estimate > args.budget_seconds:
-            trimmed = affordable_batch_prefix(batch, projected, args.budget_seconds,
-                                              observed_rate, args.template_tokens)
-            if trimmed:
-                selected.append(trimmed)
-                projected += max(5.0, observed_rate * len(trimmed["section_ids"]))
             break
         selected.append(batch)
         projected += estimate
     selected_ids = {batch["batch_id"] for batch in selected}
+    annotate_section_response_owners(selected)
     for batch in selected:
         write_json(batch_dir / f"{batch['batch_id']}.json", batch)
     selected_chunks = [chunk for batch in selected for chunk in batch["chunks"]]
@@ -697,7 +614,6 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         "covered_pages": covered_pages, "excluded_page_ranges": page_ranges(uncovered_pages),
         "priority_order": "title/abstract/conclusion > methods > experiments/results > body > captions > tables > references/appendix",
         "selected_batch_ids": [batch["batch_id"] for batch in selected],
-        "trimmed_batch_ids": [batch["batch_id"] for batch in selected if batch.get("trimmed_from_original_section_ids")],
         "excluded_batch_ids": [batch["batch_id"] for batch in batches if batch["batch_id"] not in selected_ids],
     }
     write_json(notes_work / "budget_plan.json", plan)
@@ -1064,11 +980,7 @@ def empty_card() -> dict[str, Any]:
 
 
 def assemble_notes(output: Path, notes_work: Path, case: dict[str, Any]) -> dict[str, Any]:
-    """Assemble the notes result in memory exactly as merge does, without writing files.
-
-    Shared by merge and precheck so that pre-merge diagnostics cannot drift from
-    the errors that merge/verify would report.
-    """
+    """Assemble notes in memory exactly as merge does, without writing output files."""
     result_path = output / "result.json"
     result = load_json(result_path) if result_path.exists() else initial_result(case)
     plan = load_json(notes_work / "budget_plan.json")
@@ -1181,6 +1093,66 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
             "knowledge_points": len(result["knowledge_points"])}
 
 
+GROUNDING_ERROR_RE = re.compile(
+    r"^(?P<path>.+?): (?P<label>number\+unit|number|citation|formula number) '(?P<token>.+)' is absent from all L1 anchor quotes\.$")
+
+
+def repair_hints(errors: list[str], anchors: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return concise source-located repair hints for deterministic grounding errors."""
+    hints = []
+    for error in errors:
+        entry: dict[str, Any] = {"error": error, "suggestions": []}
+        match = GROUNDING_ERROR_RE.match(error)
+        if match:
+            token = match.group("token")
+            number = NUMBER_RE.search(token)
+            needle = number.group(0) if number else token
+            for anchor in anchors:
+                quote = str(anchor.get("quote", ""))
+                position = quote.find(needle)
+                if position < 0:
+                    continue
+                entry["suggestions"].append({"anchor_id": anchor.get("anchor_id"),
+                                             "section_id": anchor.get("section_id"), "page": anchor.get("page"),
+                                             "matching_source_text": quote[max(0, position - 70):position + len(needle) + 70]})
+                if len(entry["suggestions"]) >= 3:
+                    break
+            entry["action"] = ("Attach an L1 quote that literally contains the note-side token, or rewrite the note in the "
+                               "source's numeric wording and order. Never delete a real value just to silence the check.")
+        elif "Chinese numeral" in error:
+            entry["action"] = ("For a genuine source quantity, retain the exact source numeric form and attach its L1 quote. "
+                               "For an incidental Chinese count word, rewrite the nonnumeric relation without deleting a real source value.")
+        elif "invalid type" in error:
+            entry["action"] = "Use exactly one precondition type: scope, sample, condition, assumption, control."
+        elif "requires an L1 anchor" in error:
+            entry["action"] = "Add an L1 anchor with bbox and a verbatim source quote for this claim."
+        else:
+            entry["action"] = "Fix the Agent-written response or field file, then rerun precheck once."
+        hints.append(entry)
+    return hints
+
+
+def precheck(args: argparse.Namespace) -> dict[str, Any]:
+    """Run merge-identical verification once before merge without changing final outputs."""
+    output = Path(args.output); notes_work = Path(args.work) / "notes"
+    case = load_json(args.case)
+    final_paths = [output / "result.json", output / "verification.json"]
+    before = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+              for path in final_paths}
+    state = assemble_notes(output, notes_work, case)
+    verification, _ = verify_loaded(state["result"], state["anchors"], state["plan"], state["responses"])
+    after = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+             for path in final_paths}
+    errors = verification["errors"]
+    report = {"schema_version": "notes-precheck/v1", "valid": not errors,
+              "error_count": len(errors), "errors": errors,
+              "repair_hints": repair_hints(errors, state["anchors"]),
+              "read_only": "result.json is read as parser state; neither result.json nor verification.json is modified. Merge remains authoritative.",
+              "final_outputs_unchanged": before == after}
+    write_json(notes_work / "precheck_report.json", report)
+    return report
+
+
 def verify(args: argparse.Namespace) -> dict[str, Any]:
     output = Path(args.output); notes_work = Path(args.work) / "notes"
     case = load_json(args.case); result = load_json(output / "result.json")
@@ -1205,151 +1177,6 @@ def verify(args: argparse.Namespace) -> dict[str, Any]:
     return verification
 
 
-GROUNDING_ERROR_RE = re.compile(
-    r"^(?P<path>.+?): (?P<label>number\+unit|number|citation|formula number) '(?P<token>.+)' is absent from all L1 anchor quotes\.$")
-
-
-def repair_hints(errors: list[str], anchors: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Turn deterministic verification errors into source-located repair instructions."""
-    hints = []
-    for error in errors:
-        entry: dict[str, Any] = {"error": error, "suggestions": []}
-        match = GROUNDING_ERROR_RE.match(error)
-        if match:
-            token = match.group("token")
-            number = NUMBER_RE.search(token)
-            needle = number.group(0) if number else token
-            for anchor in anchors:
-                quote = str(anchor.get("quote", ""))
-                position = quote.find(needle)
-                if position < 0:
-                    continue
-                entry["suggestions"].append({
-                    "anchor_id": anchor.get("anchor_id"), "section_id": anchor.get("section_id"),
-                    "page": anchor.get("page"),
-                    "matching_source_text": quote[max(0, position - 70):position + len(needle) + 70]})
-                if len(entry["suggestions"]) >= 3:
-                    break
-            entry["action"] = ("Attach an L1 anchor whose quote literally contains the note-side token, or rewrite the note "
-                               "in the source's own numeric wording and order. Never delete a real value just to silence the check.")
-        elif "Chinese numeral" in error:
-            entry["action"] = "Replace the Chinese count word with the exact source numeric form and attach its L1 quote."
-        elif "invalid type" in error:
-            entry["action"] = "Use exactly one precondition type: scope, sample, condition, assumption, control."
-        elif "requires an L1 anchor" in error:
-            entry["action"] = "Add an L1 anchor with bbox and a verbatim source quote for this numeric/citation/formula-bearing claim."
-        else:
-            entry["action"] = "Fix this deterministic error in the Agent-written response or field file, then rerun precheck."
-        hints.append(entry)
-    return hints
-
-
-def finding_linkage_gaps(card: dict[str, Any]) -> list[str]:
-    findings = card_field_items(card, "findings")
-    finding_ids = [str(item.get("id")) for item in findings if item.get("id")]
-    linked = set()
-    for item in card_field_items(card, "preconditions"):
-        applies_to = item.get("applies_to", "")
-        values = applies_to if isinstance(applies_to, list) else [applies_to]
-        for value in values:
-            for match in re.finditer(r"finding[_\s-]?\d+", str(value), re.I):
-                normalized = re.sub(r"[\s-]+", "_", match.group(0)).lower()
-                linked.update(fid for fid in finding_ids if fid.lower() == normalized)
-    return sorted(set(finding_ids) - linked)
-
-
-def precondition_coverage_report(notes_work: Path, state: dict[str, Any]) -> dict[str, Any]:
-    """Report which source condition candidates in selected sections are still unused.
-
-    This makes the previously development-only coverage proxy visible while the Agent
-    can still act on it. Candidates remain recall aids, not verified facts.
-    """
-    candidates_path = notes_work / "precondition_candidates.json"
-    if not candidates_path.exists():
-        return {"available": False, "note": "No precondition_candidates.json was prepared."}
-    candidates = items_value(load_json(candidates_path))
-    batches = state["responses"].get("__batches__", {})
-    selected_sections = {chunk["section_id"] for batch in batches.values() for chunk in batch.get("chunks", [])}
-    index = anchor_index(state["anchors"])
-    covered_blocks = set()
-    for item in card_field_items(state["result"].get("paper_card", {}), "preconditions"):
-        for raw in item.get("anchors", []):
-            if not isinstance(raw, dict):
-                continue
-            resolved, error = resolve_anchor(raw, index)
-            if resolved:
-                covered_blocks.add((resolved.get("artifact"), resolved.get("block_id")))
-    scoped = [item for item in candidates if item.get("section_id") in selected_sections]
-    section_priority = {}
-    for batch in batches.values():
-        rank = priority_key(batch)[0]
-        for chunk in batch.get("chunks", []):
-            section_id = chunk.get("section_id")
-            section_priority[section_id] = min(rank, section_priority.get(section_id, rank))
-    uncovered = []
-    covered_count = 0
-    for candidate in scoped:
-        blocks = {(anchor.get("artifact"), anchor.get("block_id"))
-                  for anchor in candidate.get("anchors", []) if isinstance(anchor, dict)}
-        if blocks & covered_blocks:
-            covered_count += 1
-            continue
-        anchor = next((value for value in candidate.get("anchors", []) if isinstance(value, dict)), {})
-        uncovered.append({"candidate_id": candidate.get("candidate_id"), "section_id": candidate.get("section_id"),
-                          "type": candidate.get("type"), "block_id": anchor.get("block_id"),
-                          "text": str(candidate.get("text", ""))[:220]})
-    uncovered.sort(key=lambda item: (section_priority.get(item.get("section_id"), 3),
-                                     str(item.get("section_id")), str(item.get("candidate_id"))))
-    return {
-        "available": True,
-        "candidates_in_selected_sections": len(scoped), "covered_candidates": covered_count,
-        "candidate_coverage_rate": covered_count / len(scoped) if scoped else None,
-        "uncovered_candidate_count": len(uncovered),
-        "uncovered_candidates": uncovered[:15],
-        "uncovered_candidates_omitted": max(0, len(uncovered) - 15),
-        "note": ("Candidate-level coverage within budget-selected sections, ordered by section priority and truncated to 15 items; "
-                 "it differs from the benchmark's block-level proxy and is not semantic recall. Review the listed candidates: convert "
-                 "source-supported conditions into preconditions with applies_to, or consciously leave non-conditions unused.")}
-
-
-def precheck(args: argparse.Namespace) -> dict[str, Any]:
-    """Run merge-equivalent verification without touching result.json or verification.json."""
-    output = Path(args.output); notes_work = Path(args.work) / "notes"
-    case = load_json(args.case)
-    state = assemble_notes(output, notes_work, case)
-    verification, _ = verify_loaded(state["result"], state["anchors"], state["plan"], state["responses"])
-    errors = list(verification["errors"])
-    deferred = []
-    if args.stage == "responses":
-        active = []
-        for error in errors:
-            if error.startswith(("paper_card.", "knowledge_points", "Missing Agent response",
-                                 "Selected source section lacks a section note")):
-                deferred.append(error)
-            else:
-                active.append(error)
-        errors = active
-    coverage = precondition_coverage_report(notes_work, state)
-    linkage_gaps = finding_linkage_gaps(state["result"].get("paper_card", {})) if state["card_supplied"] else []
-    report = {
-        "schema_version": "notes-precheck/v1", "checked_at": utc_now(), "stage": args.stage,
-        "valid": not errors, "error_count": len(errors), "errors": errors,
-        "deferred_until_finalization": deferred,
-        "deferred_note": ("At stage=responses these are paper-card/knowledge errors plus batches and sections not yet written; "
-                          "they must be resolved by finalization and the final stage=all precheck."),
-        "warnings": verification["warnings"],
-        "repair_hints": repair_hints(errors, state["anchors"]),
-        "precondition_coverage": coverage,
-        "findings_without_precondition": linkage_gaps,
-        "report_path": str(notes_work / "precheck_report.json"),
-        "read_only": True,
-        "note": ("Uses the same assemble_notes and verify_loaded functions as merge; result.json and verification.json are unchanged. "
-                 "Fix reported errors in the Agent-written files before merging. Coverage and linkage gaps are review prompts, not failures."),
-    }
-    write_json(notes_work / "precheck_report.json", report)
-    return report
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -1370,32 +1197,24 @@ def main() -> int:
     checkpoint_parser.add_argument("--elapsed-s", type=float, help="Legacy fallback only; notes_run.json takes precedence.")
     checkpoint_parser.add_argument("--output", default="/app/output")
     checkpoint_parser.add_argument("--work", default="/app/work")
-    for command in ("merge", "verify"):
+    for command in ("merge", "verify", "precheck"):
         sub = subparsers.add_parser(command)
         sub.add_argument("--case", default="/input/case.json")
         sub.add_argument("--output", default="/app/output")
         sub.add_argument("--work", default="/app/work")
-    precheck_parser = subparsers.add_parser("precheck")
-    precheck_parser.add_argument("--case", default="/input/case.json")
-    precheck_parser.add_argument("--output", default="/app/output")
-    precheck_parser.add_argument("--work", default="/app/work")
-    precheck_parser.add_argument("--stage", choices=("responses", "all"), default="all",
-                                 help="responses: defer paper-card/knowledge errors until the finalization files exist.")
     args = parser.parse_args()
     if args.command == "prepare":
         report = prepare(args)
     elif args.command == "checkpoint":
         report = checkpoint_report(Path(args.output), Path(args.work), args.elapsed_s)
-    elif args.command == "merge":
-        report = merge(args)
     elif args.command == "precheck":
         report = precheck(args)
+    elif args.command == "merge":
+        report = merge(args)
     else:
         report = verify(args)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if args.command == "precheck":
-        return 1 if report.get("error_count") else 0
-    if args.command in {"merge", "verify"}:
+    if args.command in {"merge", "verify", "precheck"}:
         errors = report.get("errors", [])
         contract = report.get("contract", {})
         return 1 if errors or contract.get("errors") or report.get("verification_errors") or report.get("contract_errors") else 0
