@@ -1,6 +1,6 @@
 {
   "valid": true,
-  "recorded_at": "2026-12-11T04:41:09.546188+00:00",
+  "recorded_at": "2026-12-11T06:20:52.667300+00:00",
   "python": "3.12.10",
   "pymupdf": "1.28.2",
   "passed": [
@@ -19,6 +19,7 @@
     "benchmark_metric_guards",
     "notes_prepare_merge_and_anchor_verification",
     "notes_budget_dedup_and_conflict",
+    "wrapped_sentence_and_decimal_candidate_integrity",
     "embedded_heading_split_and_numeric_row_guard",
     "deadline_checkpoint",
     "no_document_is_honest"

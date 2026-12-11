@@ -406,6 +406,28 @@ def main() -> int:
         assert result["status"] == "success" and verification["anchor_resolvability"]["rate"] == 1
         assert verification["anchor_granularity"]["numeric_L1_compliant"] == verification["anchor_granularity"]["numeric_claims"]
         assert (output / "notes.md").is_file() and (output / "manual_review.md").is_file()
+        precheck_args = argparse.Namespace(case=str(case_path), output=str(output), work=str(work), stage="all")
+        precheck = np.precheck(precheck_args)
+        assert precheck["valid"] and precheck["error_count"] == 0
+        assert precheck["precondition_coverage"]["available"]
+        # Precheck must report exactly the errors merge would report, with repair guidance.
+        first_response_path = notes_dir / "responses" / f"{first_batch_id}.json"
+        good_response = load_json(first_response_path)
+        broken_response = json.loads(json.dumps(good_response))
+        broken_response["section_notes"][0]["method"] = "使用 1000 个样本。"
+        write_json(first_response_path, broken_response)
+        precheck = np.precheck(precheck_args)
+        assert not precheck["valid"] and precheck["error_count"] >= 1
+        assert any("1000" in hint["error"] for hint in precheck["repair_hints"])
+        assert all(hint["action"] for hint in precheck["repair_hints"])
+        np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
+        assert set(load_json(output / "verification.json")["errors"]) == set(precheck["errors"])
+        write_json(first_response_path, good_response)
+        restored = np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
+        assert restored["verification_errors"] == 0 and restored["contract_errors"] == 0
+        # Card and knowledge errors can be deferred while only section responses exist.
+        response_only = np.precheck(argparse.Namespace(case=str(case_path), output=str(output), work=str(work), stage="responses"))
+        assert response_only["stage"] == "responses" and "deferred_until_finalization" in response_only
         # A numeric claim cannot silently fall back to a section-level anchor.
         broken = json.loads(json.dumps(result))
         broken["paper_card"]["findings"]["items"][0]["anchors"] = [{"anchor_id": by_block["p1_b004"]["anchor_id"], "artifact": "document_synthetic.json", "level": "L3"}]
@@ -470,6 +492,24 @@ def main() -> int:
         ])
         assert len(merged) == 1 and len(conflicts) == 1 and merged[0]["alternative_definitions"]
 
+    @register("wrapped_sentence_and_decimal_candidate_integrity")
+    def test_wrapped_sentence_candidates(root: Path) -> None:
+        text = ("Models lose only 0.5 points when the\nsetting changes. We use 16K tokens for the WSJ only setting and\n"
+                "retain 32K tokens otherwise. As shown by Devlin et al. (2019), the\n"
+                "setup requires 3.2.1 style numbering to stay intact.")
+        sentences = list(np.sentence_spans(text))
+        assert sentences and all(sentence in text for sentence in sentences)
+        assert any("0.5 points when the\nsetting changes." in sentence for sentence in sentences)
+        assert not any(sentence.rstrip().endswith(" 0.") for sentence in sentences)
+        assert any("et al. (2019), the\nsetup requires 3.2.1" in sentence for sentence in sentences)
+        sections = [{"section_id": "s1", "blocks": [{"kind": "text", "text": text, "anchor": {
+            "anchor_id": "p1_s1_b001", "artifact": "document_synthetic.json", "level": "L1", "page": 1,
+            "section_id": "s1", "block_id": "p1_b001", "bbox": [0, 0, 10, 10], "quote": text}}]}]
+        candidates = np.extract_preconditions(sections)
+        assert any("0.5 points when the\nsetting changes." in item["text"] for item in candidates)
+        assert all(item["anchors"][0]["quote"] in text for item in candidates)
+        assert list(np.sentence_spans("   \n  ")) == []
+
     @register("embedded_heading_split_and_numeric_row_guard")
     def test_embedded_heading_split(root: Path) -> None:
         def line(text, y, bold=False):
@@ -493,6 +533,24 @@ def main() -> int:
         make_basic(root / "deadline_input" / "synthetic.pdf")
         result = run_parser(root, "deadline", {"case_id": "deadline", "pdf_path": "synthetic.pdf", "output_contract": {"answer": {"type": "string"}}}, ["--budget-seconds", "0.001"])
         assert result["status"] == "partial" and result["metrics"]["processed_pages"] == 0
+
+        output = root / "deadline_notes_output"
+        work = root / "deadline_notes_work"
+        batch_dir = work / "notes" / "batches"
+        response_dir = work / "notes" / "responses"
+        output.mkdir(parents=True, exist_ok=True)
+        batch_dir.mkdir(parents=True, exist_ok=True)
+        response_dir.mkdir(parents=True, exist_ok=True)
+        write_json(output / "budget_plan.json", {"selected_batch_ids": ["batch_001", "batch_002"]})
+        for batch_id in ("batch_001", "batch_002"):
+            write_json(batch_dir / f"{batch_id}.json", {"batch_id": batch_id, "section_ids": ["s4"]})
+        write_json(response_dir / "batch_001.json", {"batch_id": "batch_001", "section_notes": []})
+        write_json(response_dir / "batch_002.json", {"batch_id": "batch_002", "section_notes": [{"section_id": "s4"}]})
+        split_checkpoint = np.checkpoint_report(output, work, 10.0)
+        assert split_checkpoint["completion_unit"] == "unique_section_ids_over_selected_batches"
+        assert split_checkpoint["completed_section_occurrences"] == 1
+        assert split_checkpoint["remaining_section_occurrences"] == 0
+        assert set(split_checkpoint["completed_batch_ids"]) == {"batch_001", "batch_002"}
 
     @register("no_document_is_honest")
     def test_missing(root: Path) -> None:

@@ -1,0 +1,17 @@
+{
+  "schema_version": "notes-r9-precheck-replay/v1",
+  "development_only": true,
+  "method": "Ran the R9 read-only precheck on copies of the fresh R8 P1/P3 runs; historical R8 directories were not modified.",
+  "no_model_calls": true,
+  "results": {
+    "P1": {"final_error_count": 0, "candidates_in_selected_sections": 16, "covered_candidates": 6,
+           "note": "Uses R8's older fragmented precondition candidates, so coverage is not comparable with R9 candidate statistics."},
+    "P3": {"final_error_count": 0, "candidates_in_selected_sections": 9, "covered_candidates": 1,
+           "findings_without_precondition": ["finding_001"],
+           "note": "Precheck reproduces the zero-error final state and exposes the residual condition/linkage review list that R8 only saw after development-time evaluation."}
+  },
+  "parity_evidence": "The self-test notes_prepare_merge_and_anchor_verification injects an ungrounded value, then asserts set(precheck errors) == set(merge verification errors).",
+  "evidence": {"P1": "runs/R9_precheck_replay/P1/work/notes/precheck_report.json",
+               "P3": "runs/R9_precheck_replay/P3/work/notes/precheck_report.json"},
+  "interpretation": "Precheck reuses assemble_notes and verify_loaded, so it surfaces merge-identical errors early; coverage and linkage lists are review prompts, not semantic recall scores."
+}

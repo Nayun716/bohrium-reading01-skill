@@ -1,0 +1,96 @@
+{
+  "schema_version": "notes-r9-development/v1",
+  "development_only": true,
+  "paper_id": "P2",
+  "case_id": "dev-P2-drug-resistance",
+  "fresh_model_written_responses": true,
+  "r3_or_r8_responses_reused": false,
+  "initial_plan": {
+    "batches": 9,
+    "selected_sections": 10,
+    "projected_total_s": 450.218
+  },
+  "replan": {
+    "trigger": "checkpoint observed 90.711 s per unique section and projected 1180.958s",
+    "batches": 5,
+    "selected_sections": 6,
+    "excluded_batch_ids": [
+      "batch_003",
+      "batch_007",
+      "batch_008",
+      "batch_009"
+    ]
+  },
+  "selected_sections": 6,
+  "requested_sections": 10,
+  "final_verification_errors": 0,
+  "contract_errors": 0,
+  "anchors": {
+    "resolved": 62,
+    "total": 62,
+    "rate": 1.0
+  },
+  "numeric_claims_L1": {
+    "compliant": 7,
+    "total": 7
+  },
+  "numeric_tokens": {
+    "checked": 18,
+    "ungrounded": 0,
+    "chinese_numeral_tokens": 0,
+    "note": "Checks note-side numeric/citation/formula tokens against L1 quotes; it is not a semantic accuracy score."
+  },
+  "paper_card_item_counts": {
+    "research_question": 1,
+    "data": 1,
+    "method": 2,
+    "findings": 4,
+    "limitations": 3,
+    "preconditions": 6
+  },
+  "knowledge_points": {
+    "count": 11,
+    "normalized_duplicate_count": 0,
+    "duplicate_rate": 0.0
+  },
+  "precheck": {
+    "mid_run_errors_caught_before_merge": 2,
+    "mid_run_errors": [
+      "section_notes[1].anchors[4]: quote is not an exact substring of the indexed source block.",
+      "section_notes[1]: Chinese numeral '两种' is not exactly grounded; retain the source numeric form in the Chinese note."
+    ],
+    "finalization_errors_caught_before_merge": 8,
+    "finalization_error_note": "Eight errors (one Chinese count word and PDR1/PDR5/MDR1 gene-name digits without L1 quotes) were reported by precheck --stage all and fixed before merge; the final precheck and merge both report zero.",
+    "final_error_count": 0,
+    "candidate_coverage": {
+      "available": true,
+      "candidates_in_selected_sections": 22,
+      "covered_candidates": 11,
+      "candidate_coverage_rate": 0.5,
+      "uncovered_candidate_count": 11,
+      "uncovered_candidates_omitted": 0
+    },
+    "findings_without_precondition": []
+  },
+  "completion_accounting": {
+    "unit": "unique_section_ids_over_selected_batches",
+    "completed": 6,
+    "remaining": 0,
+    "note": "A section split across batch_004/batch_005 is counted once; the intentionally empty batch_004 response no longer creates a false remaining section."
+  },
+  "combined_card_and_knowledge_responses": 1,
+  "visual_pages_reviewed": 0,
+  "elapsed_s": 1083.796,
+  "within_900_s": false,
+  "status": "partial",
+  "runtime_confound": "Includes slow per-file tool I/O of the development session; not a platform runtime estimate.",
+  "result_sha256": "a0d015f868090df1a2655c8b65349fbfde9af594ee1606c74fa0c8322d87eb4d",
+  "verification_sha256": "17838568a82eaae00d308a9c49a07c00a99ae0d6c22a1b3a501ddbeafe1b6dd9",
+  "evidence": {
+    "result": "runs/R9_P2/output/result.json",
+    "verification": "runs/R9_P2/output/verification.json",
+    "checkpoints": "runs/R9_P2/output/checkpoints.jsonl",
+    "precheck": "runs/R9_P2/work/notes/precheck_report.json"
+  },
+  "interpretation": "Precheck caught grounding errors before merge and completion accounting no longer double-counts split sections, but this run still exceeded 900s and covered 6/10 sections. No efficiency or platform-score claim."
+}

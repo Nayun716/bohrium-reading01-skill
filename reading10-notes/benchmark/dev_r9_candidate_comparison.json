@@ -1,0 +1,91 @@
+{
+  "P1": {
+    "r8": {
+      "candidates": 25,
+      "under_60_chars": 9,
+      "decimal_truncated": 0
+    },
+    "r9": {
+      "candidates": 58,
+      "under_60_chars": 4,
+      "decimal_truncated": 1
+    },
+    "plan": {
+      "selected_sections": 14,
+      "requested_sections": 25,
+      "batches": 5,
+      "projected_total_s": 617.791,
+      "trimmed_batch_ids": [
+        "batch_007"
+      ]
+    }
+  },
+  "P2": {
+    "r8": null,
+    "r9": {
+      "candidates": 32,
+      "under_60_chars": 0,
+      "decimal_truncated": 0
+    },
+    "plan": {
+      "selected_sections": 10,
+      "requested_sections": 10,
+      "batches": 9,
+      "projected_total_s": 450.218,
+      "trimmed_batch_ids": []
+    }
+  },
+  "P3": {
+    "r8": {
+      "candidates": 19,
+      "under_60_chars": 19,
+      "decimal_truncated": 2
+    },
+    "r9": {
+      "candidates": 97,
+      "under_60_chars": 6,
+      "decimal_truncated": 0
+    },
+    "plan": {
+      "selected_sections": 13,
+      "requested_sections": 21,
+      "batches": 7,
+      "projected_total_s": 627.635,
+      "trimmed_batch_ids": [
+        "batch_007"
+      ]
+    },
+    "r9_examples": [
+      {
+        "candidate_id": "pc0001",
+        "type": "condition",
+        "text": "As a re-\nsult, the pre-trained BERT model can be ﬁne-\ntuned with just one additional output layer\nto create state-of-the-art models for a wide\nrange of tasks, such as question answering and\nlanguage inference, without substantial task-\nspeciﬁc architecture modiﬁcations."
+      },
+      {
+        "candidate_id": "pc0002",
+        "type": "condition",
+        "text": "These include sentence-level tasks such as\nnatural language inference (Bowman et al., 2015;\nWilliams et al., 2018) and paraphrasing (Dolan\nand Brockett, 2005), which aim to predict the re-\nlationships between sentences by analyzing them\nholistically, as well as token-level tasks such as\nnamed entity recognition and question answering,\nwhere models are required to produce ﬁne-grained\noutput at the token level (Tjong Kim Sang and\nDe Meulder, 2003; Rajpurkar et al., 2016)."
+      },
+      {
+        "candidate_id": "pc0003",
+        "type": "condition",
+        "text": "For\nexample, in OpenAI GPT, the authors use a left-to-\nright architecture, where every token can only at-\ntend to previous tokens in the self-attention layers\nof the Transformer (Vaswani et al., 2017)."
+      },
+      {
+        "candidate_id": "pc0004",
+        "type": "condition",
+        "text": "Such re-\nstrictions are sub-optimal for sentence-level tasks,\nand could be very harmful when applying ﬁne-\ntuning based approaches to token-level tasks such\nas question answering, where it is crucial to incor-\nporate context from both directions."
+      },
+      {
+        "candidate_id": "pc0005",
+        "type": "scope",
+        "text": "In this paper, we improve the ﬁne-tuning based\napproaches by proposing BERT: Bidirectional\nEncoder\nRepresentations\nfrom\nTransformers."
+      },
+      {
+        "candidate_id": "pc0006",
+        "type": "scope",
+        "text": "word based only on its context."
+      }
+    ]
+  }
+}

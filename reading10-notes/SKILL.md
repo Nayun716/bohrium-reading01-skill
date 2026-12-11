@@ -45,7 +45,7 @@ python "$SKILL_DIR/scripts/notes_pipeline.py" prepare \
 
 预算计划中的排除项不是已完成内容。首个不可承受的高优先级批次可在不增加批次数的前提下保留最长可承担的**完整节前缀**，其余章节仍列入排除；此后停止选入后续低优先级批次，不得用 References/appendix 回填空余预算。若有排除批次或部分章节，最终必须保持 `partial`，说明未覆盖章节和页范围。不要修改预算记录来掩盖超时。
 
-完成前两个批次后，checkpoint 自动按响应中实际非空且属于该批次的唯一 section ID 外推剩余耗时；空响应文件不计为已完成章节。返回 `replan_now` 或投影超过 600 秒时，以报告中的 `--observed-rate-s-per-section <实测值> --observed-rate-supplied` 重跑 prepare。脚本自动保存首轮计划为 `budget_plan_initial.json`，并按实测速率减少选入批次。只处理最新计划选中的批次；已有响应可复用，但取消选择的章节仍属未覆盖。
+完成前两个批次后，checkpoint 按响应中真实出现的 section ID 外推剩余耗时；完成度是所选批次的**唯一章节并集**，跨批拆分的同一节只计一次，因此该节在另一批次留空响应不会虚增缺口。返回 `replan_now` 或投影超过 600 秒时，以报告中的 `--observed-rate-s-per-section <实测值> --observed-rate-supplied` 重跑 prepare。脚本自动保存首轮计划为 `budget_plan_initial.json`，并按实测速率减少选入批次。只处理最新计划选中的批次；已有响应可复用，但取消选择的章节仍属未覆盖。
 
 每完成一个批次都运行以下检查，并遵守返回的 `action`；不得只在全部批次结束后检查时间：
 
@@ -73,9 +73,20 @@ prepare 首次写入 `notes_run.json`；checkpoint 用单调时钟和解析已�
 
 失败的批次可重试，但计入 64 请求预算。不要把两个章节的 `section_id` 合并，也不要按通用“背景—方法—结果”模板重排原文。
 
+每写完一个批次响应，立即运行只读预检；它不消耗模型请求，也不修改 `result.json`：
+
+```bash
+python "$SKILL_DIR/scripts/notes_pipeline.py" precheck \
+  --case "$CASE" --output "$OUTPUT" --work "$WORK" --stage responses
+```
+
+`precheck` 与 merge 共用同一装配和核验函数，因此它报出的就是 merge 会报的错误。有错误时先按 `repair_hints` 中的 `matching_source_text` 修正当前响应再继续下一批：补上逐字包含该 token 的 L1 引文，或改用原文的数字语序，**不得为消除错误而删掉真实数值**。卡片和知识点尚未写时，相关错误列入 `deferred_until_finalization`，不必在此阶段处理。
+
 ## 4. 一次请求生成论文卡片和可检索知识点
 
 在完成章节响应后运行一次 checkpoint。只要尚未到 `merge_now`，就用**一次模型请求**同时撰写并保存 `paper_card.json`、`knowledge_points.json`，材料确有冲突时一并保存 `conflicts.json`；可在同次响应中并行调用文件写入工具。不得为卡片、知识点、冲突分别追加生成请求，也不在三个文件之间插入 checkpoint。合并前只再运行一次 checkpoint。
+
+写卡片前，先读最近一次 `precheck` 生成的 `WORK/notes/precheck_report.json`：`precondition_coverage.uncovered_candidates` 按章节优先级列出尚未转成条件的候选块，`findings_without_precondition` 列出缺少条件关联的发现。把它们作为本次写作的核对清单，优先补全与主要发现直接相关的条件；候选本身仍须逐条核对原文，不是可照抄的事实。写完三个文件后运行 `precheck --stage all`，确认 `error_count=0` 再 merge。
 
 - `WORK/notes/paper_card.json`：`research_question`、`data`、`method`、`findings`、`limitations`、`preconditions` 六字段；结构见 `docs/field-dictionary.md` 与 `references/paper-card-template.json`。
 - `WORK/notes/knowledge_points.json`：`items` 数组；每项含稳定 `id`、原文 `term`、`aliases`、`type`、`definition`、`anchors`。中文译名放 `aliases`，不要替换原文术语。逐一核对 `knowledge_candidates.json`：确认有效的缩写—全称对必须在同一条目内同时保留 `term/aliases`；剔除误检时说明理由，不得仅因候选未核实就忽略整组。

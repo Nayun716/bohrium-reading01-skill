@@ -647,7 +647,29 @@
         "batch_013",
         "batch_014"
       ]
+    },
+    "P2_R9_actual_plan_summary": {
+      "initial": {
+        "observed_rate_s_per_section": 34.5,
+        "projection_is_heuristic": false,
+        "projected_total_s": 450.218,
+        "requested_sections": 10,
+        "selected_sections": 10,
+        "selected_batch_ids": ["batch_001", "batch_006", "batch_004", "batch_005", "batch_002", "batch_003", "batch_007", "batch_008", "batch_009"],
+        "excluded_batch_ids": []
+      },
+      "replanned_after_measured_checkpoint": {
+        "observed_rate_s_per_section": 90.711,
+        "projected_total_s": 636.695,
+        "selected_sections": 6,
+        "selected_batch_ids": ["batch_001", "batch_006", "batch_004", "batch_005", "batch_002"],
+        "excluded_batch_ids": ["batch_003", "batch_007", "batch_008", "batch_009"]
+      },
+      "completion_unit": "unique_section_ids_over_selected_batches",
+      "final_elapsed_s": 1083.796,
+      "within_900_s": false,
+      "status": "partial"
     }
   },
-  "note": "Historical 840/45 plans are preserved as R1 evidence, not current instructions. Current SKILL.md and all revised runs use 660/30. Initial and final adaptive plans are both packaged. R8 adds the actual P3 prefix-trimmed plan; its adverse 950.610s final runtime is recorded separately in dev_r8_p3_summary.json."
+  "note": "Historical 840/45 plans are preserved as R1 evidence, not current instructions. Current SKILL.md and all revised runs use 660/30. Initial and final adaptive plans are both packaged. R8 adds the actual P3 prefix-trimmed plan; its adverse 950.610s final runtime is recorded separately in dev_r8_p3_summary.json. R9 adds P2's initial and measured-rate replan; its adverse 1083.796s runtime and 6/10-section coverage are preserved in dev_r9_p2_summary.json."
 }
