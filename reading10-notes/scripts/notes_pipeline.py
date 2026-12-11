@@ -385,7 +385,6 @@ def plan_batches(sections: list[dict[str, Any]], max_chars: int, max_response_to
             "chunks": chunks_in_batch,
             "response_schema": {
                 "batch_id": "repeat this batch id",
-                "length_guidance": "One response per batch; keep each section concise (normally 150-300 Chinese characters across nonempty prose fields), do not repeat source text or spawn per-section requests. Use compact L2 anchors (anchor_id/artifact/level only) for qualitative summaries; add compact L1 quotes only for numbers, citations, formulas, figures/tables, and key findings. Never copy page, bbox, section_id, or source_tool into a response anchor; merge restores the indexed geometry.",
                 "section_notes": [{"section_id": "source section id", "title": "exact original title",
                                    "title_zh": "Chinese translation", "purpose": "", "method": "",
                                    "result": "", "conclusion": "", "transition": "relation to next source section",
@@ -918,13 +917,18 @@ def merge_knowledge(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], 
 
 def anchor_markdown(anchor: dict[str, Any],
                     source_index: dict[tuple[str | None, Any], list[dict[str, Any]]] | None = None) -> list[str]:
+    """Render a compact anchor without changing its scientific content."""
     if source_index and anchor.get("anchor_id"):
         candidates = source_index.get((anchor.get("artifact"), anchor.get("anchor_id")), [])
         if not candidates:
             candidates = source_index.get((None, anchor.get("anchor_id")), [])
-        if len(candidates) == 1:
+        locators = {json.dumps({key: candidate.get(key) for key in ("artifact", "page", "block_id", "bbox")},
+                               sort_keys=True, ensure_ascii=False) for candidate in candidates}
+        if len(locators) == 1:
             hydrated = deepcopy(candidates[0])
             hydrated.update(anchor)
+            if anchor.get("level") != "L1" and "quote" not in anchor:
+                hydrated.pop("quote", None)
             anchor = hydrated
     locator = " · ".join(str(value) for value in (
         anchor.get("level"), f"p.{anchor.get('page')}" if anchor.get("page") is not None else "",
@@ -1024,74 +1028,6 @@ def manual_markdown(verification: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def informational_uncertainty(item: dict[str, Any]) -> bool:
-    """Separate disclosed representation warnings from actual incomplete delivery."""
-    what = str(item.get("what", ""))
-    why = str(item.get("why", ""))
-    return bool(
-        what in {"Formula representation", "Document title", "Section segmentation"}
-        or re.match(r"^Table analysis on page \d+$", what)
-        or re.match(r"^Page \d+ preview$", what)
-        or (re.match(r"^Page \d+ has no text$", what) and "No text or image content was detected" in why)
-        or "PyMuPDF failed; trying pdftotext:" in why
-    )
-
-
-def apply_completion_review(verification: dict[str, Any], result: dict[str, Any],
-                            notes_work: Path, output: Path) -> None:
-    """Require evidence-backed resolution for coverage/OCR/order blockers only."""
-    resolution_path = notes_work / "review_resolutions.json"
-    resolutions = items_value(load_json(resolution_path)) if resolution_path.exists() else []
-    anchor_path = notes_work / "anchors.json"
-    anchor_ids = {item.get("anchor_id") for item in load_json(anchor_path).get("anchors", [])} if anchor_path.exists() else set()
-
-    def matches(item: dict[str, Any], resolution: dict[str, Any]) -> bool:
-        return (resolution.get("status") == "resolved"
-                and resolution.get("what") == item.get("what")
-                and bool(str(resolution.get("detail", "")).strip())
-                and all(key not in resolution or resolution.get(key) == item.get(key)
-                        for key in ("page", "block_id")))
-
-    def evidence_valid(resolution: dict[str, Any]) -> bool:
-        evidence = resolution.get("evidence", [])
-        if not isinstance(evidence, list) or not evidence:
-            return False
-        for entry in evidence:
-            value = entry.get("anchor_id") or entry.get("path") if isinstance(entry, dict) else entry
-            if isinstance(value, str) and value in anchor_ids:
-                return True
-            if isinstance(value, str) and value.strip():
-                path = Path(value)
-                if not path.is_absolute():
-                    path = output / path
-                if path.exists():
-                    return True
-        return False
-
-    review = {"blocking": [], "informational": [], "resolved": [],
-              "resolution_file": str(resolution_path) if resolution_path.exists() else None}
-    seen_uncertainties = set()
-    for item in result.get("uncertainty", []):
-        if not isinstance(item, dict):
-            continue
-        signature = json.dumps(item, ensure_ascii=False, sort_keys=True)
-        if signature in seen_uncertainties:
-            continue
-        seen_uncertainties.add(signature)
-        label = str(item.get("what") or "Unspecified uncertainty")
-        if informational_uncertainty(item):
-            review["informational"].append(label)
-            continue
-        resolution = next((candidate for candidate in resolutions if matches(item, candidate) and evidence_valid(candidate)), None)
-        if resolution is not None:
-            review["resolved"].append(label)
-        else:
-            review["blocking"].append(label)
-            verification["errors"].append(f"Unresolved completion uncertainty: {label}; supply evidence in review_resolutions.json or retain partial status.")
-    verification["completion_review"] = review
-    verification["valid"] = not verification["errors"]
-
-
 def empty_card() -> dict[str, Any]:
     return {
         "research_question": {"text": "", "anchors": []},
@@ -1140,13 +1076,18 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
     supplied_conflicts = items_value(load_json(supplied_conflicts_path)) if supplied_conflicts_path.exists() else []
     existing_conflicts = [item for item in result.get("conflicts", []) if isinstance(item, dict)
                           and not str(item.get("id", "")).startswith("conflict_kp_")]
-    result["conflicts"] = existing_conflicts + supplied_conflicts + knowledge_conflicts
+    result["conflicts"] = []
+    seen_conflicts = set()
+    for item in existing_conflicts + supplied_conflicts + knowledge_conflicts:
+        signature = json.dumps(item, ensure_ascii=False, sort_keys=True)
+        if signature not in seen_conflicts:
+            seen_conflicts.add(signature)
+            result["conflicts"].append(item)
     glossary = [{"term_id": item.get("id"), "term": item.get("term"), "aliases": item.get("aliases", []),
                  "type": item.get("type"), "anchors": item.get("anchors", [])}
                 for item in result["knowledge_points"]]
     write_json(output / "glossary.json", {"items": glossary})
     verification, sources = verify_loaded(result, anchors, plan, responses)
-    apply_completion_review(verification, result, notes_work, output)
     # Preserve actual parser sources and add each resolved note anchor once.
     combined = []
     seen = set()
@@ -1164,16 +1105,14 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
     for error in verification["errors"]:
         if error.startswith("Missing Agent response"):
             add_uncertainty(result, "Missing batch response", error)
-    if verification["errors"] or plan.get("excluded_batch_ids"):
+    if verification["errors"] or plan.get("excluded_batch_ids") or result.get("uncertainty"):
         result["status"] = "partial"
         result["status_reason"] = (f"Merged available notes with {len(verification['errors'])} verification errors, "
                                    f"{len(plan.get('excluded_batch_ids', []))} excluded batches, and "
-                                   f"{len(result.get('uncertainty', []))} disclosed uncertainty entries.")
+                                   f"{len(result.get('uncertainty', []))} unresolved uncertainty entries.")
     else:
         result["status"] = "success"
-        result["status_reason"] = ("All selected source sections and fields passed deterministic checks; "
-                                   f"{len(verification['completion_review']['informational'])} non-blocking uncertainty entries remain disclosed; "
-                                   "semantic/manual checks remain listed in manual_review.md.")
+        result["status_reason"] = "All selected source sections and fields passed deterministic checks; semantic/manual checks remain listed in manual_review.md."
     add_change(result, "notes_merge", f"Merged {len(result['section_notes'])} section notes and {len(result['knowledge_points'])} deduplicated knowledge points.")
     result["metrics"] = dict(result.get("metrics", {}), notes_anchor_count=verification["anchor_resolvability"]["total"],
                              notes_verification_errors=len(verification["errors"]),
@@ -1224,7 +1163,6 @@ def verify(args: argparse.Namespace) -> dict[str, Any]:
             batches[batch_id] = load_json(batch_path)
     responses["__batches__"] = batches
     verification, _ = verify_loaded(result, anchors, plan, responses)
-    apply_completion_review(verification, result, notes_work, output)
     errors, warnings = validate_result(case, result)
     verification["contract"] = {"valid": not errors, "errors": errors, "warnings": warnings}
     verification["valid"] = not verification["errors"] and not errors

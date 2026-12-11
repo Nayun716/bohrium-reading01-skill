@@ -394,11 +394,18 @@ def main() -> int:
             write_json(notes_dir / "responses" / f"{batch_id}.json", {"batch_id": batch_id, "section_notes": notes})
         write_json(notes_dir / "paper_card.json", synthetic_card(anchors))
         write_json(notes_dir / "knowledge_points.json", {"items": [{"id": "kp001", "term": "Graph Network", "aliases": ["GN", "图网络"], "type": "method", "definition": "用于合成评估的图网络。", "anchors": [by_block["p1_b002"]]}]})
+        write_json(notes_dir / "conflicts.json", {"items": [{"id": "source_conflict", "description": "Synthetic conflict", "positions": [by_block["p1_b002"]]}]})
         merged = np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
         assert merged["verification_errors"] == 0 and merged["contract_errors"] == 0, merged
         result = load_json(output / "result.json")
         verification = load_json(output / "verification.json")
         assert result["status"] == "success" and verification["anchor_resolvability"]["rate"] == 1
+        assert len(result["conflicts"]) == 1
+        repeated = np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
+        repeated_result = load_json(output / "result.json")
+        assert repeated["verification_errors"] == 0
+        assert repeated_result["conflicts"] == result["conflicts"]
+        assert repeated_result["uncertainty"] == result["uncertainty"]
         assert verification["anchor_granularity"]["numeric_L1_compliant"] == verification["anchor_granularity"]["numeric_claims"]
         assert (output / "notes.md").is_file() and (output / "manual_review.md").is_file()
         # A numeric claim cannot silently fall back to a section-level anchor.
@@ -440,8 +447,6 @@ def main() -> int:
         assert sections[1]["category"] == "findings"
         batches, limit = np.plan_batches(sections, 6000, 13000, 2500)
         assert limit == 6000 and all(batch["estimated_response_tokens"] <= 13000 for batch in batches)
-        assert "Never copy page, bbox" in batches[0]["response_schema"]["length_guidance"]
-        assert "L2" in batches[0]["response_schema"]["length_guidance"]
         inheritance = [
             {"title": "Experiments", "level": 1, "blocks": [{"kind": "text"}]},
             {"title": "Ablation details", "level": 2, "blocks": [{"kind": "text"}]},
@@ -474,46 +479,29 @@ def main() -> int:
         pe.split_embedded_heading_blocks(numeric_pages)
         assert len(numeric_pages[0]["blocks"]) == 1
 
-    @register("completion_status_and_readable_evidence")
-    def test_completion_review(root: Path) -> None:
-        sections, anchors, _ = np.build_sections("document_synthetic.json", synthetic_note_document())
-        notes_work = root / "completion_work" / "notes"; output = root / "completion_output"
-        notes_work.mkdir(parents=True); output.mkdir()
-        write_json(notes_work / "anchors.json", {"anchors": anchors})
-        result = initial_result({"case_id": "completion", "output_contract": {}})
-        result["uncertainty"] = [
-            {"what": "Formula representation", "why": "Raw text is retained."},
-            {"what": "Table analysis on page 1", "why": "Verify the inferred grid visually.", "page": 1},
-            {"what": "Page 3 requires OCR", "why": "No OCR is available.", "page": 3},
-            {"what": "Page 3 requires OCR", "why": "No OCR is available.", "page": 3},
-        ]
-        deduplicated = initial_result({"case_id": "dedup", "output_contract": {}})
-        add_uncertainty(deduplicated, "Repeated warning", "Same evidence", page=1)
-        add_uncertainty(deduplicated, "Repeated warning", "Same evidence", page=1)
-        assert len(deduplicated["uncertainty"]) == 1
-        verification = {"errors": [], "valid": True}
-        np.apply_completion_review(verification, result, notes_work, output)
-        assert len(verification["completion_review"]["informational"]) == 2
-        assert verification["completion_review"]["blocking"] == ["Page 3 requires OCR"] and not verification["valid"]
-        write_json(notes_work / "review_resolutions.json", {"items": [{
-            "what": "Page 3 requires OCR", "page": 3, "status": "resolved",
-            "detail": "The rendered page was checked against the recovered source text.",
-            "evidence": [{"anchor_id": anchors[0]["anchor_id"]}],
-        }]})
-        resolved = {"errors": [], "valid": True}
-        np.apply_completion_review(resolved, result, notes_work, output)
-        assert resolved["valid"] and resolved["completion_review"]["resolved"] == ["Page 3 requires OCR"]
+    @register("readable_evidence_and_idempotent_uncertainty")
+    def test_readable_evidence(root: Path) -> None:
+        _, anchors, _ = np.build_sections("document_synthetic.json", synthetic_note_document())
         note_result = {"paper_card": synthetic_card(anchors),
                        "section_notes": [{"section_id": "s2", "number": "2", "title": "Results", "title_zh": "结果",
                                           "purpose": "", "method": "", "result": "准确率为 92%。", "conclusion": "",
                                           "transition": "", "anchors": [anchors[-1]]}],
-                       "knowledge_points": [], "conflicts": [], "sources": anchors}
+                       "knowledge_points": [], "conflicts": [],
+                       "sources": anchors + [dict(anchors[0], quote="Alternate quote from the same synthetic block")]}
         compact_question = note_result["paper_card"]["research_question"]["anchors"][0]
         note_result["paper_card"]["research_question"]["anchors"] = [{key: compact_question[key] for key in ("anchor_id", "artifact", "level", "quote")}]
         markdown = np.notes_markdown(note_result)
         assert "## 论文卡片" in markdown and "结论与方法的前提条件" in markdown
         assert "p.1" in markdown and "Accuracy was 92%" in markdown
-        assert "p.1 · p1_b002" in markdown, "Compact card anchors must be hydrated from resolved sources."
+        assert "p.1 · p1_b002" in markdown, "Compact anchors with multiple quotes must hydrate by their unique locator."
+        l2 = {"anchor_id": anchors[0]["anchor_id"], "artifact": anchors[0]["artifact"], "level": "L2"}
+        index = {(l2["artifact"], l2["anchor_id"]): [anchors[0], dict(anchors[0], quote="Another quote")]}
+        l2_lines = np.anchor_markdown(l2, index)
+        assert "p.1 · p1_b001" in l2_lines[0] and not any("> " in line for line in l2_lines)
+        result = initial_result({"case_id": "dedup", "output_contract": {}})
+        add_uncertainty(result, "Repeated warning", "Same evidence", page=1)
+        add_uncertainty(result, "Repeated warning", "Same evidence", page=1)
+        assert len(result["uncertainty"]) == 1
 
     @register("deadline_checkpoint")
     def test_deadline(root: Path) -> None:

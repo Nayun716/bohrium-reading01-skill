@@ -67,7 +67,7 @@ prepare 首次写入 `notes_run.json`；checkpoint 用单调时钟和解析已�
 
 逐批读取批次 JSON，在同一 `section_id` 的多个 chunk 间合并理解，但每节只写一条笔记。将响应写到 `WORK/notes/responses/batch_NNN.json`，格式严格遵循批次中的 `response_schema`。
 
-每条 `section_notes` 必须包含：`section_id`、原文 `title`、`title_zh`、`purpose`、`method`、`result`、`conclusion`、`transition`、`anchors`。某节确实没有某类内容时留空并在笔记中说明，不得从其他论文补全。`transition` 只写原文可支持的论证承接，不得虚构作者意图。每批只发起一次章节摘要请求，不得逐节追加请求；每节非空正文字段通常合计 150–300 汉字，只写新增信息，不重复抄录原文。定性摘要默认使用仅含 `anchor_id/artifact/level` 的紧凑 L2 锚点；数字、引用、公式、图表和关键发现另附紧凑 L1 逐字引文。不要复制 `page/bbox/section_id/source_tool`，merge 会从索引恢复定位与几何信息。
+每条 `section_notes` 必须包含：`section_id`、原文 `title`、`title_zh`、`purpose`、`method`、`result`、`conclusion`、`transition`、`anchors`。某节确实没有某类内容时留空并在笔记中说明，不得从其他论文补全。`transition` 只写原文可支持的论证承接，不得虚构作者意图。
 
 锚点从批次的 `anchors` 复制，至少带 `anchor_id`、`artifact`、`level`。数值、单位、公式编号、引用标记、表格值和具体条件使用 L1，并把 `quote` 缩窄为支持该主张的逐字原文子串；普通方法或过程至少 L2。中文笔记必须保留源数值形式，例如 `10 million`、`2050`，不得只写成“一千万”“二〇五〇”而绕过逐字数值核验；未经核验不得添加换算值。规则见 `references/anchor-granularity.md`。
 
@@ -81,7 +81,7 @@ prepare 首次写入 `notes_run.json`；checkpoint 用单调时钟和解析已�
 - `WORK/notes/knowledge_points.json`：`items` 数组；每项含稳定 `id`、原文 `term`、`aliases`、`type`、`definition`、`anchors`。中文译名放 `aliases`，不要替换原文术语。逐一核对 `knowledge_candidates.json`：确认有效的缩写—全称对必须在同一条目内同时保留 `term/aliases`；剔除误检时说明理由，不得仅因候选未核实就忽略整组。
 - 可选 `WORK/notes/conflicts.json`：材料内部冲突或同概念不一致定义，保留双方位置。
 
-论文卡片、知识点和冲突同样使用紧凑锚点，不复制几何字段；只有需要逐字支持的主张附 L1 `quote`。`preconditions` 必须说明结论或方法成立的范围、样本、条件、假设或对照，并用 `applies_to` 指向相应 `finding_id` 或方法名。逐一审阅候选块，优先把直接限定发现的候选转写为独立条件并关联发现；不能因为已有若干条目就停止审阅其余候选。候选扫描只是召回辅助，核实后才能写入，不能把未核实候选批量复制为事实。若某字段确属未报告，保留空 `items`，在 `paper_card.field_notes` 写明检索范围和“未报告”，不要为了非空而造条目。
+`preconditions` 必须说明结论或方法成立的范围、样本、条件、假设或对照，并用 `applies_to` 指向相应 `finding_id` 或方法名。逐一审阅候选块，优先把直接限定发现的候选转写为独立条件并关联发现；不能因为已有若干条目就停止审阅其余候选。候选扫描只是召回辅助，核实后才能写入，不能把未核实候选批量复制为事实。若某字段确属未报告，保留空 `items`，在 `paper_card.field_notes` 写明检索范围和“未报告”，不要为了非空而造条目。
 
 ## 5. 合并、独立复核与合同收尾
 
@@ -96,11 +96,9 @@ python "$SKILL_DIR/scripts/notes_pipeline.py" verify \
 python "$SKILL_DIR/scripts/validate_result.py" --case "$CASE" --result "$OUTPUT/result.json"
 ```
 
-`merge` 生成 `notes.md`、`paper_card.json`、`knowledge_points.json`、`glossary.json`、`verification.json`、`manual_review.md` 和完整 `result.json`。`notes.md` 同时包含六字段论文卡片、原顺序章节笔记、知识点、冲突，以及页码/块号/锚点 ID 和 L1 逐字引文。脚本检查锚点解析、L1 引文逐字包含、数值/单位/引用标记、发现锚点等级、字段完备、批次与章节覆盖、术语重复及定义冲突。机器通过不代表语义准确，必须完成 `manual_review.md` 中与实际材料相关的检查。
+`merge` 生成 `notes.md`、`paper_card.json`、`knowledge_points.json`、`glossary.json`、`verification.json`、`manual_review.md` 和完整 `result.json`。`notes.md` 同时呈现六字段论文卡片、按原顺序排列的章节笔记、可检索知识点、冲突，以及页码/块号/锚点 ID 和 L1 逐字引文；紧凑锚点从已解析 `sources` 回填定位，不改动论断。完全相同的不确定性和冲突在重复 merge 时只保留一次。脚本检查锚点解析、L1 引文逐字包含、数值/单位/引用标记、发现锚点等级、字段完备、批次与章节覆盖、术语重复及定义冲突。机器通过不代表语义准确，必须完成 `manual_review.md` 中与实际材料相关的检查。
 
-打开涉及关键结论、双栏、表格、公式和 OCR 的 PNG 预览。发现错误时修正 Agent 响应或字段文件并重新 merge/verify；不得直接篡改验证报告。缺页、提取失败、OCR 不可用/低置信、错序、未覆盖章节等阻断问题若已通过实际复核解决，写入 `WORK/notes/review_resolutions.json`：每项含 `what`、可选 `page/block_id`、`status="resolved"`、具体 `detail` 和非空 `evidence`（已存在的渲染页路径或锚点 ID）。只有匹配且有证据的解决记录才能解除阻断。
-
-完成当前案例特定的其他 `output_contract` 字段后再次校验。验证错误、预算排除或未解决的阻断不确定性均保持 `partial`。公式保留原始文本、表格候选需复核等一般表示警告可继续留在 `uncertainty`，不单独把完整交付降级；仅当实际完成且合同允许时使用 `success`。
+打开涉及关键结论、双栏、表格、公式和 OCR 的 PNG 预览。发现错误时修正 Agent 响应或字段文件并重新 merge/verify；不得直接篡改验证报告。完成当前案例特定的其他 `output_contract` 字段后再次校验。若验证错误、预算排除、OCR 或其他不确定性仍存在，保持 `partial`；仅当实际完成且合同允许时改为 `success`。
 
 ## 异常处置
 

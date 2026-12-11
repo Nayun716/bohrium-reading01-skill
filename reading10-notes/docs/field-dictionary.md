@@ -13,10 +13,9 @@
 | `paper_card.preconditions.items[]` | `{text,type,applies_to,anchors[]}` | `type=scope/sample/condition/assumption/control`；`applies_to` 指向发现 ID 或方法名 |
 | `paper_card.field_notes` | 字段到说明的对象 | 解释确属未报告或合法为空的字段及检索范围 |
 | `knowledge_points.items[]` | `{id,term,aliases[],type,definition,anchors[]}` | 原文术语保留在 `term`；中文译名和缩写放 `aliases`；同义项合并 |
-| `conflicts[]` | `{description,positions[],anchors?}` 或知识点冲突结构 | 保留双方定义/数值与位置；候选冲突标 `requires_human_review` |
+| `conflicts[]` | `{description,positions[],anchors?}` 或知识点冲突结构 | 保留双方定义/数值与位置；候选冲突标 `requires_human_review`；完全相同的重复记录只保留一次 |
 | `glossary.items[]` | `{term_id,term,aliases[],type,anchors[]}` | 从去重后的知识点派生，用于检索与跨论文比较 |
-| `verification` | 机器校验计数、错误、警告、覆盖信息和 `completion_review` | 错误必须修正或导致 `partial`；不得直接编辑成通过 |
-| `review_resolutions.json`（运行期） | `{items:[{what,page?,block_id?,status="resolved",detail,evidence[]}]}` | 只用于有实际证据的阻断项解决记录；证据须为存在的渲染页或有效锚点 |
+| `verification` | 机器校验计数、错误、警告和覆盖信息 | 错误必须修正或导致 `partial`；不得直接编辑成通过 |
 
 ## 运行信封
 
