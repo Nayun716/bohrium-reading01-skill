@@ -32,8 +32,10 @@ P1 新 Agent 核对第 8 页渲染图，确认 Residual Dropout 与 Label Smooth
 
 P3 新 Agent 核对第 6、7、9、16 页的主要实验表与附录。最终 164/164 锚点可解析、242 个 token 全部接地、合同错误为 0，Experiments/GLUE/SQuAD/SWAG 被覆盖；Ablation 被排除，数据库墙钟 983.887 秒、41 请求，超过 900 秒，保持 partial。后续附录降级和 phase checkpoint 修正没有新模型复核，不计入该运行结果。
 
-## R7 无模型重放
+## R8 针对性复核
 
-R7 直接复用 R3 P1/P3 的响应、卡片、知识点和锚点，仅重新执行确定性 merge。P1 的章节笔记、论文卡片、知识点、sources、uncertainty 和状态与 R3 完全一致；原始结果中重复两次的同一英法 BLEU 冲突去重为一条，双方数值与证据均保留。P3 上述字段及冲突全部一致。两组均为 0 核验错误、0 合同错误并保持 partial。
+P3 全新响应纳入 s13 Ablation Studies；MNLI-m/QNLI 的完整 BERTBASE、No NSP、LTR & No NSP 数值分别使用表格行级 L1 引文。首轮 43 个核验错误全部逐项处理，最终 94/94 锚点、28/28 数值主张 L1、129 个 token 全部接地、0 合同错误。没有进行视觉页复核，因此表格语义仍需按 `manual_review.md` 检查，机器通过不等于视觉核验完成。
 
-新版 `notes.md` 将已有卡片和证据展开为可读格式：P1 有 72 条证据定位、77 行逐字引文，P3 有 164 条定位、501 行引文，所有证据定位均含页码。完整逐字段哈希与检查见 `benchmark/dev_render_validation.json`。这里没有新增模型调用，不能据此主张语义、覆盖或效率增益。19 项合成回归另覆盖紧凑锚点回填、多引文同定位和重复 merge 幂等性。
+本次最终 checkpoint 为 950.610 秒，超过 900 秒；首轮错误修正和重复 merge/verify 均计入。该运行共享主开发会话，未给出隔离请求数。`benchmark/dev_r8_p3_summary.json` 同时保留首轮 43 错误和最终 0 错误，不把后者改写为一次通过。
+
+P1 R8 同样未做视觉页复核。首轮 11 个错误中，数字+单位在源文跨行导致 token 不完全一致，另有一个 `dataset_scope` 不在允许类型枚举内；全部按原文改写或改型后，最终 81/81 锚点、21/21 数值主张 L1、77 个 token 全部接地、0 合同错误。英法 BLEU 摘要/正文差异与句法分析的未超越例外均保留。最终 checkpoint 749.172 秒在 900 秒内，但排除 5 个批次，状态保持 partial，见 `benchmark/dev_r8_p1_summary.json`。

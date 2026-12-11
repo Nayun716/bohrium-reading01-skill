@@ -1,0 +1,63 @@
+{
+  "schema_version": "notes-r8-development/v1",
+  "development_only": true,
+  "paper_id": "P3",
+  "case_id": "dev-P3-bert",
+  "fresh_model_written_responses": true,
+  "r3_responses_reused": false,
+  "selected_batches": 7,
+  "response_files": 7,
+  "selected_sections": 13,
+  "requested_sections": 21,
+  "included_main_ablation_section": "s13",
+  "trimmed_batch_ids": [
+    "batch_007"
+  ],
+  "initial_merge_verification_errors": 43,
+  "initial_error_note": "Observed in the first merge output; the actual messages remain in the exported development trace. Errors were corrected rather than deleted from the run history.",
+  "final_verification_errors": 0,
+  "contract_errors": 0,
+  "anchors": {
+    "resolved": 94,
+    "total": 94,
+    "rate": 1.0
+  },
+  "numeric_claims_L1": {
+    "compliant": 28,
+    "total": 28
+  },
+  "numeric_tokens": {
+    "checked": 129,
+    "ungrounded": 0,
+    "chinese_numeral_tokens": 0,
+    "note": "Checks note-side numeric/citation/formula tokens against L1 quotes; it is not a semantic accuracy score."
+  },
+  "paper_card_item_counts": {
+    "research_question": 1,
+    "data": 4,
+    "method": 2,
+    "findings": 5,
+    "limitations": 2,
+    "preconditions": 7
+  },
+  "knowledge_points": {
+    "count": 10,
+    "normalized_duplicate_count": 0,
+    "duplicate_rate": 0.0
+  },
+  "combined_card_and_knowledge_responses": 1,
+  "visual_pages_reviewed": 0,
+  "elapsed_s": 950.61,
+  "within_900_s": false,
+  "status": "partial",
+  "model_calls": null,
+  "model_calls_note": "Not isolated because this fresh run shared the main development session.",
+  "result_sha256": "401f5cd9daf301cdd12615d241d9716cda01de2c5f5d93d5b137f513c14bd0d0",
+  "verification_sha256": "95c8346046f71c317bd65c2191c2c6db0d290446395ee4eeed17d446b0bac107",
+  "evidence": {
+    "result": "runs/R8_P3/output/result.json",
+    "verification": "runs/R8_P3/output/verification.json",
+    "checkpoints": "runs/R8_P3/output/checkpoints.jsonl"
+  },
+  "interpretation": "Final correctness checks pass after correction, but the 900-second budget was exceeded. This is an adverse result, not evidence of runtime compliance or a controlled efficiency gain."
+}

@@ -144,9 +144,7 @@ def add_change(result: dict[str, Any], step: str, detail: str) -> None:
 def add_uncertainty(result: dict[str, Any], what: str, why: str, **location: Any) -> None:
     item = {"what": what, "why": why}
     item.update({key: value for key, value in location.items() if value is not None})
-    items = result.setdefault("uncertainty", [])
-    if item not in items:
-        items.append(item)
+    result.setdefault("uncertainty", []).append(item)
 
 
 def is_empty(value: Any) -> bool:

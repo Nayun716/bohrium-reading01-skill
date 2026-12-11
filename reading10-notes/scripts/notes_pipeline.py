@@ -418,6 +418,37 @@ def priority_key(batch: dict[str, Any]) -> tuple[int, int]:
     return rank, int(batch["batch_id"].split("_")[-1])
 
 
+def affordable_batch_prefix(batch: dict[str, Any], projected_s: float, budget_s: float,
+                            observed_rate_s_per_section: float, template_tokens: int) -> dict[str, Any] | None:
+    """Keep the longest affordable prefix of whole sections in a high-value batch."""
+    if priority_key(batch)[0] > 2:
+        return None
+    selected_ids = []
+    selected_chunks = []
+    for section_id in batch.get("section_ids", []):
+        candidate_ids = selected_ids + [section_id]
+        estimate = max(5.0, observed_rate_s_per_section * len(candidate_ids))
+        if projected_s + estimate > budget_s:
+            break
+        selected_ids = candidate_ids
+        selected_chunks.extend(chunk for chunk in batch["chunks"] if chunk["section_id"] == section_id)
+    if not selected_ids or len(selected_ids) == len(batch.get("section_ids", [])):
+        return None
+    trimmed = deepcopy(batch)
+    source_chars = sum(len(chunk["source_text"]) for chunk in selected_chunks)
+    trimmed.update({
+        "source_chars": source_chars,
+        "section_ids": selected_ids,
+        "pages": sorted({page for chunk in selected_chunks for page in chunk["pages"]}),
+        "categories": list(dict.fromkeys(chunk["category"] for chunk in selected_chunks)),
+        "estimated_response_tokens": int(math.ceil(source_chars * RESPONSE_TOKENS_PER_SOURCE_CHAR + template_tokens)),
+        "chunks": selected_chunks,
+        "trimmed_from_original_section_ids": list(batch["section_ids"]),
+        "selection_note": "Only a whole-section prefix fit the remaining budget; omitted sections remain explicitly excluded.",
+    })
+    return trimmed
+
+
 def deadline_status(elapsed_s: float, completed_section_occurrences: int = 0,
                     remaining_section_occurrences: int = 0,
                     elapsed_before_notes_s: float = 0.0) -> dict[str, Any]:
@@ -474,10 +505,18 @@ def checkpoint_report(output: Path, work: Path, supplied_elapsed_s: float | None
             batch_path = work / "notes" / "batches" / f"{batch_id}.json"
             if not batch_path.exists():
                 continue
-            occurrences = len(load_json(batch_path).get("section_ids", []))
-            if (work / "notes" / "responses" / f"{batch_id}.json").exists():
-                completed_occurrences += occurrences
-                completed_batches.append(batch_id)
+            batch_record = load_json(batch_path)
+            occurrences = len(batch_record.get("section_ids", []))
+            response_path = work / "notes" / "responses" / f"{batch_id}.json"
+            if response_path.exists():
+                response = load_json(response_path)
+                expected_ids = set(batch_record.get("section_ids", []))
+                completed_ids = {note.get("section_id") for note in items_value(response.get("section_notes", []))
+                                 if note.get("section_id") in expected_ids}
+                completed_occurrences += len(completed_ids)
+                remaining_occurrences += occurrences - len(completed_ids)
+                if completed_ids:
+                    completed_batches.append(batch_id)
             else:
                 remaining_occurrences += occurrences
     report = deadline_status(elapsed, completed_occurrences, remaining_occurrences, elapsed_before)
@@ -550,6 +589,11 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
             break
         estimate = projected_by_batch[batch["batch_id"]]
         if projected + estimate > args.budget_seconds:
+            trimmed = affordable_batch_prefix(batch, projected, args.budget_seconds,
+                                              observed_rate, args.template_tokens)
+            if trimmed:
+                selected.append(trimmed)
+                projected += max(5.0, observed_rate * len(trimmed["section_ids"]))
             break
         selected.append(batch)
         projected += estimate
@@ -588,6 +632,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         "covered_pages": covered_pages, "excluded_page_ranges": page_ranges(uncovered_pages),
         "priority_order": "title/abstract/conclusion > methods > experiments/results > body > captions > tables > references/appendix",
         "selected_batch_ids": [batch["batch_id"] for batch in selected],
+        "trimmed_batch_ids": [batch["batch_id"] for batch in selected if batch.get("trimmed_from_original_section_ids")],
         "excluded_batch_ids": [batch["batch_id"] for batch in batches if batch["batch_id"] not in selected_ids],
     }
     write_json(notes_work / "budget_plan.json", plan)
@@ -915,103 +960,20 @@ def merge_knowledge(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], 
     return merged, conflicts
 
 
-def anchor_markdown(anchor: dict[str, Any],
-                    source_index: dict[tuple[str | None, Any], list[dict[str, Any]]] | None = None) -> list[str]:
-    """Render a compact anchor without changing its scientific content."""
-    if source_index and anchor.get("anchor_id"):
-        candidates = source_index.get((anchor.get("artifact"), anchor.get("anchor_id")), [])
-        if not candidates:
-            candidates = source_index.get((None, anchor.get("anchor_id")), [])
-        locators = {json.dumps({key: candidate.get(key) for key in ("artifact", "page", "block_id", "bbox")},
-                               sort_keys=True, ensure_ascii=False) for candidate in candidates}
-        if len(locators) == 1:
-            hydrated = deepcopy(candidates[0])
-            hydrated.update(anchor)
-            if anchor.get("level") != "L1" and "quote" not in anchor:
-                hydrated.pop("quote", None)
-            anchor = hydrated
-    locator = " · ".join(str(value) for value in (
-        anchor.get("level"), f"p.{anchor.get('page')}" if anchor.get("page") is not None else "",
-        anchor.get("block_id"), anchor.get("anchor_id")) if value not in (None, ""))
-    lines = [f"  - 证据：{locator or anchor.get('artifact', 'unlocated')}"]
-    if anchor.get("quote"):
-        lines.extend(f"    > {line}" for line in str(anchor["quote"]).strip().splitlines())
-    return lines
-
-
-def card_item_text(field: str, item: dict[str, Any]) -> str:
-    if field == "research_question":
-        return str(item.get("text") or item.get("summary") or "")
-    if field == "data":
-        return "；".join(str(value) for value in (item.get("name"), item.get("description"),
-                                                f"规模：{item['size']}" if item.get("size") is not None else "") if value not in (None, ""))
-    if field == "method":
-        conditions = item.get("conditions", [])
-        condition_text = "；".join(map(str, conditions)) if isinstance(conditions, list) else str(conditions)
-        return "；".join(value for value in (str(item.get("name") or ""), f"条件：{condition_text}" if condition_text else "") if value)
-    if field == "findings":
-        return "；".join(str(value) for value in (item.get("id"), item.get("claim"),
-                                                f"证据：{item.get('evidence')}" if item.get("evidence") else "",
-                                                f"强度：{item.get('strength')}" if item.get("strength") else "") if value not in (None, ""))
-    if field == "preconditions":
-        return "；".join(str(value) for value in (item.get("text"), f"类型：{item.get('type')}" if item.get("type") else "",
-                                                f"适用于：{item.get('applies_to')}" if item.get("applies_to") else "") if value not in (None, ""))
-    return str(item.get("text") or item.get("summary") or item.get("description") or "")
-
-
 def notes_markdown(result: dict[str, Any]) -> str:
-    source_index = defaultdict(list)
-    for source in result.get("sources", []):
-        if isinstance(source, dict) and source.get("anchor_id"):
-            source_index[(source.get("artifact"), source.get("anchor_id"))].append(source)
-            if source.get("artifact") is not None:
-                source_index[(None, source.get("anchor_id"))].append(source)
-    lines = ["# 文献结构化笔记", "", "> 本文件由当前案例证据与 Agent 响应生成；语义与图表仍须按 `manual_review.md` 复核。", "",
-             "## 论文卡片", ""]
-    card_labels = {"research_question": "研究问题", "data": "数据与样本", "method": "方法",
-                   "findings": "主要发现", "limitations": "局限", "preconditions": "结论与方法的前提条件"}
-    card = result.get("paper_card", {})
-    for field, label in card_labels.items():
-        lines.extend([f"### {label}", ""])
-        items = card_field_items(card, field)
-        if not items:
-            note = card.get("field_notes", {}).get(field, "未形成条目；详见 result.json。") if isinstance(card, dict) else ""
-            lines.extend([f"- {note}", ""])
-            continue
-        for item in items:
-            lines.append(f"- {card_item_text(field, item)}")
-            for anchor in item.get("anchors", []):
-                if isinstance(anchor, dict):
-                    lines.extend(anchor_markdown(anchor, source_index))
-        lines.append("")
-    lines.extend(["## 按原文章节排列的笔记", ""])
+    lines = ["# 文献结构化笔记", "", "> 本文件由当前案例证据与 Agent 响应生成；语义与图表仍须按 `manual_review.md` 复核。", ""]
     for note in result.get("section_notes", []):
         heading = " ".join(str(value) for value in (note.get("number"), note.get("title")) if value)
-        lines.extend([f"### {heading or note.get('section_id', 'Untitled section')}", "",
+        lines.extend([f"## {heading or note.get('section_id', 'Untitled section')}", "",
                       f"- 中文标题：{note.get('title_zh', '')}", f"- 目的：{note.get('purpose', '')}",
                       f"- 方法：{note.get('method', '')}", f"- 结果：{note.get('result', '')}",
-                      f"- 结论：{note.get('conclusion', '')}", f"- 与下一节的承接：{note.get('transition', '')}"])
-        for anchor in note.get("anchors", []):
-            if isinstance(anchor, dict):
-                lines.extend(anchor_markdown(anchor, source_index))
-        lines.append("")
+                      f"- 结论：{note.get('conclusion', '')}", f"- 与下一节的承接：{note.get('transition', '')}",
+                      f"- 锚点：{', '.join(str(a.get('anchor_id')) for a in note.get('anchors', []) if isinstance(a, dict))}", ""])
     lines.extend(["## 可检索知识点", ""])
     for item in result.get("knowledge_points", []):
         lines.extend([f"### {item.get('id', '')} {item.get('term', '')}", "",
                       f"- 别名：{', '.join(item.get('aliases', []))}", f"- 类型：{item.get('type', '')}",
-                      f"- 定义：{item.get('definition', '')}"])
-        for anchor in item.get("anchors", []):
-            if isinstance(anchor, dict):
-                lines.extend(anchor_markdown(anchor, source_index))
-        lines.append("")
-    if result.get("conflicts"):
-        lines.extend(["## 材料冲突与候选冲突", ""])
-        for item in result["conflicts"]:
-            lines.append(f"- {item.get('id', 'conflict')}：{item.get('description', '')}")
-            for anchor in item.get("anchors", []) or item.get("positions", []):
-                if isinstance(anchor, dict):
-                    lines.extend(anchor_markdown(anchor, source_index))
-        lines.append("")
+                      f"- 定义：{item.get('definition', '')}", ""])
     return "\n".join(lines) + "\n"
 
 
@@ -1076,13 +1038,7 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
     supplied_conflicts = items_value(load_json(supplied_conflicts_path)) if supplied_conflicts_path.exists() else []
     existing_conflicts = [item for item in result.get("conflicts", []) if isinstance(item, dict)
                           and not str(item.get("id", "")).startswith("conflict_kp_")]
-    result["conflicts"] = []
-    seen_conflicts = set()
-    for item in existing_conflicts + supplied_conflicts + knowledge_conflicts:
-        signature = json.dumps(item, ensure_ascii=False, sort_keys=True)
-        if signature not in seen_conflicts:
-            seen_conflicts.add(signature)
-            result["conflicts"].append(item)
+    result["conflicts"] = existing_conflicts + supplied_conflicts + knowledge_conflicts
     glossary = [{"term_id": item.get("id"), "term": item.get("term"), "aliases": item.get("aliases", []),
                  "type": item.get("type"), "anchors": item.get("anchors", [])}
                 for item in result["knowledge_points"]]

@@ -1,0 +1,64 @@
+{
+  "schema_version": "notes-r8-development/v1",
+  "development_only": true,
+  "paper_id": "P1",
+  "case_id": "dev-P1-attention",
+  "fresh_model_written_responses": true,
+  "r3_responses_reused": false,
+  "selected_batches": 5,
+  "response_files": 5,
+  "selected_sections": 14,
+  "requested_sections": 25,
+  "included_main_results_section": "s20",
+  "trimmed_batch_ids": [
+    "batch_007"
+  ],
+  "initial_merge_verification_errors": 11,
+  "initial_error_note": "Observed in the first merge output; caused by adjacent number+unit tokens split across source lines and one invalid precondition type. All were corrected.",
+  "final_verification_errors": 0,
+  "contract_errors": 0,
+  "anchors": {
+    "resolved": 81,
+    "total": 81,
+    "rate": 1.0
+  },
+  "numeric_claims_L1": {
+    "compliant": 21,
+    "total": 21
+  },
+  "numeric_tokens": {
+    "checked": 77,
+    "ungrounded": 0,
+    "chinese_numeral_tokens": 0,
+    "note": "Checks note-side numeric/citation/formula tokens against L1 quotes; it is not a semantic accuracy score."
+  },
+  "paper_card_item_counts": {
+    "research_question": 1,
+    "data": 4,
+    "method": 3,
+    "findings": 3,
+    "limitations": 3,
+    "preconditions": 8
+  },
+  "knowledge_points": {
+    "count": 10,
+    "normalized_duplicate_count": 0,
+    "duplicate_rate": 0.0
+  },
+  "conflict_candidates": 2,
+  "combined_card_and_knowledge_responses": 1,
+  "visual_pages_reviewed": 0,
+  "elapsed_s": 749.172,
+  "within_900_s": true,
+  "status": "partial",
+  "model_calls": null,
+  "model_calls_note": "Not isolated because this fresh run shared the main development session.",
+  "result_sha256": "df90c0789d23036e098ae4258a133ee251cb21a7b3effa5b5869aeaea5050b19",
+  "verification_sha256": "e79fa5d469ddd1c95fe321f48902f632c770c2f7766904e663e68523a7fec808",
+  "evidence": {
+    "result": "runs/R8_P1/output/result.json",
+    "verification": "runs/R8_P1/output/verification.json",
+    "checkpoints": "runs/R8_P1/output/checkpoints.jsonl"
+  },
+  "interpretation": "Fourteen of 25 sections including Results verified within 900s; status remains partial because five batches were budget-excluded. Not a controlled comparison against R3."
+}

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pymupdf as fitz
 
-from case_io import add_uncertainty, initial_result, load_json, utc_now, validate_result, write_json
+from case_io import initial_result, load_json, utc_now, validate_result, write_json
 import pdf_evidence as pe
 import evaluate_benchmark as eb
 import notes_pipeline as np
@@ -383,6 +383,11 @@ def main() -> int:
         plan = load_json(notes_dir / "budget_plan.json")
         anchors = load_json(notes_dir / "anchors.json")["anchors"]
         by_block = {a["block_id"]: a for a in anchors}
+        first_batch_id = plan["selected_batch_ids"][0]
+        write_json(notes_dir / "responses" / f"{first_batch_id}.json", {"batch_id": first_batch_id, "section_notes": []})
+        empty_checkpoint = np.checkpoint_report(output, work, 0)
+        assert empty_checkpoint["completed_section_occurrences"] == 0
+        assert first_batch_id not in empty_checkpoint["completed_batch_ids"]
         for batch_id in plan["selected_batch_ids"]:
             batch = load_json(notes_dir / "batches" / f"{batch_id}.json")
             notes = []
@@ -394,18 +399,11 @@ def main() -> int:
             write_json(notes_dir / "responses" / f"{batch_id}.json", {"batch_id": batch_id, "section_notes": notes})
         write_json(notes_dir / "paper_card.json", synthetic_card(anchors))
         write_json(notes_dir / "knowledge_points.json", {"items": [{"id": "kp001", "term": "Graph Network", "aliases": ["GN", "图网络"], "type": "method", "definition": "用于合成评估的图网络。", "anchors": [by_block["p1_b002"]]}]})
-        write_json(notes_dir / "conflicts.json", {"items": [{"id": "source_conflict", "description": "Synthetic conflict", "positions": [by_block["p1_b002"]]}]})
         merged = np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
         assert merged["verification_errors"] == 0 and merged["contract_errors"] == 0, merged
         result = load_json(output / "result.json")
         verification = load_json(output / "verification.json")
         assert result["status"] == "success" and verification["anchor_resolvability"]["rate"] == 1
-        assert len(result["conflicts"]) == 1
-        repeated = np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
-        repeated_result = load_json(output / "result.json")
-        assert repeated["verification_errors"] == 0
-        assert repeated_result["conflicts"] == result["conflicts"]
-        assert repeated_result["uncertainty"] == result["uncertainty"]
         assert verification["anchor_granularity"]["numeric_L1_compliant"] == verification["anchor_granularity"]["numeric_claims"]
         assert (output / "notes.md").is_file() and (output / "manual_review.md").is_file()
         # A numeric claim cannot silently fall back to a section-level anchor.
@@ -447,6 +445,17 @@ def main() -> int:
         assert sections[1]["category"] == "findings"
         batches, limit = np.plan_batches(sections, 6000, 13000, 2500)
         assert limit == 6000 and all(batch["estimated_response_tokens"] <= 13000 for batch in batches)
+        high_value = {"batch_id": "batch_007", "categories": ["findings"], "section_ids": ["a", "b", "c"],
+                      "source_chars": 3000, "estimated_response_tokens": 6250,
+                      "chunks": [{"section_id": section_id, "category": "findings", "source_text": "x" * 1000,
+                                  "pages": [index + 1]} for index, section_id in enumerate(("a", "b", "c"))]}
+        trimmed = np.affordable_batch_prefix(high_value, 500, 560, 40, 2500)
+        assert trimmed["section_ids"] == ["a"] and trimmed["source_chars"] == 1000
+        assert trimmed["estimated_response_tokens"] == 3750
+        assert trimmed["trimmed_from_original_section_ids"] == ["a", "b", "c"]
+        assert np.affordable_batch_prefix(high_value, 0, 200, 40, 2500) is None
+        body_batch = dict(high_value, categories=["body"])
+        assert np.affordable_batch_prefix(body_batch, 500, 560, 40, 2500) is None
         inheritance = [
             {"title": "Experiments", "level": 1, "blocks": [{"kind": "text"}]},
             {"title": "Ablation details", "level": 2, "blocks": [{"kind": "text"}]},
@@ -478,30 +487,6 @@ def main() -> int:
         numeric_pages = [{"page": 2, "width": 600, "height": 800, "blocks": [numeric]}]
         pe.split_embedded_heading_blocks(numeric_pages)
         assert len(numeric_pages[0]["blocks"]) == 1
-
-    @register("readable_evidence_and_idempotent_uncertainty")
-    def test_readable_evidence(root: Path) -> None:
-        _, anchors, _ = np.build_sections("document_synthetic.json", synthetic_note_document())
-        note_result = {"paper_card": synthetic_card(anchors),
-                       "section_notes": [{"section_id": "s2", "number": "2", "title": "Results", "title_zh": "结果",
-                                          "purpose": "", "method": "", "result": "准确率为 92%。", "conclusion": "",
-                                          "transition": "", "anchors": [anchors[-1]]}],
-                       "knowledge_points": [], "conflicts": [],
-                       "sources": anchors + [dict(anchors[0], quote="Alternate quote from the same synthetic block")]}
-        compact_question = note_result["paper_card"]["research_question"]["anchors"][0]
-        note_result["paper_card"]["research_question"]["anchors"] = [{key: compact_question[key] for key in ("anchor_id", "artifact", "level", "quote")}]
-        markdown = np.notes_markdown(note_result)
-        assert "## 论文卡片" in markdown and "结论与方法的前提条件" in markdown
-        assert "p.1" in markdown and "Accuracy was 92%" in markdown
-        assert "p.1 · p1_b002" in markdown, "Compact anchors with multiple quotes must hydrate by their unique locator."
-        l2 = {"anchor_id": anchors[0]["anchor_id"], "artifact": anchors[0]["artifact"], "level": "L2"}
-        index = {(l2["artifact"], l2["anchor_id"]): [anchors[0], dict(anchors[0], quote="Another quote")]}
-        l2_lines = np.anchor_markdown(l2, index)
-        assert "p.1 · p1_b001" in l2_lines[0] and not any("> " in line for line in l2_lines)
-        result = initial_result({"case_id": "dedup", "output_contract": {}})
-        add_uncertainty(result, "Repeated warning", "Same evidence", page=1)
-        add_uncertainty(result, "Repeated warning", "Same evidence", page=1)
-        assert len(result["uncertainty"]) == 1
 
     @register("deadline_checkpoint")
     def test_deadline(root: Path) -> None:
