@@ -1,16 +1,16 @@
-# 已评分版本复核与 revision9 改进依据
+# 已评分版本复核与 revision9–10 改进依据
 
 ## 可验证的评分记录
 
-| 项目 | Attempt 145458 | Attempt 147644 | Attempt 154972 |
-|---|---:|---:|---:|
-| 精确得分 | 68.6667 | 72.0000 | 71.6667 |
-| 官方结果 | `partial` | `partial` | `partial` |
-| Harness / 模型元数据 | `opencode` / `unknown` | `SciMaster` / `kimi-k3.1-pro` | `SciMaster` / `kimi-k3.1-pro` |
-| 内容版本 | 早期 7 文件版 | 34 文件版 | revision8 |
-| GitHub 链接 | 未包含 | 已包含 | 已包含 |
+| 项目 | Attempt 145458 | Attempt 147644 | Attempt 154972 | Attempt 155527 |
+|---|---:|---:|---:|---:|
+| 精确得分 | 68.6667 | 72.0000 | 71.6667 | 72.6667 |
+| 官方结果 | `partial` | `partial` | `partial` | `partial` |
+| Harness / 模型元数据 | `opencode` / `unknown` | `SciMaster` / `kimi-k3.1-pro` | `SciMaster` / `kimi-k3.1-pro` | `SciMaster` / `kimi-k3.1-pro` |
+| 内容版本 | 早期 7 文件版 | 34 文件版 | revision8 | revision9 |
+| GitHub 链接 | 未包含 | 已包含 | 已包含 | 已包含 |
 
-三个已评分 Attempt 均只返回总分及相同通用评语：`Received and graded in full. Solid — refine for a more complete and rigorous solution.` 题目作者侧详细评分日志对本提交账号不可读。因此，72.0000 与 71.6667 的 0.3333 分差不能唯一归因于某项代码改动，也不能据此声称 revision8 相比 72 分版有提升。平台选择最高分或最新分的策略未确认。
+四个已评分 Attempt 均只返回总分及相同通用评语：`Received and graded in full. Solid — refine for a more complete and rigorous solution.` 题目作者侧详细评分日志对本提交账号不可读。因此，72.0000 与 71.6667 的 0.3333 分差不能唯一归因于某项代码改动，也不能据此声称 revision8 相比 72 分版有提升。revision9 的 72.6667 较 72.0000 增加 0.6667、较 71.6667 增加 1.0000；界面约 1 分的提升支持继续修复真实结构错误，但不构成某一规则的单独因果证据。平台选择最高分或最新分的策略未确认。
 
 `153533`、`153599`、`153874`、`154258`、`154687` 均为 `JudgeUnavailable` 平台故障，无内容分数，不与上述评分混列。
 
@@ -24,7 +24,7 @@ revision8 已修复首页角色、摘要边界、公开 Table 1 和公式编号�
 
 ### 使用增益与可靠体验
 
-revision8 的两次独立 Skill Agent 运行分别为 396.600 和 346.769 秒，均为审核后的 `success`；这些结果保留为历史证据，不冒充 revision9 运行。revision9 的目标是让更多结构在确定性阶段正确完成，减少 Agent 对首页、文献、表格和公式边界的重复修复。紧凑 review packet、已有预览、600 秒可选工作截止和 660 秒验证截止继续保留。
+revision8 的两次独立 Skill Agent 运行分别为 396.600 和 346.769 秒，均为审核后的 `success`；这些结果保留为历史证据，不冒充 revision9 运行。revision9 的目标是让更多结构在确定性阶段正确完成，减少 Agent 对首页、文献、表格和公式边界的重复修复。紧凑 review packet 和已有预览继续保留；revision10 的短文档审核节点为 600/660 秒，超过 12 页时提前为 480/600 秒。
 
 ### 创新边界
 
@@ -42,13 +42,23 @@ revision8 的两次独立 Skill Agent 运行分别为 396.600 和 346.769 秒，
 8. 公式 span 增加 `subscript`、`superscript`、`baseline`/`unknown` 与 `baseline_offset`；含运算符和希腊字母的高词数散文不再直接成为无编号公式。
 9. 多 PDF 的字段级来源按 `(claim, artifact, block_id)` 去重，题名各部分、参考文献各续块和多个文档均保留定位；`sectionTree`、`tableGroups` 等明确字段自动映射。
 
+## revision10 已执行的表格结构改进
+
+1. 原始候选比较发现，中心聚类把 BERT Table 1 的 10 个真实列压成 4 列、Table 5 的 6 列压成 2 列。上方题注候选不再默认压列；完全为空的行/列先删除并同步单元格索引，公开 Attention 的下方题注路径保持 5×4、20/20。
+2. 对原始列数明显受断词影响的候选，使用多数据行重复出现的数值锚点推导列结构。锚点需覆盖至少一半的高数值行，数值 token 按列中心而非单纯右边界分配，并保留前两个候选列及距离；数据行候选过近时拒绝重建。
+3. 空数据列只有在题头与邻列构成断词时才视为伪列，独立题头的缺失列会阻止自动删除。`numeric_row_gaps` 显式记录空缺列，后续数值不得左移补位。Table 3 的 SLQA+ 行因此保留 Dev F1 空白，而非把 Test EM 写入该列。
+4. 数值 token 不去重。多个 token 映射到同一派生单元格时，若来自不同原单元格、位置重叠或原文不能逐一对应，则放弃重建；只有同一原单元格的文本与不同位置完整支持时，才输出 `value_kind=multi_value`、逐 token 来源和 `numeric_multi_value_cells`。
+5. 首个非数据题头行可按 PDF 原始块/行号生成两组跨列候选，后续列标题行不参与该合并。Table 6 的 `Hyperparams`/`Dev Set Accuracy` 为 4+3 列，Table 8 的 `Masking Rates`/`Dev Set Results` 为 3+3 列；普通 `#L…SST-2` 行保持 7 个独立列。
+
 ## 当前证据与未证明事项
 
 - 18 个合成回归组全部通过；真实 HTML 夹具覆盖上下标几何，反向测试覆盖独立新表、数字表格行、正文式 Table 句和公式样散文。
 - 公开 Attention 第 1–6 页的确定性 `partial` 输出：题名和摘要精确、8 位作者及顺序一致、阅读顺序 11/11、Table 1 为 5×4 且 20/20、4 组公式原文相似度 1.0、2/2 编号独立块挂接，合同 0 错误。
 - 同一公开论文 15 页全文：15/15 页，40 条编号参考文献且索引连续，末条仅含两个合法续块，5 个跨页正文候选，无章节层级警告，合同 0 错误。
-- 第二篇公开论文 BERT 16 页全文：完整两行题名、4 位作者、1 个单位与组合邮箱、56 条无伪造编号的作者—年份文献、8 个带真实题注的表格，无章节层级警告，合同 0 错误。该文没有逐字段人工答案，表格行列仍须视觉复核，因此这些数值不是准确率。
+- 第二篇公开论文 BERT 16 页全文：完整两行题名、4 位作者、1 个单位与组合邮箱、56 条无伪造编号的作者—年份文献、8 个带真实题注的表格，无章节层级警告，合同 0 错误。revision10 的 Table 1–8 形状为 7×10、15×5、11×5、8×3、6×6、8×7、14×3、9×6；Table 2/3 的首行、Table 7 的左缘与首行、Table 3/6/8 的关键单元格、空列与分组题头已对照原页检查。该文仍没有逐字段人工答案，不能把形状与候选数称为全文准确率。
 - 两篇真实论文均为英文 CS；真实中文、其他学科和真实扫描语料仍未覆盖。公开诊断不能证明隐藏固定案例的缺陷原因或新分数提升。
 - 两次早期 revision9 Agent 分别为 499.550 和 563.857 秒、`success`，但漏分或误改仍被保留：第一次漏分权限声明，两次都错误反转 `caption_relation`。加入自动权限声明分离和显式字段语义后，最终发布候选 Agent 为 382.756 秒、`success`、0 错误；权限声明无需修正，表格矩阵和公式原文不变，仅补语义表头。该单次收敛不能估计方差。
+- revision10 首次独立 BERT Agent 为 807.02 秒、`partial`、0 错误、0 警告，超过内部审核时限；发现 Table 3 缺首行、Table 8 缺 `NER` 跨度及 Table 7 左缘截断。当前代码已用坐标规则修复这些实例，并额外恢复 Table 2 首行。
+- 最终聚焦 Agent 为 872.177 秒、`partial`、0 错误、0 警告，首次验证 693.974 秒，仍超过内部节点。当前确定性结果为避免括号改写而保留该多行差异；Table 2/3/6/8 matrix 与 Agent 一致，五表 spans 一致，Table 7 的该格仍需人工修正；语义 `header_rows` 不自动推断。长文档可选复核/验证节点调整为 480/600 秒，但该调整尚无新的 Agent 按时完成证据。
 
-历史 Agent 对照和复现资源见 `docs/benchmark.md`、`benchmark/repeat_metrics.json`；revision9 的确定性指标与代码哈希见 `benchmark/revision9_provenance.json`。
+历史 Agent 对照和复现资源见 `docs/benchmark.md`、`benchmark/repeat_metrics.json`；revision9 与 revision10 的确定性指标和代码哈希分别见对应 `benchmark/revision*_provenance.json`。Attempt 155527 评估的是 revision9，revision10 尚无平台分数。

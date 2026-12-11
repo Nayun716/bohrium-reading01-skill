@@ -466,6 +466,117 @@ def main() -> int:
             "cells": [], "bbox": [0, 0, 100, 100], "note": ""}
         trimmed = pe.trim_above_table_prose(prefixed)
         assert trimmed["n_rows"] == 3 and trimmed["matrix"][0] == ["System", "Dev", "Test"]
+        sparse = {"source_tool": "pymupdf-text-above-candidate", "page": 1, "matrix": [["", "H1", "H2"], ["", "", ""], ["", "A", "1"]],
+                  "cells": [{"row": 0, "col": 1, "bbox": [1, 1, 2, 2]}, {"row": 2, "col": 2, "bbox": [2, 2, 3, 3]}],
+                  "spans": [{"row": 0, "col": 1}], "bbox": [0, 0, 4, 4], "note": ""}
+        pruned = pe.prune_empty_table_grid(sparse)
+        assert pruned["matrix"] == [["H1", "H2"], ["A", "1"]] and pruned["spans"] == []
+        assert [(c["row"], c["col"]) for c in pruned["cells"]] == [(0, 0), (1, 1)]
+        numeric_doc = fitz.open()
+        numeric_page = numeric_doc.new_page(width=400, height=180)
+        rights = [90, 120, 145, 180, 225, 260, 300]
+        numeric_page.insert_text((85, 45), "Hyperparams", fontsize=9)
+        numeric_page.insert_text((220, 45), "Dev Set Accuracy", fontsize=9)
+        rows = [["3", "768", "12", "5.84", "77.9", "79.8", "88.4"],
+                ["24", "1024", "16", "3.23", "86.6", "87.8", "93.7"]]
+        centers = [right - sum(fitz.get_text_length(row[col], fontsize=9) for row in rows) / 4
+                   for col, right in enumerate(rights)]
+        for center, label in zip(centers, ["#L", "#H", "#A", "LM (ppl)", "MNLI-m", "MRPC", "SST-2"]):
+            numeric_page.insert_text((center - fitz.get_text_length(label, fontsize=9) / 2, 65), label, fontsize=9)
+        for y, values in ((85, rows[0]), (105, rows[1])):
+            for right, label in zip(rights, values):
+                numeric_page.insert_text((right - fitz.get_text_length(label, fontsize=9), y), label, fontsize=9)
+        raw_matrix = [["Hyperparams", "", "Dev Set Accuracy", "", ""],
+                      ["#L", "#H #A", "LM", "MNLI-m", "MRPC SST-2"],
+                      ["3", "768 12", "5.84", "77.9", "79.8 88.4"],
+                      ["24 1", "024 16", "3.23", "86.6", "87.8 93.7"]]
+        raw_table = {"source_tool": "pymupdf-text-above-candidate", "caption_relation": "above", "page": 1,
+                     "bbox": [50, 30, 350, 115], "n_rows": 4, "n_cols": 5, "matrix": raw_matrix,
+                     "cells": [{"row": row, "col": 0, "bbox": [50, y0, 350, y1]}
+                               for row, (y0, y1) in enumerate(((35, 50), (55, 70), (75, 90), (95, 110)))]}
+        rebuilt = pe.rebuild_numeric_aligned_table(raw_table, numeric_page, [])
+        assert rebuilt and rebuilt["n_cols"] == 7 and rebuilt["matrix"][-1] == rows[1]
+        assert rebuilt["matrix"][1] == ["#L", "#H", "#A", "LM (ppl)", "MNLI-m", "MRPC", "SST-2"], rebuilt["matrix"]
+        assert [span["colspan"] for span in rebuilt["spans"]] == [4, 3]
+        blank = json.loads(json.dumps(raw_table))
+        blank["matrix"][1][2] = "Missing"
+        blank["matrix"][2][2] = blank["matrix"][3][2] = ""
+        assert pe.rebuild_numeric_aligned_table(blank, numeric_page, []) is None
+        for right, label in ((rights[0], "6"), (rights[2], "4.68")):
+            numeric_page.insert_text((right - fitz.get_text_length(label, fontsize=9), 125), label, fontsize=9)
+        sparse_row = json.loads(json.dumps(raw_table))
+        sparse_row["bbox"][3] = 135
+        sparse_row["n_rows"] = 5
+        sparse_row["matrix"].append(["6", "", "4.68", "", ""])
+        sparse_row["cells"].append({"row": 4, "col": 0, "bbox": [50, 115, 350, 130]})
+        with_gap = pe.rebuild_numeric_aligned_table(sparse_row, numeric_page, [])
+        assert with_gap["matrix"][4] == ["6", "", "4.68", "", "", "", ""], with_gap["matrix"][4]
+        gap = next(item for item in with_gap["numeric_row_gaps"] if item["row"] == 4)
+        assert gap["missing_columns"] == [1, 3, 4, 5, 6]
+        assert with_gap["n_rows"] == 5 and all(any(row) for row in with_gap["matrix"][2:])
+        assert all(sum(cell["row"] == row for cell in with_gap["cells"]) == 7 for row in (2, 3, 4))
+        repeated = "88.4"
+        numeric_page.insert_text((rights[-1] - fitz.get_text_length(repeated, fontsize=9), 88), repeated, fontsize=9)
+        with_duplicate = pe.rebuild_numeric_aligned_table(raw_table, numeric_page, [])
+        assert with_duplicate is None
+        assert raw_table["matrix"][2][-1] == "79.8 88.4"
+        source_multi = json.loads(json.dumps(raw_table))
+        source_multi["matrix"][2][0] = "3 768 12 5.84 77.9 79.8 88.4 88.4"
+        accepted_multi = pe.rebuild_numeric_aligned_table(source_multi, numeric_page, [])
+        assert accepted_multi and accepted_multi["numeric_multi_value_cells"]
+        multi_cell = accepted_multi["numeric_multi_value_cells"][0]
+        assert [token["text"] for token in multi_cell["tokens"]] == ["88.4", "88.4"]
+        assert multi_cell["source_cell"] == {"row": 2, "col": 0}
+        stored = next(cell for cell in accepted_multi["cells"] if cell["row"] == 2 and cell["col"] == 6)
+        assert stored["value_kind"] == "multi_value" and stored["value_status"] == "source_preserved"
+        numeric_doc.close()
+        header_doc = fitz.open()
+        header_page = header_doc.new_page(width=300, height=150)
+        for x, label in ((52, "System"), (150, "Dev"), (168, "F1"), (210, "Test"), (235, "F1")):
+            header_page.insert_text((x, 45), label, fontsize=9)
+        for x, label in ((52, "ELMo"), (85, "(Peters)"), (150, "95.7"), (210, "92.2")):
+            header_page.insert_text((x, 65), label, fontsize=9)
+        for x, label in ((52, "CVT"), (160, "-"), (210, "92.6")):
+            header_page.insert_text((x, 85), label, fontsize=9)
+        cropped = {"caption_relation": "above", "source_tool": "pymupdf-text-above-candidate", "page": 1,
+                   "bbox": [65, 55, 240, 88], "n_rows": 2, "n_cols": 3,
+                   "matrix": [["LMo (Peters)", "95.7", "92.2"], ["CVT", "-", "92.6"]],
+                   "cells": [{"row": row, "col": col, "bbox": box, "text": text, "covered": False}
+                             for row, boxes in enumerate((([65,55,120,68], [150,55,180,68], [210,55,240,68]),
+                                                          ([65,75,120,88], [150,75,180,88], [210,75,240,88])))
+                             for col, (box, text) in enumerate(zip(boxes, ["LMo (Peters)" if row == 0 else "CVT", "95.7" if row == 0 else "-", "92.2" if row == 0 else "92.6"]))]}
+        repaired_header = pe.repair_left_clipped_cells(cropped, header_page)
+        assert repaired_header and repaired_header["matrix"][0][0] == "ELMo (Peters)"
+        recovered_header = pe.recover_system_table_header(repaired_header, header_page, [])
+        assert recovered_header and recovered_header["n_rows"] == 3
+        assert recovered_header["matrix"][0] == ["System", "Dev F1", "Test F1"]
+        assert [span["colspan"] for span in recovered_header["spans"]] == [1, 1, 1]
+        assert recovered_header["matrix"][1][0] == "ELMo (Peters)"
+        header_page.insert_text((52, 105), "Feature-based approach (BERTBASE)", fontsize=9)
+        multiline_crop = {"caption_relation": "above", "page": 1, "bbox": [65, 95, 240, 108],
+                          "matrix": [["ature-based approach\n(BERTBASE)"]],
+                          "cells": [{"row": 0, "col": 0, "bbox": [65, 95, 240, 108],
+                                     "text": "ature-based approach\n(BERTBASE)"}]}
+        multiline_repaired = pe.repair_left_clipped_cells(multiline_crop, header_page)
+        assert multiline_repaired and multiline_repaired["matrix"][0][0] == "Feature-based approach (BERTBASE)"
+        subscript_crop = json.loads(json.dumps(multiline_crop))
+        subscript_crop["matrix"][0][0] = "ature-based approach (BERT )\nBASE"
+        subscript_crop["cells"][0]["text"] = subscript_crop["matrix"][0][0]
+        assert pe.repair_left_clipped_cells(subscript_crop, header_page) is None
+        wrong_parenthesis = json.loads(json.dumps(multiline_crop))
+        wrong_parenthesis["matrix"][0][0] = "ature-based approach (BET )\nBASE"
+        wrong_parenthesis["cells"][0]["text"] = wrong_parenthesis["matrix"][0][0]
+        assert pe.repair_left_clipped_cells(wrong_parenthesis, header_page) is None
+        header_doc.close()
+        fragment_doc = fitz.open()
+        fragment_page = fragment_doc.new_page(width=300, height=150)
+        for x, label in ((52, "System"), (150, "F1"), (210, "Test"), (235, "F1")):
+            fragment_page.insert_text((x, 45), label, fontsize=9)
+        fragmented = pe.recover_system_table_header(repaired_header, fragment_page, [])
+        assert fragmented and fragmented["matrix"][0] == ["System", "F1", "Test F1"], fragmented
+        assert fragmented["header_recovery"]["missing_groups"] == ["Dev"]
+        assert not fragmented["cells"][1]["covered"] and "Dev" not in fragmented["matrix"][0]
+        fragment_doc.close()
         path = root / "geometry.pdf"
         writer = fitz.open()
         for left_boundary in (False, True):

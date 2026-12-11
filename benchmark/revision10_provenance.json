@@ -1,0 +1,86 @@
+{
+  "revision": "revision10-release-candidate",
+  "recorded_at": "2026-12-11T17:11:54.903900+00:00",
+  "scope": "Development-only synthetic and public-PDF checks; no platform fixed cases or official answers. Attempt 155527 scored revision9, not this revision.",
+  "environment": {
+    "python": "3.12.10",
+    "pymupdf": "1.28.2",
+    "platform": "Windows 10.0.26300 x64"
+  },
+  "code": {
+    "scripts/pdf_evidence.py": {"bytes": 158125, "sha256": "2b8f605cd5031a788c394804effa2591c86e1c44cb09e8588e7a9aa668e4577e"},
+    "scripts/case_io.py": {"bytes": 19439, "sha256": "e1d4e14a10a48607a6c66d6629878d2826cb944d26e13b55be6d366ec5ec2e7e"},
+    "scripts/validate_result.py": {"bytes": 1088, "sha256": "0fb15c401a398d7231a2f6dd5aeeda71465010747cb39c2f551d7b71cd9e04fc"},
+    "scripts/self_test.py": {"bytes": 45532, "sha256": "04d9666e7ba92aed7af25df9cf721d18fd428468ccca695df40c26ae944748cc"}
+  },
+  "public_inputs": {
+    "attention": {"url": "https://arxiv.org/abs/1706.03762", "bytes": 2215244, "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697"},
+    "bert": {"url": "https://arxiv.org/abs/1810.04805", "bytes": 775166, "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e"}
+  },
+  "deterministic_runs": {
+    "attention_pages_1_6": {
+      "status": "partial", "elapsed_seconds": 1.859, "pages": 6, "characters": 17992, "blocks": 127,
+      "tables": 1, "formula_candidates": 10, "evidence_locator_coverage": 1.0,
+      "validation_errors": 0, "validation_warnings": 0,
+      "result_sha256": "6ae8f372e818df3b9c624eac44838397ea533b6bd1dcea7e9078b97f96b27dae",
+      "annotated_checks": {
+        "title_exact": true, "abstract_exact": true, "authors_exact_order": true,
+        "reading_pairs": "11/11", "table_1_cells": "20/20", "table_1_shape": [5, 4],
+        "formula_mean_raw_character_similarity": 1.0, "numbered_equations_attached": "2/2"
+      }
+    },
+    "attention_pages_1_15": {
+      "status": "partial", "elapsed_seconds": 4.875, "pages": 15, "characters": 38825, "blocks": 683,
+      "tables": 7, "formula_candidates": 19, "cross_page_paragraph_candidates": 5,
+      "numbered_references": 40, "reference_indices": "1-40", "last_reference_parts": 2,
+      "hierarchy_warnings": 0, "validation_errors": 0, "validation_warnings": 0,
+      "result_sha256": "b9062d3ad20d53f9706ba6647f89256ce9a18406c66d0b523b7ccf3412c2e80e"
+    },
+    "bert_pages_1_16": {
+      "status": "partial", "elapsed_seconds": 7.688, "pages": 16, "characters": 63522, "blocks": 641,
+      "reordered_text_blocks": 130, "tables": 8, "formula_candidates": 2, "references": 56,
+      "authors": 4, "hierarchy_warnings": 0, "validation_errors": 0, "validation_warnings": 0,
+      "table_shapes": [[7, 10], [15, 5], [11, 5], [8, 3], [6, 6], [8, 7], [14, 3], [9, 6]],
+      "table_3_missing_value_rows": [{"row": 8, "missing_columns": [2]}],
+      "table_7_feature_based_label": {"deterministic": "ature-based approach (BERT )\\nBASE", "agent_reviewed": "Feature-based approach (BERTBASE)", "automatic_repair": "Rejected because parenthesis position differs; visual correction remains necessary."},
+      "non_table_text_and_bboxes_equal_to_revision9": true,
+      "visual_checks": "Tables 2, 3, 6, 7 and 8 were checked against rendered pages by an independent Agent. Current spans equal that review for all five; matrices equal for Tables 2, 3, 6 and 8, while Table 7 Feature-based text remains for visual correction.",
+      "result_sha256": "5461189cda890833b1c3bfde8994c5d7b52fa2d9a9977e7961799d493d8af9b2",
+      "annotation_status": "No field-by-field human answer key. Shapes, visual spot checks and candidate counts are not whole-document accuracy scores."
+    }
+  },
+  "numeric_grid_guards": {
+    "assignment": "Repeated numeric anchors with support threshold; center-based assignment with two candidate columns.",
+    "missing_values": "Blank cells remain blank and are listed in numeric_row_gaps; later values are not shifted.",
+    "ambiguous_data_assignment": "Reject reconstruction and retain the original matrix.",
+    "unsupported_multi_token_cell": "Reject reconstruction and retain the original matrix.",
+    "source_supported_multi_value": "Retain every token and distinct source position; value_kind=multi_value, never deduplicate.",
+    "header_recovery": "Recover available System/Dev/Test evidence above the crop; missing labels remain absent and fragments retain their text.",
+    "left_edge_repair": "Require a source-proven leading-token suffix and identical remaining characters after whitespace removal; different parentheses or any other content reject automatic repair.",
+    "synthetic_controls": ["seven-column recovery", "4+3 group headers", "independent blank-column rejection", "value beyond an empty column", "duplicate-token rejection", "source-supported multi-value acceptance", "complete and fragmented System headers", "left-edge and multiline-whitespace repairs", "subscript-parenthesis and wrong-parenthesis rejection"]
+  },
+  "agent_trials": {
+    "trial_1": {
+      "elapsed_seconds": 807.02, "status": "partial", "validation_errors": 0, "validation_warnings": 0,
+      "result_sha256": "1f412d5e8dc4b1807c66b435ce115930c4a26c1499bee7fd1e4375799483d2cb",
+      "corrections": "Recovered Table 3 System/Dev/Test row and Table 8 NER span; identified Table 7 omitted header and left-edge truncation. No numeric values changed.",
+      "adverse": "Exceeded the 600-second optional-work cutoff and 660-second validation target; whole-document review remained incomplete."
+    },
+    "final_focused": {
+      "elapsed_seconds": 872.177, "first_validation_seconds": 693.974, "final_validation_seconds": 872.177,
+      "status": "partial", "validation_errors": 0, "validation_warnings": 0,
+      "result_sha256": "6c37cb85d194b1cc5cbe61615faf51f3208317f7e0c024b30d9621898d0ceee6",
+      "corrections": "Restored multiline Feature-based approach (BERTBASE) and established semantic header_rows after visual review.",
+      "current_equivalence": "Current deterministic matrices equal this Agent result for Tables 2, 3, 6 and 8, and spans equal for all five target tables. Table 7 Feature-based text still requires visual correction; deterministic header_rows remains null.",
+      "adverse": "Exceeded the internal deadlines; optional whole-document review remained incomplete."
+    },
+    "timing_basis": "Wall-clock values reported by independent subagents, not platform Harness timings and not variance estimates.",
+    "long_document_policy": "More than 12 selected pages: optional work stops at 480 seconds and validation is due by 600 seconds. Compliance with this revised policy has not been remeasured."
+  },
+  "packaged_reports": {
+    "benchmark/self_test_results.json": {"passed_groups": 18, "failed_groups": 0, "sha256": "1d9c314fd1c3851ad60cf6700dbdacfc0eee8e8e85057fdd1144173c65fcdd0e"},
+    "benchmark/metrics_revision10.json": {"bytes": 23344, "sha256": "86366f42eda9ba6e9665e7bd442e78d4bfaa7318f7ddc9f4e82988627b5e31a0"}
+  },
+  "historical_boundary": "revision9_provenance.json and its Agent runs belong to Attempt 155527. They are not revision10 Agent evidence.",
+  "unmeasured": ["Revision10 platform score and per-dimension scores", "Chinese and non-CS real papers", "Real scanned documents", "Agent compliance with the revised 480/600-second long-document policy"]
+}

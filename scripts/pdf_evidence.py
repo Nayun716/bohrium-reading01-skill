@@ -496,6 +496,440 @@ def trim_above_table_prose(table: dict[str, Any]) -> dict[str, Any]:
     return trimmed
 
 
+def prune_empty_table_grid(table: dict[str, Any]) -> dict[str, Any]:
+    """Drop only wholly empty rows/columns and keep all cell indices synchronized."""
+    matrix = table.get("matrix", [])
+    if not matrix or table.get("source_tool") not in {"pymupdf-text-candidate", "pymupdf-text-above-candidate"}:
+        return table
+    keep_rows = [index for index, row in enumerate(matrix) if any(normalized(cell) for cell in row)]
+    width = max((len(row) for row in matrix), default=0)
+    keep_cols = [col for col in range(width)
+                 if any(row_index < len(matrix) and col < len(matrix[row_index]) and normalized(matrix[row_index][col])
+                        for row_index in keep_rows)]
+    if keep_rows == list(range(len(matrix))) and keep_cols == list(range(width)):
+        return table
+    pruned = dict(table)
+    pruned["matrix"] = [[matrix[row][col] if col < len(matrix[row]) else "" for col in keep_cols] for row in keep_rows]
+    pruned["n_rows"] = len(keep_rows); pruned["n_cols"] = len(keep_cols)
+    row_map = {old: new for new, old in enumerate(keep_rows)}
+    col_map = {old: new for new, old in enumerate(keep_cols)}
+    cells = []
+    for cell in table.get("cells", []):
+        if cell.get("row") in row_map and cell.get("col") in col_map:
+            copied = dict(cell)
+            copied["row"] = row_map[cell["row"]]; copied["col"] = col_map[cell["col"]]
+            cells.append(copied)
+    pruned["cells"] = cells
+    pruned["spans"] = []
+    boxes = [cell["bbox"] for cell in cells if cell.get("bbox")]
+    if boxes:
+        pruned["bbox"] = clean_bbox(union_bbox(boxes))
+        pruned["evidence"] = {"page": table["page"], "bbox": pruned["bbox"]}
+    pruned["markdown"] = markdown_table(pruned["matrix"])
+    pruned["html"] = html_table(pruned["matrix"])
+    pruned["note"] = table.get("note", "") + " Removed only wholly empty rows/columns; inferred spans were cleared for visual verification."
+    return pruned
+
+
+def repair_left_clipped_cells(table: dict[str, Any], page: Any) -> dict[str, Any] | None:
+    """Restore a clipped leading token only when the expanded source line proves its suffix relation."""
+    if table.get("caption_relation") != "above":
+        return None
+    work = json.loads(json.dumps(table))
+    changed = False
+    for cell in work.get("cells", []):
+        text = cell.get("text", "")
+        if cell.get("col") != 0 or not cell.get("bbox") or not text:
+            continue
+        x0, y0, x1, y1 = cell["bbox"]
+        words = [word for word in page.get_text("words", clip=[work["bbox"][0] - 15, y0 - 1, x1 - 0.5, y1 + 1])
+                 if y0 - 2 <= (word[1] + word[3]) / 2 <= y1 + 2]
+        words.sort(key=lambda word: word[0])
+        expanded = " ".join(word[4] for word in words)
+        old_parts = re.split(r"\s+", text.strip(), maxsplit=1)
+        new_parts = re.split(r"\s+", expanded.strip(), maxsplit=1)
+        if len(old_parts) != len(new_parts) or len(old_parts) == 0 or len(new_parts) == 0:
+            continue
+        if old_parts[0] == new_parts[0] or len(old_parts[0]) < 2 or not new_parts[0].endswith(old_parts[0]):
+            continue
+        old_rest = re.sub(r"\s+", "", old_parts[1] if len(old_parts) > 1 else "").casefold()
+        new_rest = re.sub(r"\s+", "", new_parts[1] if len(new_parts) > 1 else "").casefold()
+        same_rest = old_rest == new_rest
+        if not 1 <= len(new_parts[0]) - len(old_parts[0]) <= 3 or not same_rest:
+            continue
+        row = cell["row"]
+        cell["text"] = expanded
+        work["matrix"][row][0] = expanded
+        cell["bbox"][0] = min(cell["bbox"][0], words[0][0])
+        work["bbox"][0] = min(work["bbox"][0], words[0][0])
+        changed = True
+    if not changed:
+        return None
+    work["evidence"] = {"page": work["page"], "bbox": clean_bbox(work["bbox"])}
+    work["markdown"] = markdown_table(work["matrix"])
+    work["html"] = html_table(work["matrix"])
+    work["note"] = work.get("note", "") + " Restored left-clipped leading tokens only where expanded source words proved the suffix relation."
+    return work
+
+
+def recover_system_table_header(table: dict[str, Any], page: Any, blocks: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Recover available System/Dev/Test labels, preserving any absent group as blank."""
+    if table.get("caption_relation") != "above" or not table.get("matrix"):
+        return None
+    if any("system" in normalized(cell).casefold() for cell in table["matrix"][0]):
+        return None
+    x0, y0, x1, _ = table["bbox"]
+    words = [word for word in page.get_text("words", clip=[x0 - 15, y0 - 20, x1 + 15, y0 - 1]) if normalized(word[4])]
+    lines = []
+    for word in sorted(words, key=lambda item: (item[1], item[0])):
+        if not lines or abs(word[1] - statistics.median(item[1] for item in lines[-1])) > 2:
+            lines.append([word])
+        else:
+            lines[-1].append(word)
+    allowed = {"system", "dev", "test", "f1"}
+    candidates = []
+    for line in lines:
+        tokens = [normalized(word[4]) for word in line]
+        lowered = [token.casefold() for token in tokens]
+        if all(token in allowed for token in lowered) and {"system", "test"}.issubset(lowered):
+            candidates.append(line)
+    if not candidates:
+        return None
+    header = max(candidates, key=lambda line: statistics.median(word[1] for word in line))
+    header.sort(key=lambda word: word[0])
+    starts = [index for index, word in enumerate(header) if normalized(word[4]).casefold() in {"system", "dev", "test"}]
+    labels = [normalized(header[index][4]).casefold() for index in starts]
+    if labels not in (["system", "dev", "test"], ["system", "test"]):
+        return None
+    groups = [header[start:(starts[position + 1] if position + 1 < len(starts) else len(header))]
+              for position, start in enumerate(starts)]
+    group_centers = [statistics.median((word[0] + word[2]) / 2 for word in group) for group in groups]
+    missing_dev = labels == ["system", "test"]
+    if missing_dev:
+        middle = groups[0][1:]
+        groups[0] = groups[0][:1]
+        groups.insert(1, middle)
+        group_centers = [statistics.median((word[0] + word[2]) / 2 for word in group) if group else 0.0 for group in groups]
+        if not middle:
+            group_centers[1] = (group_centers[0] + group_centers[2]) / 2
+    column_centers = []
+    for col in range(table["n_cols"]):
+        boxes = [cell["bbox"] for cell in table.get("cells", []) if cell.get("col") == col and cell.get("bbox") and not cell.get("covered")]
+        if not boxes:
+            return None
+        column_centers.append(statistics.median((box[0] + box[2]) / 2 for box in boxes))
+    assignments = [min(range(3), key=lambda index: abs(center - group_centers[index])) for center in column_centers]
+    if assignments != sorted(assignments) or set(assignments) != {0, 1, 2}:
+        return None
+    group_columns = [[col for col, assigned in enumerate(assignments) if assigned == group_index]
+                     for group_index in range(3)]
+    if any(not columns for columns in group_columns):
+        return None
+    original_block_map: dict[int, list[str]] = defaultdict(list)
+    for block in blocks:
+        if block.get("original_block_index") is not None:
+            original_block_map[block["original_block_index"]].append(block["block_id"])
+    work = json.loads(json.dumps(table))
+    for cell in work.get("cells", []):
+        cell["row"] += 1
+        for token in cell.get("numeric_tokens", []):
+            if token.get("source_cell"):
+                token["source_cell"]["row"] += 1
+    for span in work.get("spans", []):
+        span["row"] += 1
+    for key in ("numeric_row_gaps", "numeric_token_conflicts", "numeric_multi_value_cells"):
+        for item in work.get(key, []):
+            item["row"] += 1
+            if item.get("source_cell"):
+                item["source_cell"]["row"] += 1
+            for token in item.get("tokens", []):
+                if token.get("source_cell"):
+                    token["source_cell"]["row"] += 1
+    header_values = [""] * work["n_cols"]
+    header_cells = []
+    header_spans = []
+    for group_index, group in enumerate(groups):
+        if not group:
+            continue
+        columns = group_columns[group_index]
+        start, end = columns[0], columns[-1]
+        boxes = [[float(word[0]), float(word[1]), float(word[2]), float(word[3])] for word in group]
+        text = " ".join(word[4] for word in group)
+        source_ids = sorted({block_id for word in group for block_id in original_block_map.get(word[5], [])})
+        header_values[start] = text
+        header_spans.append({"row": 0, "col": start, "rowspan": 1, "colspan": end - start + 1,
+                             "bbox": clean_bbox(union_bbox(boxes)), "text": text, "source_block_ids": source_ids,
+                             "source_tool": "pymupdf-header-recovery"})
+    header_cells = []
+    for col in range(work["n_cols"]):
+        group_index = assignments[col]
+        group = groups[group_index]
+        columns = group_columns[group_index]
+        start, end = columns[0], columns[-1]
+        boxes = [[float(word[0]), float(word[1]), float(word[2]), float(word[3])] for word in group]
+        source_ids = sorted({block_id for word in group for block_id in original_block_map.get(word[5], [])})
+        header_cells.append({"row": 0, "col": col, "bbox": clean_bbox(union_bbox(boxes)) if col == start else None,
+                             "text": header_values[col], "covered": bool(group) and start < col <= end,
+                             "source_block_ids": source_ids if col == start else [], "numeric_tokens": [], "value_kind": "text"})
+    work["matrix"] = [header_values] + work["matrix"]
+    work["cells"] = header_cells + work["cells"]
+    work["spans"] = header_spans + work.get("spans", [])
+    work["n_rows"] += 1
+    work["bbox"] = clean_bbox(union_bbox([work["bbox"]] + [[word[0], word[1], word[2], word[3]] for word in header]))
+    work["evidence"] = {"page": work["page"], "bbox": work["bbox"]}
+    work["markdown"] = markdown_table(work["matrix"])
+    work["html"] = html_table(work["matrix"])
+    work["header_recovery"] = {"source_tool": "pymupdf-header-recovery", "row": 0,
+                               "text": " ".join(word[4] for word in header),
+                               "missing_groups": ["Dev"] if missing_dev else [],
+                               "fragment_groups": [{"index": 1, "text": " ".join(word[4] for word in groups[1])}]
+                                                 if missing_dev and groups[1] else [],
+                               "requires_visual_verification": True}
+    work["note"] = work.get("note", "") + " Recovered available System/Dev/Test labels immediately above the cropped table; absent groups remain blank and spans are geometric candidates."
+    return work
+
+
+def source_supported_multi_value(table: dict[str, Any], row: int, col: int,
+                                 members: list[Any], numeric_assignments: dict[int, Any]) -> dict[str, Any] | None:
+    """Accept multiple values only when one original cell explicitly contains all of them."""
+    numeric_members = [word for word in members if id(word) in numeric_assignments]
+    if len(numeric_members) < 2:
+        return None
+    hits = []
+    for word in numeric_members:
+        center_x, center_y = (word[0] + word[2]) / 2, (word[1] + word[3]) / 2
+        candidates = [cell for cell in table.get("cells", []) if cell.get("row") == row and cell.get("bbox")
+                      and cell["bbox"][0] - 0.5 <= center_x <= cell["bbox"][2] + 0.5
+                      and cell["bbox"][1] - 0.5 <= center_y <= cell["bbox"][3] + 0.5]
+        if len(candidates) != 1:
+            return None
+        hits.append(candidates[0]["col"])
+    if len(set(hits)) != 1:
+        return None
+    boxes = [clean_bbox([word[0], word[1], word[2], word[3]]) for word in numeric_members]
+    if len({tuple(box) for box in boxes}) != len(boxes):
+        return None
+    source_col = hits[0]
+    source_text = table.get("matrix", [])[row][source_col]
+    cursor = 0
+    for word in numeric_members:
+        found = source_text.find(word[4], cursor)
+        if found < 0:
+            return None
+        cursor = found + len(word[4])
+    return {"row": row, "col": col, "source_cell": {"row": row, "col": source_col},
+            "text": source_text, "disposition": "source_supported_multi_value"}
+
+
+def rebuild_numeric_aligned_table(table: dict[str, Any], page: Any, blocks: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Repair clipped columns from repeated numeric word anchors, without filling blank columns."""
+    if table.get("caption_relation") != "above" or table.get("source_tool") != "pymupdf-text-above-candidate":
+        return None
+    matrix = table.get("matrix", [])
+    if len(matrix) < 3 or table.get("n_cols", 0) < 3:
+        return None
+    words = [word for word in page.get_text("words", clip=table["bbox"]) if normalized(word[4])]
+    raw_row_cells: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    for cell in table.get("cells", []):
+        if cell.get("bbox"):
+            raw_row_cells[cell["row"]].append(cell)
+    bounds = {row: (min(cell["bbox"][1] for cell in cells), max(cell["bbox"][3] for cell in cells))
+              for row, cells in raw_row_cells.items()}
+    if len(bounds) != len(matrix):
+        return None
+    numeric_re = re.compile(r"^[+-]?(?:\d[\d.,/]*%?|-)$")
+    numeric = []
+    word_rows = {}
+    for word in words:
+        cy = (word[1] + word[3]) / 2
+        candidates = [row for row, (y0, y1) in bounds.items() if y0 - 3 <= cy <= y1 + 3]
+        if not candidates:
+            continue
+        row = min(candidates, key=lambda item: abs(cy - (bounds[item][0] + bounds[item][1]) / 2))
+        word_rows[id(word)] = row
+        if numeric_re.fullmatch(normalized(word[4])):
+            numeric.append((word, row))
+    data_rows = sorted(row for row in set(row for _, row in numeric)
+                       if sum(item_row == row for _, item_row in numeric) >= 2)
+    if len(data_rows) < 2:
+        return None
+    # Remove a blank data column only when its header is a clipped fragment of a neighbor.
+    header_rows = [row for row in range(len(matrix)) if row not in data_rows]
+    for col in range(table["n_cols"]):
+        if any(normalized(matrix[row][col]) for row in data_rows if row < len(matrix)):
+            continue
+        fragments = [normalized(matrix[row][col]) for row in header_rows]
+        continuation = False
+        for row in header_rows:
+            text = normalized(matrix[row][col])
+            right = normalized(matrix[row][col + 1]) if col + 1 < table["n_cols"] else ""
+            left = normalized(matrix[row][col - 1]) if col else ""
+            if text and ((right and (len(text) <= 4 or len(right) <= 4)) or (left and (len(text) <= 4 or len(left) <= 4))):
+                continuation = True
+        if any(fragments) and not continuation:
+            return None
+    clusters = []
+    for word, row in sorted(numeric, key=lambda item: item[0][2]):
+        right = float(word[2])
+        if clusters and abs(right - statistics.median(item[0][2] for item in clusters[-1])) <= 10:
+            clusters[-1].append((word, row))
+        else:
+            clusters.append([(word, row)])
+    support = [len({row for _, row in cluster}) for cluster in clusters]
+    minimum_support = max(2, math.ceil(max(support, default=0) * 0.5))
+    anchors = [cluster for cluster, count in zip(clusters, support) if count >= minimum_support]
+    anchors.sort(key=lambda cluster: statistics.median(word[2] for word, _ in cluster))
+    if len(anchors) < 2:
+        return None
+    first_numeric_left = statistics.median(word[0] for word, _ in anchors[0])
+    first_numeric_center = statistics.median((word[0] + word[2]) / 2 for word, _ in anchors[0])
+    prefix = any(not numeric_re.fullmatch(normalized(word[4])) and word[2] < first_numeric_left - 2
+                 and word_rows.get(id(word)) in data_rows for word in words)
+    derived_columns = len(anchors) + int(prefix)
+    if derived_columns == table["n_cols"] or derived_columns < 2:
+        return None
+    anchor_centers = [statistics.median((word[0] + word[2]) / 2 for word, _ in cluster) for cluster in anchors]
+    nearest_spacing = min((right - left for left, right in zip(anchor_centers, anchor_centers[1:])), default=20.0)
+    original_block_map: dict[int, list[str]] = defaultdict(list)
+    for block in blocks:
+        if block.get("original_block_index") is not None:
+            original_block_map[block["original_block_index"]].append(block["block_id"])
+    assigned: dict[tuple[int, int], list[Any]] = defaultdict(list)
+    numeric_assignments = {}
+    for word in words:
+        row = word_rows.get(id(word))
+        if row is None:
+            continue
+        text = normalized(word[4])
+        is_numeric = bool(numeric_re.fullmatch(text))
+        if prefix and text == "-" and word[2] < first_numeric_left - 5:
+            col = 0
+        elif is_numeric:
+            center = (word[0] + word[2]) / 2
+            ranked = sorted((abs(center - anchor_center), index) for index, anchor_center in enumerate(anchor_centers))
+            if row in data_rows and len(ranked) > 1 and ranked[1][0] - ranked[0][0] <= max(1.5, nearest_spacing * 0.08):
+                return None
+            numeric_assignments[id(word)] = {"col": ranked[0][1] + int(prefix),
+                                             "column_candidates": [{"col": index + int(prefix), "center_distance": round(distance, 3)}
+                                                                   for distance, index in ranked[:2]]}
+            col = numeric_assignments[id(word)]["col"]
+        elif prefix and (word[2] < first_numeric_left - 2 or (row in data_rows and (word[0] + word[2]) / 2 < first_numeric_center)):
+            col = 0
+        else:
+            center = (word[0] + word[2]) / 2
+            col = min(range(len(anchors)), key=lambda index: abs(center - anchor_centers[index])) + int(prefix)
+        assigned[(row, col)].append(word)
+    header_spans = []
+    if not prefix and data_rows:
+        for row in header_rows:
+            if row != min(header_rows):
+                continue
+            members = [word for word in words if word_rows.get(id(word)) == row]
+            if not members or any(numeric_re.fullmatch(normalized(word[4])) for word in members):
+                continue
+            line_groups: dict[tuple[int, int], list[Any]] = defaultdict(list)
+            for word in members:
+                line_groups[(word[5], word[6])].append(word)
+            groups = sorted(line_groups.values(), key=lambda group: min(word[0] for word in group))
+            if len(groups) != 2:
+                continue
+            boundary = (max(word[2] for word in groups[0]) + min(word[0] for word in groups[1])) / 2
+            left_count = sum(center < boundary for center in anchor_centers)
+            if not 1 <= left_count < derived_columns:
+                continue
+            for col in range(derived_columns):
+                assigned.pop((row, col), None)
+            for start, group in ((0, groups[0]), (left_count, groups[1])):
+                assigned[(row, start)].extend(group)
+                boxes = [[float(word[0]), float(word[1]), float(word[2]), float(word[3])] for word in group]
+                span = left_count if start == 0 else derived_columns - left_count
+                header_spans.append({"row": row, "col": start, "rowspan": 1, "colspan": span,
+                                     "bbox": clean_bbox(union_bbox(boxes)),
+                                     "text": normalized(" ".join(word[4] for word in sorted(group, key=lambda item: item[0]))),
+                                     "source_block_ids": sorted({block_id for word in group for block_id in original_block_map.get(word[5], [])})})
+    if not prefix and len(matrix) >= 3 and header_rows:
+        row = min(header_rows) + 1
+        next_row = row + 1
+        last_col = derived_columns - 1
+        previous_col = last_col - 1
+        terminal = assigned.get((row, last_col), [])
+        if (next_row < len(matrix) and terminal and not assigned.get((row, previous_col), [])
+                and assigned.get((next_row, last_col), []) and assigned.get((next_row, previous_col), [])
+                and sum(bool(assigned.get((row, col), [])) for col in range(derived_columns)) >= 3
+                and not any(numeric_re.fullmatch(normalized(word[4])) for word in terminal)):
+            assigned[(row, previous_col)] = terminal
+            assigned[(row, last_col)] = []
+            boxes = [[float(word[0]), float(word[1]), float(word[2]), float(word[3])] for word in terminal]
+            header_spans.append({"row": row, "col": previous_col, "rowspan": 1, "colspan": 2,
+                                 "bbox": clean_bbox(union_bbox(boxes)),
+                                 "text": normalized(" ".join(word[4] for word in terminal)),
+                                 "source_block_ids": sorted({block_id for word in terminal for block_id in original_block_map.get(word[5], [])})})
+    covered = {(span["row"], col) for span in header_spans
+               for col in range(span["col"] + 1, span["col"] + span["colspan"])}
+    cells = []
+    numeric_conflicts = []
+    multi_value_cells = []
+    output = []
+    for row in range(len(matrix)):
+        values = []
+        for col in range(derived_columns):
+            members = sorted(assigned.get((row, col), []), key=lambda word: (word[1], word[0]))
+            lines = []
+            for word in members:
+                if not lines or abs(word[1] - statistics.median(item[1] for item in lines[-1])) > 2.5:
+                    lines.append([word])
+                else:
+                    lines[-1].append(word)
+            # Never deduplicate numeric tokens: repeated values can be real observations.
+            text = "\n".join(" ".join(word[4] for word in sorted(line, key=lambda item: item[0])) for line in lines)
+            values.append(text)
+            boxes = [[float(word[0]), float(word[1]), float(word[2]), float(word[3])] for word in members]
+            source_ids = sorted({block_id for word in members for block_id in original_block_map.get(word[5], [])})
+            token_candidates = [{"text": word[4], "bbox": clean_bbox([word[0], word[1], word[2], word[3]]),
+                                 "source_block_ids": sorted(original_block_map.get(word[5], [])),
+                                 **numeric_assignments.get(id(word), {})}
+                                for word in members if id(word) in numeric_assignments]
+            support = source_supported_multi_value(table, row, col, members, numeric_assignments) if len(token_candidates) > 1 else None
+            if support:
+                for token in token_candidates:
+                    token["source_cell"] = support["source_cell"]
+                multi_value_cells.append({**support, "source_text": support["text"], "text": text, "tokens": token_candidates})
+            cell_record = {"row": row, "col": col, "bbox": clean_bbox(union_bbox(boxes)) if boxes else None,
+                           "text": text, "covered": (row, col) in covered, "source_block_ids": source_ids,
+                           "numeric_tokens": token_candidates,
+                           "value_kind": "multi_value" if support else ("scalar" if len(token_candidates) == 1 else "text")}
+            if support:
+                cell_record["source_cell"] = support["source_cell"]
+                cell_record["value_status"] = "source_preserved"
+            cells.append(cell_record)
+            if len(token_candidates) > 1 and not support:
+                numeric_conflicts.append({"row": row, "col": col, "covered": (row, col) in covered,
+                                          "tokens": token_candidates, "disposition": "unsupported_multi_token_cell_rejected"})
+        output.append(values)
+    if numeric_conflicts:
+        return None
+    numeric_row_gaps = []
+    expected_numeric_columns = set(range(int(prefix), derived_columns))
+    for row in data_rows:
+        row_cells = [cell for cell in cells if cell["row"] == row]
+        occupied = {cell["col"] for cell in row_cells if cell["numeric_tokens"]}
+        missing = sorted(expected_numeric_columns - occupied)
+        if missing:
+            numeric_row_gaps.append({"row": row, "observed_token_count": sum(len(cell["numeric_tokens"]) for cell in row_cells),
+                                     "occupied_columns": sorted(occupied), "missing_columns": missing,
+                                     "disposition": "blank_cells_retained_center_assignment"})
+    if sum(len(cell["numeric_tokens"]) for cell in cells) != len(numeric_assignments):
+        return None
+    rebuilt = dict(table)
+    rebuilt.update({"n_cols": derived_columns, "matrix": output, "cells": cells, "spans": header_spans,
+                    "numeric_token_conflicts": numeric_conflicts, "numeric_multi_value_cells": multi_value_cells,
+                    "numeric_row_gaps": numeric_row_gaps,
+                    "markdown": markdown_table(output), "html": html_table(output),
+                    "source_tool": "pymupdf-word-numeric-grid",
+                    "note": "Rebuilt from repeated numeric word anchors and center-based assignment; ambiguous or unsupported multi-token cells reject reconstruction. Source-supported multi-value cells retain every token with original positions. Missing-value rows are explicit and group spans require visual verification."})
+    return rebuilt
+
+
 def extract_tables(page: Any, page_number: int, deadline: float | None = None) -> tuple[list[dict[str, Any]], list[str]]:
     warnings: list[str] = []
     strategies = [({"strategy": "lines"}, "pymupdf-lines", None)]
@@ -582,7 +1016,7 @@ def extract_tables(page: Any, page_number: int, deadline: float | None = None) -
                 "source_tool": source, "caption_relation": relation, "caption_text": caption, "evidence": {"page": page_number, "bbox": clean_bbox(table.bbox)},
                 "note": "Markdown uses the first row for presentation only; semantic header rows and spans require verification."
             }
-            tables.append(trim_above_table_prose(record))
+            tables.append(prune_empty_table_grid(trim_above_table_prose(record)))
         except Exception as exc:
             warnings.append(f"Table {index} extraction failed: {type(exc).__name__}: {exc}")
     return tables, warnings
@@ -749,7 +1183,22 @@ def extract_fitz_page(page: Any, page_number: int, deadline: float | None = None
         retained.append(block)
     refined_ids = set()
     for index, table in enumerate(tables):
-        refined = refine_borderless_table(table, retained)
+        repaired = repair_left_clipped_cells(table, page)
+        if repaired:
+            tables[index] = repaired
+            table = repaired
+            table_warnings.append(f"Table {table['table_id']} received a source-proven left-edge token repair; verify the table boundary.")
+        rebuilt = rebuild_numeric_aligned_table(table, page, retained)
+        if rebuilt:
+            tables[index] = rebuilt
+            table = rebuilt
+            table_warnings.append(f"Table {table['table_id']} was rebuilt from repeated numeric word anchors into {rebuilt['n_rows']}x{rebuilt['n_cols']}; verify headers visually.")
+        recovered = recover_system_table_header(table, page, retained)
+        if recovered:
+            tables[index] = recovered
+            table = recovered
+            table_warnings.append(f"Table {table['table_id']} recovered a System/Dev/Test header row above its crop; verify its spans visually.")
+        refined = None if table.get("caption_relation") == "above" else refine_borderless_table(table, retained)
         if refined:
             raw_cells = table.get("n_rows", 0) * table.get("n_cols", 0)
             refined_cells = refined.get("n_rows", 0) * refined.get("n_cols", 0)
