@@ -77,7 +77,14 @@ prepare 首次写入 `notes_run.json`；checkpoint 用单调时钟和解析已�
 
 ## 4. 生成论文卡片和可检索知识点
 
-在完成章节响应后，先运行一次 checkpoint；随后基于原文章节笔记、证据和候选写论文卡片。论文卡片与知识点文件之间也各运行一次 checkpoint，若返回 `merge_now` 则停止新增内容并保存当前最佳字段：
+在完成**全部已选章节响应**后，先运行一次 checkpoint；尚未到 `merge_now` 时，再运行一次 `precheck --stage responses`。该阶段只延后尚未生成的卡片/知识点错误，缺失批次或章节笔记仍是必须修复的当前错误。按 `repair_hints` 修正并复检后，再基于已核验章节、原文证据和候选写论文卡片。不要在每个批次后运行此预检，也不要让它触发重规划。
+
+```bash
+python "$SKILL_DIR/scripts/notes_pipeline.py" precheck \
+  --case "$CASE" --output "$OUTPUT" --work "$WORK" --stage responses
+```
+
+论文卡片与知识点文件之间仍各运行一次 checkpoint，若返回 `merge_now` 则停止新增内容并保存当前最佳字段：
 
 - `WORK/notes/paper_card.json`：`research_question`、`data`、`method`、`findings`、`limitations`、`preconditions` 六字段；结构见 `docs/field-dictionary.md` 与 `references/paper-card-template.json`。
 - `WORK/notes/knowledge_points.json`：`items` 数组；每项含稳定 `id`、原文 `term`、`aliases`、`type`、`definition`、`anchors`。中文译名放 `aliases`，不要替换原文术语。逐一核对 `knowledge_candidates.json`：确认有效的缩写—全称对必须在同一条目内同时保留 `term/aliases`；剔除误检时说明理由，不得仅因候选未核实就忽略整组。
@@ -89,11 +96,11 @@ prepare 首次写入 `notes_run.json`；checkpoint 用单调时钟和解析已�
 
 merge 前再运行 checkpoint；600 秒后不再发起扩展性视觉复核或新的非必要请求，优先保存已核实字段并完成合同收尾。
 
-卡片、知识点和可选冲突文件写完后，运行**一次**只读 `precheck`。它与 merge 使用同一装配和核验函数，但不修改 `result.json` 或 `verification.json`。无错误就直接 merge；有错误时按 `repair_hints` 修正响应或字段文件后再预检。不要在章节批次之间运行它，不要因预检重规划预算、扩展候选或打断章节写作。
+卡片、知识点和可选冲突文件写完后，再运行**一次**只读 `precheck --stage all`。两个阶段共用的装配和核验函数与 merge 相同，但不修改 `result.json` 或 `verification.json`。无错误就直接 merge；有错误时按 `repair_hints` 修正响应或字段文件后再预检。预检只允许出现在“全部章节完成后”和“最终字段完成后”两个边界，不要在章节批次之间运行，不要因预检重规划预算、扩展候选或打断章节写作。
 
 ```bash
 python "$SKILL_DIR/scripts/notes_pipeline.py" precheck \
-  --case "$CASE" --output "$OUTPUT" --work "$WORK"
+  --case "$CASE" --output "$OUTPUT" --work "$WORK" --stage all
 ```
 
 merge 仍是最终权威核验。

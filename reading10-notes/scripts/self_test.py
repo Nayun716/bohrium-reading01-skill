@@ -398,6 +398,22 @@ def main() -> int:
                 else:
                     notes.append({"section_id": "s2", "title": "Results", "title_zh": "结果", "purpose": "", "method": "", "result": "准确率为 92%。", "conclusion": "结果仅适用于合成测试集。", "transition": "", "anchors": [by_block["p1_b004"]]})
             write_json(notes_dir / "responses" / f"{batch_id}.json", {"batch_id": batch_id, "section_notes": notes})
+        response_stage_args = argparse.Namespace(case=str(case_path), output=str(output), work=str(work), stage="responses")
+        early_batch_id = plan["selected_batch_ids"][0]
+        early_response_path = notes_dir / "responses" / f"{early_batch_id}.json"
+        early_good_response = load_json(early_response_path)
+        write_json(early_response_path, {"batch_id": early_batch_id, "section_notes": []})
+        missing_sections = np.precheck(response_stage_args)
+        assert any(error.startswith("Selected source section lacks a section note") for error in missing_sections["errors"])
+        assert all(not error.startswith("Selected source section lacks a section note")
+                   for error in missing_sections["deferred_until_finalization"])
+        write_json(early_response_path, early_good_response)
+        response_only = np.precheck(response_stage_args)
+        assert response_only["stage"] == "responses" and response_only["valid"]
+        assert response_only["deferred_until_finalization"]
+        assert all(error.startswith(("paper_card.", "knowledge_points"))
+                   for error in response_only["deferred_until_finalization"])
+        assert response_only["final_outputs_unchanged"] and (notes_dir / "precheck_responses.json").is_file()
         write_json(notes_dir / "paper_card.json", synthetic_card(anchors))
         write_json(notes_dir / "knowledge_points.json", {"items": [{"id": "kp001", "term": "Graph Network", "aliases": ["GN", "图网络"], "type": "method", "definition": "用于合成评估的图网络。", "anchors": [by_block["p1_b002"]]}]})
         merged = np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))

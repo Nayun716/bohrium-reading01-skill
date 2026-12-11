@@ -1,0 +1,57 @@
+{
+  "schema_version": "r11-finalization-ablation/v1",
+  "development_only": true,
+  "paper_id": "P2",
+  "same_parser": true,
+  "same_section_responses": true,
+  "source_run_modified": false,
+  "split_condition": {
+    "active_finalization_s": 399.671,
+    "all_initial_errors": 1,
+    "all_final_errors": 0,
+    "paper_card_item_counts": {
+      "research_question": 1,
+      "data": 2,
+      "method": 2,
+      "findings": 4,
+      "limitations": 3,
+      "preconditions": 4
+    },
+    "knowledge_points": 6
+  },
+  "combined_condition": {
+    "active_finalization_s": 559.98,
+    "all_initial_errors": 4,
+    "all_final_errors": 0,
+    "verification_errors": 0,
+    "contract_errors": 0,
+    "anchors": {
+      "resolved": 69,
+      "total": 69,
+      "rate": 1.0
+    },
+    "numeric_claims_L1": "8/8",
+    "numeric_tokens": {
+      "checked": 18,
+      "ungrounded": 0,
+      "chinese_numeral_tokens": 0,
+      "note": "Checks note-side numeric/citation/formula tokens against L1 quotes; it is not a semantic accuracy score."
+    },
+    "paper_card_item_counts": {
+      "research_question": 1,
+      "data": 3,
+      "method": 4,
+      "findings": 7,
+      "limitations": 4,
+      "preconditions": 9
+    },
+    "knowledge_points": 12,
+    "status": "partial",
+    "model_calls": null
+  },
+  "delta_combined_minus_split_s": 160.309,
+  "combined_slower_percent": 40.11,
+  "adopted": false,
+  "interpretation": "The combined condition was slower and had more initial errors in this same-response trial. Larger item counts are not a validated quality advantage. R11 retains split card/knowledge finalization; no full-run timing is inferred from this ablation.",
+  "evidence": "runs/R11_P2_combined_trial/finalization_report.md"
+}

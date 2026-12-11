@@ -1133,9 +1133,10 @@ def repair_hints(errors: list[str], anchors: list[dict[str, Any]]) -> list[dict[
 
 
 def precheck(args: argparse.Namespace) -> dict[str, Any]:
-    """Run merge-identical verification once before merge without changing final outputs."""
+    """Verify at the section/finalization boundary without changing final outputs."""
     output = Path(args.output); notes_work = Path(args.work) / "notes"
     case = load_json(args.case)
+    stage = getattr(args, "stage", "all")
     final_paths = [output / "result.json", output / "verification.json"]
     before = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
               for path in final_paths}
@@ -1143,12 +1144,27 @@ def precheck(args: argparse.Namespace) -> dict[str, Any]:
     verification, _ = verify_loaded(state["result"], state["anchors"], state["plan"], state["responses"])
     after = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
              for path in final_paths}
-    errors = verification["errors"]
-    report = {"schema_version": "notes-precheck/v1", "valid": not errors,
+    errors = list(verification["errors"])
+    deferred = []
+    if stage == "responses":
+        active = []
+        for error in errors:
+            # This stage runs only after every selected section batch. Missing responses
+            # and section notes remain active errors; only unwritten finalization fields defer.
+            if error.startswith(("paper_card.", "knowledge_points")):
+                deferred.append(error)
+            else:
+                active.append(error)
+        errors = active
+    report = {"schema_version": "notes-precheck/v2", "stage": stage, "valid": not errors,
               "error_count": len(errors), "errors": errors,
+              "deferred_until_finalization": deferred,
+              "deferred_note": ("Only paper-card/knowledge errors are deferred at stage=responses. Missing selected responses "
+                                "or section notes remain active because this stage runs after all selected batches."),
               "repair_hints": repair_hints(errors, state["anchors"]),
               "read_only": "result.json is read as parser state; neither result.json nor verification.json is modified. Merge remains authoritative.",
               "final_outputs_unchanged": before == after}
+    write_json(notes_work / f"precheck_{stage}.json", report)
     write_json(notes_work / "precheck_report.json", report)
     return report
 
@@ -1197,11 +1213,17 @@ def main() -> int:
     checkpoint_parser.add_argument("--elapsed-s", type=float, help="Legacy fallback only; notes_run.json takes precedence.")
     checkpoint_parser.add_argument("--output", default="/app/output")
     checkpoint_parser.add_argument("--work", default="/app/work")
-    for command in ("merge", "verify", "precheck"):
+    for command in ("merge", "verify"):
         sub = subparsers.add_parser(command)
         sub.add_argument("--case", default="/input/case.json")
         sub.add_argument("--output", default="/app/output")
         sub.add_argument("--work", default="/app/work")
+    precheck_parser = subparsers.add_parser("precheck")
+    precheck_parser.add_argument("--case", default="/input/case.json")
+    precheck_parser.add_argument("--output", default="/app/output")
+    precheck_parser.add_argument("--work", default="/app/work")
+    precheck_parser.add_argument("--stage", choices=("responses", "all"), default="all",
+                                 help="responses: run once after all selected section batches; defer only card/knowledge errors.")
     args = parser.parse_args()
     if args.command == "prepare":
         report = prepare(args)

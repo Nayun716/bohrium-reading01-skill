@@ -16,10 +16,12 @@
 ```bash
 python scripts/pdf_evidence.py --case /input/case.json --task /input/task.md --input-root /input --output /app/output --work /app/work --budget-seconds 300
 python scripts/notes_pipeline.py prepare --case /input/case.json --task /input/task.md --output /app/output --work /app/work --budget-seconds 660 --max-batches 30 --elapsed-before-notes-s <实际解析秒数>
-# Agent 读取 work/notes/batches，按 section_ids_to_write 写 responses，再写 paper_card.json、knowledge_points.json
+# Agent 读取 work/notes/batches，按 section_ids_to_write 写 responses
 python scripts/notes_pipeline.py checkpoint --output /app/output --work /app/work
-# 字段写完后只做收尾预检；不要在章节批次之间运行
-python scripts/notes_pipeline.py precheck --case /input/case.json --output /app/output --work /app/work
+# 全部章节完成后只做一次 responses 预检，再写 paper_card.json、knowledge_points.json
+python scripts/notes_pipeline.py precheck --case /input/case.json --output /app/output --work /app/work --stage responses
+# 最终字段完成后再做一次 all 预检；不要在章节批次之间运行
+python scripts/notes_pipeline.py precheck --case /input/case.json --output /app/output --work /app/work --stage all
 python scripts/notes_pipeline.py merge --case /input/case.json --output /app/output --work /app/work
 python scripts/notes_pipeline.py verify --case /input/case.json --output /app/output --work /app/work
 python scripts/validate_result.py --case /input/case.json --result /app/output/result.json
