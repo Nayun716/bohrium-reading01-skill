@@ -94,6 +94,51 @@ def make_scan(path: Path, mixed: bool = False) -> None:
     doc.save(path); doc.close()
 
 
+def make_structure(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    writer = fitz.open()
+    first = writer.new_page(width=600, height=800)
+    first.insert_text((50, 50), "Synthetic hierarchy and continuation", fontsize=16)
+    for y, heading in ((100, "1 Introduction"), (140, "1.1 Data"), (210, "1.1.1 Sampling"),
+                       (280, "1.2 Analysis"), (350, "2 Results")):
+        first.insert_text((50, y), heading, fontsize=12, fontname="helv")
+    first.insert_text((50, 175), "Data body.", fontsize=10)
+    first.insert_text((50, 245), "Sampling body.", fontsize=10)
+    first.insert_text((50, 315), "Analysis body.", fontsize=10)
+    first.insert_text((50, 400), "Left result complete.", fontsize=10)
+    first.insert_text((325, 400), "This sentence continues", fontsize=10)
+    second = writer.new_page(width=600, height=800)
+    second.insert_text((50, 60), "on the next page.", fontsize=10)
+    second.insert_text((50, 120), "References", fontsize=12)
+    second.insert_text((50, 160), "[7] A. Author, Paper title", fontsize=9)
+    second.insert_text((50, 185), "Journal 42 (2024).", fontsize=9)
+    second.insert_text((50, 220), "[8] B. Author, Another paper", fontsize=9)
+    second.insert_text((50, 260), "Appendix Details", fontsize=12, fontname="hebo")
+    second.insert_text((50, 290), "Synthetic thanks.", fontsize=10)
+    writer.save(path); writer.close()
+
+
+def make_continued_table(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    writer = fitz.open()
+    for number, rows in ((1, (("Sample", "Value"), ("A", "1"))),
+                         (2, (("Sample", "Value"), ("B", "2")))):
+        page = writer.new_page(width=400, height=800)
+        if number == 1:
+            page.insert_text((50, 45), "Synthetic continued table", fontsize=15)
+        xs = [50, 150, 250]
+        start = 500 if number == 1 else 80
+        ys = [start, start + 40, start + 80]
+        for x in xs:
+            page.draw_line((x, ys[0]), (x, ys[-1]))
+        for y in ys:
+            page.draw_line((xs[0], y), (xs[-1], y))
+        for row_index, row in enumerate(rows):
+            for column, value in enumerate(row):
+                page.insert_text((xs[column] + 8, ys[row_index] + 25), value, fontsize=10)
+    writer.save(path); writer.close()
+
+
 def run_parser(root: Path, name: str, case: dict, extra: list[str] | None = None) -> dict:
     input_dir = root / (name + "_input"); output = root / (name + "_output")
     input_dir.mkdir(parents=True, exist_ok=True)
@@ -149,6 +194,135 @@ def main() -> int:
         bad_nested = initial_result(nested); bad_nested.update(status="success", payload={"count": "one"}, sources=[{"page": 1}])
         errors, _ = validate_result(nested, bad_nested); assert any("payload.count" in error for error in errors), errors
 
+    @register("schema_wrappers_and_partial_type_safety")
+    def test_schema_wrappers(root: Path) -> None:
+        root_ref = {
+            "case_id": "root-ref",
+            "output_contract": {
+                "$ref": "#/$defs/root",
+                "$defs": {
+                    "root": {"type": "object", "properties": {
+                        "title": {"type": "string"}, "authors": {"$ref": "#/$defs/names"}},
+                        "required": ["answer"]},
+                    "names": {"type": "array", "items": {"type": "string"}},
+                },
+            },
+        }
+        initialized = initial_result(root_ref)
+        assert initialized["title"] == "" and initialized["authors"] == [] and "answer" in initialized
+        allof = {"output_contract": {"type": "object", "allOf": [
+            {"properties": {"title": {"type": "string"}}},
+            {"properties": {"authors": {"type": "array"}}, "required": ["answer"]}]}}
+        assert set(("title", "authors", "answer")) <= set(initial_result(allof))
+        annotated = {"output_contract": {"$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object", "x-owner": "review", "properties": {"title": {"type": "string"}}}}
+        assert set(pe.contract_specs(annotated)) == {"title"}
+        direct = {"output_contract": {"properties": {"type": "string"}}}
+        assert set(pe.contract_specs(direct)) == {"properties"}
+        partial = initial_result({"case_id": "typed-partial", "output_contract": {"title": {"type": "string"}}})
+        partial["title"] = []
+        errors, _ = validate_result({"case_id": "typed-partial", "output_contract": {"title": {"type": "string"}}}, partial)
+        assert any("title" in error for error in errors), errors
+        malformed = initial_result({"case_id": "records", "output_contract": {}})
+        malformed.update(sources=[{"page": []}], uncertainty=["bad"], change_records=[{"step": "x", "detail": "y"}])
+        errors, _ = validate_result({"case_id": "records", "output_contract": {}}, malformed)
+        assert any("sources[0].page" in error for error in errors)
+        assert any("uncertainty[0]" in error for error in errors)
+        assert any("change_records[0].time" in error for error in errors)
+        valid_path = initial_result({"case_id": "path", "output_contract": {}})
+        valid_path["sources"] = [{"source_path": "paper.pdf", "page": 1}]
+        errors, _ = validate_result({"case_id": "path", "output_contract": {}}, valid_path)
+        assert not errors, errors
+
+    @register("section_tree_cross_page_paragraph_and_references")
+    def test_structure(root: Path) -> None:
+        source = root / "structure_input" / "structure.pdf"
+        make_structure(source)
+        contract = {"type": "object", "properties": {"sectionTree": {"type": "array"},
+                    "references": {"type": "array"}, "continuations": {"type": "array"}}}
+        result = run_parser(root, "structure", {"case_id": "structure", "pdf_path": "structure.pdf", "output_contract": contract})
+        doc = document(result)
+        sections = {item["number"]: item for item in doc["sections"] if item.get("number")}
+        assert sections["1.1"]["parent_section_id"] == sections["1"]["section_id"]
+        assert sections["1.1.1"]["parent_section_id"] == sections["1.1"]["section_id"]
+        assert sections["1.2"]["parent_section_id"] == sections["1"]["section_id"]
+        assert result["sectionTree"] and result["sectionTree"] != doc["sections"]
+        continuation = next(item for item in doc["continuations"] if item["from_page"] == 1 and item["to_page"] == 2)
+        assert continuation["from_column_path"] != continuation["to_column_path"]
+        assert len(doc["references"]) == 2 and len(doc["references"][0]["parts"]) == 2
+        assert "Journal 42" in doc["references"][0]["text"] and "Synthetic thanks" not in doc["references"][-1]["text"]
+        ref_sources = [item for item in result["sources"] if item.get("claim") == "references"]
+        assert len(ref_sources) == 3 and len({item["block_id"] for item in ref_sources}) == 3
+        reader = fitz.open(source)
+        try:
+            later = pe.classify_document([pe.extract_fitz_page(reader[1], 2)])
+        finally:
+            reader.close()
+        assert later["title"] is None
+        missing_parent = {"page": 1, "width": 600, "height": 800, "source_tool": "synthetic", "ordered_block_ids": ["h"], "tables": [], "blocks": [
+            {"kind": pe.TEXT, "page": 1, "block_id": "h", "bbox": [50, 50, 250, 65], "text": "3.2.1 Orphan",
+             "lines": ["3.2.1 Orphan"], "font_size": 12, "bold_ratio": 1, "orientation": "horizontal", "source_tool": "synthetic"}]}
+        orphan = pe.classify_document([missing_parent])
+        assert orphan["sections"][0]["parent_section_id"] is None and orphan["hierarchy_warnings"]
+        numeric_page = {"page": 1, "width": 600, "height": 800, "source_tool": "synthetic", "ordered_block_ids": ["n"], "tables": [], "blocks": [
+            {"kind": pe.TEXT, "page": 1, "block_id": "n", "bbox": [50, 50, 350, 65], "text": "81.2 87.9 82.3 88.5",
+             "lines": ["81.2 87.9 82.3 88.5"], "font_size": 10, "bold_ratio": 0, "orientation": "horizontal", "source_tool": "synthetic"}]}
+        assert pe.classify_document([numeric_page])["sections"] == []
+        hanging_blocks = [
+            {"kind": pe.TEXT, "page": 1, "block_id": "refh", "bbox": [50, 30, 150, 45], "text": "References", "lines": ["References"], "font_size": 12, "bold_ratio": 1, "orientation": "horizontal", "source_tool": "synthetic"},
+            {"kind": pe.TEXT, "page": 1, "block_id": "r1", "bbox": [50, 60, 250, 72], "text": "A. Author and B. Author.", "lines": ["A. Author and B. Author."], "font_size": 9, "bold_ratio": 0, "orientation": "horizontal", "source_tool": "synthetic", "column_path": "1"},
+            {"kind": pe.TEXT, "page": 1, "block_id": "r1c", "bbox": [62, 76, 250, 88], "text": "2018. A paper title.", "lines": ["2018. A paper title."], "font_size": 9, "bold_ratio": 0, "orientation": "horizontal", "source_tool": "synthetic", "column_path": "1"},
+            {"kind": pe.TEXT, "page": 1, "block_id": "r2", "bbox": [50, 100, 250, 112], "text": "C. Author.", "lines": ["C. Author."], "font_size": 9, "bold_ratio": 0, "orientation": "horizontal", "source_tool": "synthetic", "column_path": "1"},
+            {"kind": pe.TEXT, "page": 1, "block_id": "r2c", "bbox": [62, 116, 250, 128], "text": "2020. Another paper.", "lines": ["2020. Another paper."], "font_size": 9, "bold_ratio": 0, "orientation": "horizontal", "source_tool": "synthetic", "column_path": "1"},
+        ]
+        hanging_page = {"page": 1, "width": 600, "height": 800, "source_tool": "synthetic", "ordered_block_ids": [b["block_id"] for b in hanging_blocks], "tables": [], "blocks": hanging_blocks}
+        hanging = pe.classify_document([hanging_page])
+        assert len(hanging["references"]) == 2 and all(item["index"] is None for item in hanging["references"]), hanging["references"]
+        assert all(len(item["parts"]) == 2 for item in hanging["references"])
+        permission_page = {"page": 1, "width": 600, "height": 800, "blocks": [
+            {"kind": pe.TEXT, "block_id": "permission", "text": "Provided proper attribution is provided, Example hereby grants permission to reproduce the figures for scholarly", "bbox": [80, 30, 520, 50]},
+            {"kind": pe.TEXT, "block_id": "permission_cont", "text": "works.", "bbox": [280, 55, 320, 65]},
+            {"kind": pe.TEXT, "block_id": "actual_title", "text": "Actual Paper Title", "bbox": [180, 100, 420, 120]}]}
+        pe.mark_running_matter([permission_page])
+        assert [b["kind"] for b in permission_page["blocks"]] == ["header", "header", pe.TEXT]
+
+    @register("formula_subscript_geometry")
+    def test_script_geometry(root: Path) -> None:
+        path = root / "scripts.pdf"
+        writer = fitz.open(); page = writer.new_page(width=500, height=200)
+        page.insert_htmlbox(fitz.Rect(50, 50, 450, 150), "H<sub>2</sub>O and x<sup>2</sup>",
+                            css="* {font-family: sans-serif; font-size:14px;}")
+        writer.save(path); writer.close()
+        reader = fitz.open(path)
+        try:
+            extracted = pe.extract_fitz_page(reader[0], 1)
+        finally:
+            reader.close()
+        spans = [span for block in extracted["blocks"] if block["kind"] == pe.TEXT for span in block["spans"]]
+        assert any(span["text"] == "2" and span["script"] == "subscript" for span in spans), spans
+        assert any(span["text"] == "2" and span["script"] == "superscript" for span in spans), spans
+        assert any(span["text"].startswith("H") and span["script"] == "baseline" for span in spans)
+
+    @register("cross_page_table_group_and_negative_control")
+    def test_table_group(root: Path) -> None:
+        make_continued_table(root / "table_group_input" / "continued.pdf")
+        result = run_parser(root, "table_group", {"case_id": "table-group", "pdf_path": "continued.pdf", "output_contract": {"tableGroups": {"type": "array"}}})
+        doc = document(result)
+        assert len(doc["tables"]) == 2 and len(doc["table_groups"]) == 1
+        group = doc["table_groups"][0]
+        assert group["matrix"] == [["Sample", "Value"], ["A", "1"], ["B", "2"]]
+        assert doc["tables"][1]["continuation_of"] == doc["tables"][0]["table_id"]
+        assert group["header_rows_removed_from_continuations"] == 1 and result["tableGroups"]
+        separate = json.loads(json.dumps(doc))
+        separate["table_groups"] = []
+        for table in separate["tables"]:
+            table.pop("logical_table_id", None); table.pop("continuation_of", None); table.pop("repeated_header_rows", None)
+        second = next(page for page in separate["pages"] if page["page"] == 2)
+        second["blocks"].append({"kind": pe.TEXT, "page": 2, "block_id": "new_caption", "bbox": [50, 60, 180, 75],
+                                 "text": "Table 2 Separate", "source_tool": "synthetic"})
+        pe.link_cross_page_tables(separate)
+        assert separate["table_groups"] == []
+
     @register("two_column_running_matter_and_table")
     def test_layout(root: Path) -> None:
         make_basic(root / "layout_input" / "synthetic.pdf")
@@ -164,6 +338,9 @@ def main() -> int:
         assert [author["name"] for author in doc["authors"]] == ["Alice Example"]
         roles = pe.author_role_parts({"lines": ["Google Brain", "avaswani@google.com"]})
         assert roles["name"] is None and roles["affiliations"] == ["Google Brain"] and roles["emails"] == ["avaswani@google.com"]
+        grouped = pe.author_role_parts({"lines": ["Google AI Language", "{alice,bob}@example.com"]})
+        assert grouped["name"] is None and grouped["affiliations"] == ["Google AI Language"]
+        assert grouped["emails"] == ["{alice,bob}@example.com"]
         assert len(doc["footnotes"]) == 1 and "Synthetic author note" in doc["footnotes"][0]["text"]
         assert "Equal contribution" not in doc["abstract"] and "Conference Proceedings" not in doc["abstract"]
         assert (root / "layout_output" / "document_synthetic.review.json").is_file()
@@ -220,6 +397,8 @@ def main() -> int:
         result = run_parser(root, "multi", {"case_id": "multi", "pdf_paths": ["one/paper.pdf", "two/paper.pdf"], "output_contract": {"answer": {"type": "string"}}})
         artifacts = [item["artifact"] for item in result["sources"]]
         assert len(set(artifacts)) == 2 and len(result["document"]["documents"]) == 2
+        author_sources = [item for item in result["sources"] if item.get("claim") == "authors"]
+        assert len(author_sources) == 2 and len({item["artifact"] for item in author_sources}) == 2
 
     @register("encrypted_pdf_refusal")
     def test_encrypted(root: Path) -> None:
@@ -254,11 +433,12 @@ def main() -> int:
             except ValueError:
                 pass
         make_basic(root / "pages_input" / "synthetic.pdf")
-        contract = {"type": "object", "$defs": {"titleText": {"type": "string"}}, "properties": {"title": {"$ref": "#/$defs/titleText"}, "abstract": {"type": "string"}, "tables": {"type": "array"}, "authors": {"type": "array", "items": {"type": "string"}}}}
+        contract = {"type": "object", "$defs": {"titleText": {"type": "string"}, "names": {"type": "array", "items": {"type": "string"}}}, "properties": {"title": {"$ref": "#/$defs/titleText"}, "abstract": {"type": "string"}, "tables": {"type": "array"}, "authors": {"$ref": "#/$defs/names"}, "pages": {"type": ["array", "null"]}}}
         result = run_parser(root, "pages", {"case_id": "pages", "pdf_path": "synthetic.pdf", "output_contract": contract}, ["--pages", "1"])
         assert result["document"]["source_page_count"] == 2 and result["document"]["selected_pages"] == [1]
         assert result["title"] == "A Synthetic Two Column Study" and result["abstract"]
         assert result["authors"] and all(isinstance(author, str) for author in result["authors"])
+        assert isinstance(result["pages"], list) and result["pages"][0]["page"] == 1
         assert result["tables"] == [] and result["field_notes"]["tables"]
         result["status"] = "success"
         case = {"case_id": "pages", "output_contract": contract}
@@ -276,6 +456,16 @@ def main() -> int:
 
     @register("cross_column_and_formula_guards")
     def test_geometry_guards(root: Path) -> None:
+        assert pe.is_table_caption_text("Table 2: SQuAD results.")
+        assert not pe.is_table_caption_text("Table 2 shows top leaderboard entries.")
+        prefixed = {"caption_relation": "above", "page": 1, "matrix": [
+            ["this is a long prose row with many words that must not be interpreted as a scientific table before the actual numeric results"] * 3,
+            ["another long prose row contains enough words to establish that it is ordinary paragraph content before the actual numeric results"] * 3,
+            ["a third long prose row confirms that the candidate includes a paragraph prefix rather than a table header"] * 3,
+            ["System", "Dev", "Test"], ["Model A", "81.2", "82.0"], ["Model B", "83.4", "84.1"]],
+            "cells": [], "bbox": [0, 0, 100, 100], "note": ""}
+        trimmed = pe.trim_above_table_prose(prefixed)
+        assert trimmed["n_rows"] == 3 and trimmed["matrix"][0] == ["System", "Dev", "Test"]
         path = root / "geometry.pdf"
         writer = fitz.open()
         for left_boundary in (False, True):
@@ -299,6 +489,10 @@ def main() -> int:
         expression = {"text": "x = 1", "page": 1, "bbox": [50, 100, 100, 110], "number": None, "block_id": "left", "note": ""}
         opposite_number = {"text": "(9)", "page": 1, "bbox": [500, 100, 520, 110], "number": "(9)", "block_id": "right", "note": ""}
         assert pe.consolidate_formula_numbers([expression, opposite_number]) == [expression, opposite_number]
+        prose = {"text": "We used a beam size of 21 and alpha = 0.3 for both WSJ only and the semi-supervised setting with input length + 300.",
+                 "lines": ["two line synthetic parameter prose", "with operators but no mathematical font"], "page": 1, "block_id": "prose",
+                 "bbox": [50, 100, 300, 125], "fonts": ["Times"], "spans": [], "source_tool": "synthetic"}
+        assert pe.formula_record(prose) is None
 
     @register("benchmark_metric_guards")
     def test_metric_guards(root: Path) -> None:

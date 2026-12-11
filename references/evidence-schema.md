@@ -20,7 +20,7 @@ The actual `output_contract` in `case.json` always takes precedence. The fields 
 }
 ```
 
-All original contract fields appear alongside these keys. Use `partial` when deterministic extraction exists but requested fields or flagged evidence remain unresolved. Use `cannot_determine` when available material cannot support the requested result; use `refused` for a concrete barrier such as missing encryption credentials. A legitimate empty category needs a specific `field_notes` entry; an unexplained empty field cannot be marked successful. Explicitly named parsing fields may be auto-filled for review, but answers, translations, and scientific conclusions are never auto-filled.
+All original contract fields appear alongside these keys. Local `$ref` and deterministic `allOf` wrappers are resolved for field discovery and initialization; validation still uses the original contract and checks present non-null values even under `partial`. Use `partial` when deterministic extraction exists but requested fields or flagged evidence remain unresolved. Use `cannot_determine` when available material cannot support the requested result; use `refused` for a concrete barrier such as missing encryption credentials. A legitimate empty category needs a specific `field_notes` entry; an unexplained empty field cannot be marked successful. Explicitly named parsing fields may be auto-filled for review, but answers, translations, and scientific conclusions are never auto-filled.
 
 ## Block evidence
 
@@ -56,13 +56,21 @@ A claim-level source should be narrower than a whole page whenever possible:
 
 For a table cell, add `table_id`, `row`, and `col`; for a figure or formula, add the corresponding element identifier. If extraction methods disagree, add both readings to `conflicts` with their locations and do not choose without evidence.
 
+## Document structure and continuation
+
+`title_block_ids` lists every adjacent block contributing to a multi-line title; each receives its own claim source. Flat `sections` retain `section_id`, `number`, `parent_section_id`, `children`, page and source block. Nested `section_tree` contains only detected nodes with exact numeric parents; `hierarchy_warnings` records an absent parent without inventing one.
+
+References contain `block_ids` and `parts`. Every part has its own `page`, `block_id`, `bbox`, `text`, and `source_tool`; `continued` and `assembly_note` describe deterministic assembly. Numbered entries use explicit markers of one to three digits. Unnumbered author-year entries use per-column hanging indentation, so a four-digit year at the start of a continuation is not an index.
+
+`continuations` are cross-page paragraph candidates in document reading order, with `relation: candidate_only`; they are not auto-merged. Right-column to next-left-column transitions are permitted. Captions, formulas, and references cannot serve as body continuation endpoints.
+
 ## Tables
 
-Each table contains `table_id`, `page`, `bbox`, `n_rows`, `n_cols`, `header_rows`, `matrix`, `cells`, `spans`, `markdown`, `html`, and `source_tool`. Matrix row and column indices are zero-based in `cells`. A cell with `covered: true` belongs to a detected merged region. Center-clustered borderless cells additionally carry `source_block_ids`; their table bbox covers all contributing source blocks. Span records inferred from a cell bbox covering global grid intervals carry a verification note. `header_rows: null` means the semantic header depth was not established. Markdown's mandatory first-row header is presentational only.
+Each table contains `table_id`, `page`, `bbox`, `n_rows`, `n_cols`, `header_rows`, `matrix`, `cells`, `spans`, `markdown`, `html`, and `source_tool`. Text-alignment candidates also retain `caption_relation` (`above` or `below`) and `caption_text`. This field records the table's position relative to the caption: `below` means the caption precedes the table. Matrix row and column indices are zero-based in `cells`. A cell with `covered: true` belongs to a detected merged region. Center-clustered borderless cells additionally carry `source_block_ids`; their table bbox covers all contributing source blocks. Span records inferred from a cell bbox covering global grid intervals carry a verification note. Rejected candidates restore original text blocks and emit a reason in the review packet. `table_groups` contains conservative cross-page groups with member table IDs and a derived matrix; the original per-page tables are unchanged. `header_rows: null` means the semantic header depth was not established. Markdown's mandatory first-row header is presentational only.
 
 ## Formulas
 
-Formula candidates contain `formula_id`, optional `number` and `number_block_id`, `page`, `block_id`, `bbox`, raw `text`, `spans`, `source_tool`, and `latex`. A `formula_number` block remains separately indexed with `attached_to` but does not act as a separate column during ordering. Same-baseline display clusters retain every source ID in `fragment_block_ids`; text is concatenated without adding characters. Span `script` records an available superscript flag; ordinary baseline spans are marked `baseline`. Multi-line displays may additionally use `display_group_id`, `display_group_block_ids`, and `fragment_index` after visual review. `latex: null` is intentional unless a reliable conversion has been independently verified and is not itself an unresolved error for a raw-formula contract.
+Formula candidates contain `formula_id`, optional `number` and `number_block_id`, `page`, `block_id`, `bbox`, raw `text`, `spans`, `source_tool`, and `latex`. A `formula_number` block remains separately indexed with `attached_to` but does not act as a separate column during ordering. Same-baseline display clusters retain every source ID in `fragment_block_ids`; text is concatenated without adding characters. Span `script` is `superscript`, `subscript`, `baseline`, or `unknown`, using font flags and baseline geometry; `baseline_offset` is retained when available. Multi-line displays may additionally use `display_group_id`, `display_group_block_ids`, and `fragment_index` after visual review. `latex: null` is intentional unless a reliable conversion has been independently verified and is not itself an unresolved error for a raw-formula contract.
 
 ## Review packet
 

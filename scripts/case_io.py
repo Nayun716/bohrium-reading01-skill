@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -67,6 +68,61 @@ def contract_document(case: dict[str, Any]) -> Any:
     return contract
 
 
+def effective_field_schema(spec: Any, root_spec: Any = None) -> dict[str, Any]:
+    """Resolve local references and deterministic allOf branches for field handling.
+
+    Validation still uses the original schema. This helper only provides a safe
+    shape for placeholders and conservative parser mappings; ambiguous union
+    branches are not treated as universally required output fields.
+    """
+    if not isinstance(spec, dict):
+        return {}
+    root = root_spec if isinstance(root_spec, dict) else spec
+    seen: set[str] = set()
+    def resolve(value: Any) -> dict[str, Any]:
+        if not isinstance(value, dict):
+            return {}
+        reference = value.get("$ref")
+        if isinstance(reference, str) and reference.startswith("#/") and reference not in seen:
+            target: Any = root
+            try:
+                for token in reference[2:].split("/"):
+                    target = target[token.replace("~1", "/").replace("~0", "~")]
+            except (KeyError, TypeError):
+                target = None
+            if isinstance(target, dict):
+                seen.add(reference)
+                merged = resolve(target)
+                seen.remove(reference)
+                merged.update({key: item for key, item in value.items() if key != "$ref"})
+                value = merged
+        if not isinstance(value, dict):
+            return {}
+        merged = dict(value)
+        for branch in value.get("allOf", []):
+            if isinstance(branch, dict):
+                resolved = resolve(branch)
+                for key, item in resolved.items():
+                    if key == "properties" and isinstance(item, dict):
+                        properties = dict(merged.get("properties", {})) if isinstance(merged.get("properties"), dict) else {}
+                        properties.update(item)
+                        merged["properties"] = properties
+                    elif key == "required" and isinstance(item, list):
+                        merged["required"] = list(dict.fromkeys([
+                            *(merged.get("required", []) if isinstance(merged.get("required"), list) else []),
+                            *(entry for entry in item if isinstance(entry, str)),
+                        ]))
+                    elif key not in merged:
+                        merged[key] = item
+        return merged
+    return resolve(spec)
+
+
+def _schema_properties(schema: dict[str, Any], root: dict[str, Any]) -> dict[str, Any]:
+    effective = effective_field_schema(schema, root)
+    return dict(effective.get("properties", {})) if isinstance(effective.get("properties"), dict) else {}
+
+
 def contract_specs(case: dict[str, Any]) -> dict[str, Any]:
     """Return field specs without assuming one particular contract notation."""
     contract = contract_document(case)
@@ -87,23 +143,31 @@ def contract_specs(case: dict[str, Any]) -> dict[str, Any]:
         or any(key in contract for key in ("$defs", "definitions", "allOf", "anyOf", "oneOf"))
         or isinstance(contract.get("required"), list)
     )
-    if isinstance(contract.get("properties"), dict) and schema_marker and set(contract).issubset(WRAPPER_KEYS):
-        return dict(contract["properties"])
+    if schema_marker:
+        if isinstance(contract.get("fields"), list) and set(contract).issubset(WRAPPER_KEYS):
+            return _specs_from_list(contract["fields"])
+        if isinstance(contract.get("fields"), dict) and set(contract).issubset(WRAPPER_KEYS):
+            return dict(contract["fields"])
+        effective = effective_field_schema(contract, contract)
+        specs = _schema_properties(contract, contract)
+        for name in effective.get("required", []):
+            if isinstance(name, str):
+                specs.setdefault(name, {})
+        if specs or isinstance(effective.get("properties"), dict) or set(contract).issubset(META_KEYS):
+            return specs
+        return {}
     if isinstance(contract.get("fields"), list) and set(contract).issubset(WRAPPER_KEYS):
         return _specs_from_list(contract["fields"])
-    if isinstance(contract.get("fields"), dict) and schema_marker and set(contract).issubset(WRAPPER_KEYS):
+    if isinstance(contract.get("fields"), dict) and set(contract).issubset(WRAPPER_KEYS):
         return dict(contract["fields"])
-    if isinstance(contract.get("required"), list) and set(contract).issubset(META_KEYS):
-        return {name: {} for name in contract["required"] if isinstance(name, str)}
-    if schema_marker and set(contract).issubset(META_KEYS):
-        return {}
     return dict(contract)
 
 
-def empty_for_spec(spec: Any) -> Any:
-    if not isinstance(spec, dict):
+def empty_for_spec(spec: Any, root_spec: Any = None) -> Any:
+    effective = effective_field_schema(spec, root_spec)
+    if not effective:
         return ""
-    kind = spec.get("type")
+    kind = effective.get("type")
     if isinstance(kind, list):
         kind = next((item for item in kind if item != "null"), None)
     if kind == "array":
@@ -120,7 +184,8 @@ def empty_for_spec(spec: Any) -> Any:
 
 
 def initial_result(case: dict[str, Any]) -> dict[str, Any]:
-    result = {name: empty_for_spec(spec) for name, spec in contract_specs(case).items()}
+    root_schema = contract_document(case)
+    result = {name: empty_for_spec(spec, root_schema) for name, spec in contract_specs(case).items()}
     result.update({
         "case_id": case_identifier(case),
         "status": "partial",
@@ -231,6 +296,23 @@ def value_spec_errors(name: str, value: Any, spec: Any, root_spec: Any = None,
     return errors
 
 
+def _located_record_errors(index: int, source: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    page = source.get("page")
+    if page is not None and (not isinstance(page, int) or isinstance(page, bool) or page < 1):
+        errors.append(f"sources[{index}].page must be a positive integer when present.")
+    for key in ("block_id", "artifact", "field", "source_path", "path", "path_pattern"):
+        if key in source and source[key] is not None and (not isinstance(source[key], str) or not source[key].strip()):
+            errors.append(f"sources[{index}].{key} must be a non-empty string when present.")
+    bbox = source.get("bbox")
+    if bbox is not None and (
+        not isinstance(bbox, list) or len(bbox) != 4
+        or any(not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) for value in bbox)
+    ):
+        errors.append(f"sources[{index}].bbox must contain four finite numbers.")
+    return errors
+
+
 def validate_result(case: dict[str, Any], result: Any) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -251,7 +333,10 @@ def validate_result(case: dict[str, Any], result: Any) -> tuple[list[str], list[
                 warnings.append(f"Empty contract field {name} has an explicit field note; confirm that absence is valid.")
             else:
                 errors.append(f"Successful result has an unexplained empty contract field: {name}")
-        if result.get("status") == "success" or not is_empty(value):
+        # Type safety applies to partial results too. None remains the explicit
+        # uninitialized placeholder for numeric/nullable fields; other empty
+        # values must still have the contract's declared JSON type.
+        if value is not None:
             errors.extend(value_spec_errors(name, value, spec, root_schema))
     if "case_id" not in result:
         errors.append("Missing case_id.")
@@ -272,10 +357,32 @@ def validate_result(case: dict[str, Any], result: Any) -> tuple[list[str], list[
     for index, source in enumerate(sources):
         if not isinstance(source, dict):
             errors.append(f"sources[{index}] must be an object.")
-        elif not any(source.get(key) not in (None, "") for key in ("page", "block_id", "artifact", "field", "source_path", "path", "path_pattern")):
+            continue
+        errors.extend(_located_record_errors(index, source))
+        if not any(source.get(key) not in (None, "") for key in ("page", "block_id", "artifact", "field", "source_path", "path", "path_pattern")):
             errors.append(f"sources[{index}] lacks a non-empty page, block, artifact, field, source_path, path, or path_pattern locator.")
-        if isinstance(source, dict) and "quote" in source and not isinstance(source["quote"], str):
+        if "quote" in source and not isinstance(source["quote"], str):
             errors.append(f"sources[{index}].quote must be a string.")
+    uncertainties = result.get("uncertainty") if isinstance(result.get("uncertainty"), list) else []
+    for index, item in enumerate(uncertainties):
+        if not isinstance(item, dict):
+            errors.append(f"uncertainty[{index}] must be an object.")
+        elif not isinstance(item.get("what"), str) or not item["what"].strip() or not isinstance(item.get("why"), str) or not item["why"].strip():
+            errors.append(f"uncertainty[{index}] requires non-empty what and why strings.")
+    changes = result.get("change_records") if isinstance(result.get("change_records"), list) else []
+    for index, item in enumerate(changes):
+        if not isinstance(item, dict):
+            errors.append(f"change_records[{index}] must be an object.")
+            continue
+        if not isinstance(item.get("step"), str) or not item["step"].strip() or not isinstance(item.get("detail"), str) or not item["detail"].strip():
+            errors.append(f"change_records[{index}] requires non-empty step and detail strings.")
+        timestamp = item.get("time")
+        try:
+            parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00")) if isinstance(timestamp, str) else None
+        except ValueError:
+            parsed = None
+        if parsed is None or parsed.utcoffset() is None:
+            errors.append(f"change_records[{index}].time must be a timezone-aware ISO timestamp.")
     if not result.get("change_records"):
         warnings.append("change_records is empty; record extraction and manual review steps.")
     return errors, warnings

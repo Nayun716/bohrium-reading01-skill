@@ -1,0 +1,905 @@
+{
+  "experiment": "Development-only public-paper comparison; not a platform benchmark or fixed-case answer.",
+  "case_id": "public-attention-pages-1-6-development-only",
+  "baseline": {
+    "status": "success",
+    "title_exact": true,
+    "authors": {
+      "expected": [
+        "Ashish Vaswani",
+        "Noam Shazeer",
+        "Niki Parmar",
+        "Jakob Uszkoreit",
+        "Llion Jones",
+        "Aidan N. Gomez",
+        "Łukasz Kaiser",
+        "Illia Polosukhin"
+      ],
+      "observed": [
+        "Ashish Vaswani",
+        "Noam Shazeer",
+        "Niki Parmar",
+        "Jakob Uszkoreit",
+        "Llion Jones",
+        "Aidan N. Gomez",
+        "Łukasz Kaiser",
+        "Illia Polosukhin"
+      ],
+      "exact_set_match": true,
+      "exact_order_match": true,
+      "count": 8
+    },
+    "abstract_exact": true,
+    "reading_order": {
+      "checked_pairs": 11,
+      "correct_pairs": 11,
+      "rate": 1.0,
+      "details": [
+        {
+          "page": 1,
+          "before": "Attention Is All You Need",
+          "after": "The dominant sequence transduction",
+          "before_blocks": [
+            "p01-b001",
+            "p01-b002",
+            "p01-b003"
+          ],
+          "after_blocks": [
+            "p01-b010",
+            "p01-b011",
+            "p01-b012",
+            "p01-b013"
+          ],
+          "passed": true
+        },
+        {
+          "page": 1,
+          "before": "The dominant sequence transduction",
+          "after": "Equal contribution",
+          "before_blocks": [
+            "p01-b010",
+            "p01-b011",
+            "p01-b012",
+            "p01-b013"
+          ],
+          "after_blocks": [
+            "p01-b011",
+            "p01-b012",
+            "p01-b013",
+            "p01-b014"
+          ],
+          "passed": true
+        },
+        {
+          "page": 2,
+          "before": "1 Introduction",
+          "after": "2 Background",
+          "before_blocks": [
+            "p02-b001",
+            "p02-b002"
+          ],
+          "after_blocks": [
+            "p02-b005",
+            "p02-b006",
+            "p02-b007",
+            "p02-b008"
+          ],
+          "passed": true
+        },
+        {
+          "page": 2,
+          "before": "2 Background",
+          "after": "3 Model Architecture",
+          "before_blocks": [
+            "p02-b005",
+            "p02-b006",
+            "p02-b007",
+            "p02-b008"
+          ],
+          "after_blocks": [
+            "p02-b011",
+            "p02-b012",
+            "p02-b013",
+            "p02-b014"
+          ],
+          "passed": true
+        },
+        {
+          "page": 3,
+          "before": "Figure 1: The Transformer",
+          "after": "The Transformer follows",
+          "before_blocks": [
+            "p03-b001"
+          ],
+          "after_blocks": [
+            "p03-b001",
+            "p03-b002"
+          ],
+          "passed": true
+        },
+        {
+          "page": 3,
+          "before": "Encoder:",
+          "after": "Decoder:",
+          "before_blocks": [
+            "p03-b002",
+            "p03-b003",
+            "p03-b004",
+            "p03-b005"
+          ],
+          "after_blocks": [
+            "p03-b003",
+            "p03-b004",
+            "p03-b005",
+            "p03-b006"
+          ],
+          "passed": true
+        },
+        {
+          "page": 4,
+          "before": "Scaled Dot-Product Attention",
+          "after": "Attention(Q",
+          "before_blocks": [
+            "p04-b001"
+          ],
+          "after_blocks": [
+            "p04-b006",
+            "p04-b007",
+            "p04-b008",
+            "p04-b009"
+          ],
+          "passed": true
+        },
+        {
+          "page": 4,
+          "before": "Attention(Q",
+          "after": "3.2.2 Multi-Head Attention",
+          "before_blocks": [
+            "p04-b006",
+            "p04-b007",
+            "p04-b008",
+            "p04-b009"
+          ],
+          "after_blocks": [
+            "p04-b012",
+            "p04-b013",
+            "p04-b014",
+            "p04-b015"
+          ],
+          "passed": true
+        },
+        {
+          "page": 5,
+          "before": "Applications of Attention",
+          "after": "Position-wise Feed-Forward",
+          "before_blocks": [
+            "p05-b005",
+            "p05-b006",
+            "p05-b007",
+            "p05-b008"
+          ],
+          "after_blocks": [
+            "p05-b011",
+            "p05-b012",
+            "p05-b013",
+            "p05-b014"
+          ],
+          "passed": true
+        },
+        {
+          "page": 6,
+          "before": "Table 1: Maximum path",
+          "after": "Positional Encoding",
+          "before_blocks": [
+            "p06-b001"
+          ],
+          "after_blocks": [
+            "p06-b008",
+            "p06-b009",
+            "p06-b005",
+            "p06-b010"
+          ],
+          "passed": true
+        },
+        {
+          "page": 6,
+          "before": "Positional Encoding",
+          "after": "Why Self-Attention",
+          "before_blocks": [
+            "p06-b008",
+            "p06-b009",
+            "p06-b005",
+            "p06-b010"
+          ],
+          "after_blocks": [
+            "p06-b015",
+            "p06-b016",
+            "p06-b017",
+            "p06-b018"
+          ],
+          "passed": true
+        }
+      ],
+      "reading_entries": 105,
+      "distinct_reading_blocks": 105,
+      "arxiv_margin_stamp_in_reading_order": true,
+      "numeric_page_number_entries_in_reading_order": 5,
+      "blocks_with_bbox": 105,
+      "blocks_total": 105,
+      "bbox_coverage": 1.0
+    },
+    "table_1": {
+      "checked_cells": 20,
+      "correct_cells": 20,
+      "rate": 1.0,
+      "observed_shape": [
+        5,
+        4
+      ],
+      "expected_shape": [
+        5,
+        4
+      ],
+      "shape_exact": true,
+      "unexpected_cells": 0,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "expected": "Layer Type",
+          "observed": "Layer Type",
+          "passed": true
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "expected": "Complexity per Layer",
+          "observed": "Complexity per Layer",
+          "passed": true
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "expected": "Sequential Operations",
+          "observed": "Sequential Operations",
+          "passed": true
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "expected": "Maximum Path Length",
+          "observed": "Maximum Path Length",
+          "passed": true
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "expected": "Self-Attention",
+          "observed": "Self-Attention",
+          "passed": true
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "expected": "O(n2 · d)",
+          "observed": "O(n² · d)",
+          "passed": true
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "expected": "O(1)",
+          "observed": "O(1)",
+          "passed": true
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "expected": "O(1)",
+          "observed": "O(1)",
+          "passed": true
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "expected": "Recurrent",
+          "observed": "Recurrent",
+          "passed": true
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "expected": "O(n · d2)",
+          "observed": "O(n · d²)",
+          "passed": true
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "expected": "O(n)",
+          "observed": "O(n)",
+          "passed": true
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "expected": "O(n)",
+          "observed": "O(n)",
+          "passed": true
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "expected": "Convolutional",
+          "observed": "Convolutional",
+          "passed": true
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "expected": "O(k · n · d2)",
+          "observed": "O(k · n · d²)",
+          "passed": true
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "expected": "O(1)",
+          "observed": "O(1)",
+          "passed": true
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "expected": "O(logk(n))",
+          "observed": "O(log_k(n))",
+          "passed": true
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "expected": "Self-Attention (restricted)",
+          "observed": "Self-Attention (restricted)",
+          "passed": true
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "expected": "O(r · n · d)",
+          "observed": "O(r · n · d)",
+          "passed": true
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "expected": "O(1)",
+          "observed": "O(1)",
+          "passed": true
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "expected": "O(n/r)",
+          "observed": "O(n/r)",
+          "passed": true
+        }
+      ],
+      "note": "Cell comparison accepts NFKC-equivalent typography and ignores whitespace/underscore markup; unexpected cells fail. Raw formula fidelity is separate."
+    },
+    "formulas": {
+      "checked": 4,
+      "found": 4,
+      "mean_raw_character_similarity": 0.9407714864000117,
+      "numbered_equations_present": 2,
+      "numbered_equations_attached": 0,
+      "details": [
+        {
+          "key": "(1)",
+          "found": true,
+          "number": "(1)",
+          "number_block_id": null,
+          "expected": "Attention(Q, K, V ) = softmax(QKT√dk)V",
+          "observed": "Attention(Q, K, V) = softmax(QKᵀ/√d_k)V",
+          "raw_character_similarity": 0.9705882352941176,
+          "latex": "\\mathrm{Attention}(Q,K,V)=\\mathrm{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V"
+        },
+        {
+          "key": "(2)",
+          "found": true,
+          "number": "(2)",
+          "number_block_id": null,
+          "expected": "FFN(x) = max(0, xW1 + b1)W2 + b2",
+          "observed": "FFN(x) = max(0, xW_1 + b_1)W_2 + b_2",
+          "raw_character_similarity": 0.9259259259259259,
+          "latex": "\\mathrm{FFN}(x)=\\max(0,xW_1+b_1)W_2+b_2"
+        },
+        {
+          "key": "PE_even",
+          "found": true,
+          "number": null,
+          "number_block_id": null,
+          "expected": "PE(pos,2i) = sin(pos/100002i/dmodel)",
+          "observed": "PE_(pos,2i) = sin(pos/10000^{2i/d_model})",
+          "raw_character_similarity": 0.9315068493150684,
+          "latex": "PE_{(pos,2i)}=\\sin(pos/10000^{2i/d_{model}})"
+        },
+        {
+          "key": "PE_odd",
+          "found": true,
+          "number": null,
+          "number_block_id": null,
+          "expected": "PE(pos,2i+1) = cos(pos/100002i/dmodel)",
+          "observed": "PE_(pos,2i+1) = cos(pos/10000^{2i/d_model})",
+          "raw_character_similarity": 0.935064935064935,
+          "latex": "PE_{(pos,2i+1)}=\\cos(pos/10000^{2i/d_{model}})"
+        }
+      ],
+      "note": "Raw fidelity removes whitespace only after NFKC; added markup and missing glyphs affect similarity. This is not a semantic formula score."
+    },
+    "contract": {
+      "valid": false,
+      "errors": [
+        "uncertainty[0] requires non-empty what and why strings.",
+        "uncertainty[1] requires non-empty what and why strings.",
+        "uncertainty[2] requires non-empty what and why strings.",
+        "change_records[0] requires non-empty step and detail strings.",
+        "change_records[0].time must be a timezone-aware ISO timestamp.",
+        "change_records[1] requires non-empty step and detail strings.",
+        "change_records[1].time must be a timezone-aware ISO timestamp.",
+        "change_records[2] requires non-empty step and detail strings.",
+        "change_records[2].time must be a timezone-aware ISO timestamp."
+      ],
+      "warnings": [
+        "Empty contract field references has an explicit field note; confirm that absence is valid."
+      ]
+    },
+    "sources": 4
+  },
+  "skill": {
+    "status": "success",
+    "title_exact": true,
+    "authors": {
+      "expected": [
+        "Ashish Vaswani",
+        "Noam Shazeer",
+        "Niki Parmar",
+        "Jakob Uszkoreit",
+        "Llion Jones",
+        "Aidan N. Gomez",
+        "Łukasz Kaiser",
+        "Illia Polosukhin"
+      ],
+      "observed": [
+        "Ashish Vaswani",
+        "Noam Shazeer",
+        "Niki Parmar",
+        "Jakob Uszkoreit",
+        "Llion Jones",
+        "Aidan N. Gomez",
+        "Łukasz Kaiser",
+        "Illia Polosukhin"
+      ],
+      "exact_set_match": true,
+      "exact_order_match": true,
+      "count": 8
+    },
+    "abstract_exact": true,
+    "reading_order": {
+      "checked_pairs": 11,
+      "correct_pairs": 11,
+      "rate": 1.0,
+      "details": [
+        {
+          "page": 1,
+          "before": "Attention Is All You Need",
+          "after": "The dominant sequence transduction",
+          "before_blocks": [
+            "p1_b003"
+          ],
+          "after_blocks": [
+            "p1_b013",
+            "p1_b014",
+            "p1_b015",
+            "p1_b016"
+          ],
+          "passed": true
+        },
+        {
+          "page": 1,
+          "before": "The dominant sequence transduction",
+          "after": "Equal contribution",
+          "before_blocks": [
+            "p1_b013",
+            "p1_b014",
+            "p1_b015",
+            "p1_b016"
+          ],
+          "after_blocks": [
+            "p1_b014",
+            "p1_b015",
+            "p1_b016",
+            "p1_b017"
+          ],
+          "passed": true
+        },
+        {
+          "page": 2,
+          "before": "1 Introduction",
+          "after": "2 Background",
+          "before_blocks": [
+            "p2_b001"
+          ],
+          "after_blocks": [
+            "p2_b003",
+            "p2_b004",
+            "p2_b005",
+            "p2_b006"
+          ],
+          "passed": true
+        },
+        {
+          "page": 2,
+          "before": "2 Background",
+          "after": "3 Model Architecture",
+          "before_blocks": [
+            "p2_b003",
+            "p2_b004",
+            "p2_b005",
+            "p2_b006"
+          ],
+          "after_blocks": [
+            "p2_b008",
+            "p2_b009",
+            "p2_b010",
+            "p2_b011"
+          ],
+          "passed": true
+        },
+        {
+          "page": 3,
+          "before": "Figure 1: The Transformer",
+          "after": "The Transformer follows",
+          "before_blocks": [
+            "p3_img01",
+            "p3_b001"
+          ],
+          "after_blocks": [
+            "p3_img01",
+            "p3_b001",
+            "p3_b002"
+          ],
+          "passed": true
+        },
+        {
+          "page": 3,
+          "before": "Encoder:",
+          "after": "Decoder:",
+          "before_blocks": [
+            "p3_b001",
+            "p3_b002",
+            "p3_b003",
+            "p3_b004_s1"
+          ],
+          "after_blocks": [
+            "p3_b003",
+            "p3_b004_s1",
+            "p3_b004_s2",
+            "p3_b005_s1"
+          ],
+          "passed": true
+        },
+        {
+          "page": 4,
+          "before": "Scaled Dot-Product Attention",
+          "after": "Attention(Q",
+          "before_blocks": [
+            "p4_b001"
+          ],
+          "after_blocks": [
+            "p4_b005",
+            "p4_b006",
+            "p4_b007",
+            "p4_b008"
+          ],
+          "passed": true
+        },
+        {
+          "page": 4,
+          "before": "Attention(Q",
+          "after": "3.2.2 Multi-Head Attention",
+          "before_blocks": [
+            "p4_b005",
+            "p4_b006",
+            "p4_b007",
+            "p4_b008"
+          ],
+          "after_blocks": [
+            "p4_b010_s2",
+            "p4_b011",
+            "p4_b012",
+            "p4_b013"
+          ],
+          "passed": true
+        },
+        {
+          "page": 5,
+          "before": "Applications of Attention",
+          "after": "Position-wise Feed-Forward",
+          "before_blocks": [
+            "p5_b011_s1",
+            "p5_b011_s2",
+            "p5_b012",
+            "p5_b013"
+          ],
+          "after_blocks": [
+            "p5_b015",
+            "p5_b016",
+            "p5_b017",
+            "p5_b018"
+          ],
+          "passed": true
+        },
+        {
+          "page": 6,
+          "before": "Table 1: Maximum path",
+          "after": "Positional Encoding",
+          "before_blocks": [
+            "p6_b001"
+          ],
+          "after_blocks": [
+            "p6_b001",
+            "p6_t01",
+            "p6_b003"
+          ],
+          "passed": true
+        },
+        {
+          "page": 6,
+          "before": "Positional Encoding",
+          "after": "Why Self-Attention",
+          "before_blocks": [
+            "p6_b001",
+            "p6_t01",
+            "p6_b003"
+          ],
+          "after_blocks": [
+            "p6_b007",
+            "p6_b008",
+            "p6_b009",
+            "p6_b010"
+          ],
+          "passed": true
+        }
+      ],
+      "reading_entries": 97,
+      "distinct_reading_blocks": 97,
+      "arxiv_margin_stamp_in_reading_order": false,
+      "numeric_page_number_entries_in_reading_order": 0,
+      "blocks_with_bbox": 127,
+      "blocks_total": 127,
+      "bbox_coverage": 1.0
+    },
+    "table_1": {
+      "checked_cells": 20,
+      "correct_cells": 20,
+      "rate": 1.0,
+      "observed_shape": [
+        5,
+        4
+      ],
+      "expected_shape": [
+        5,
+        4
+      ],
+      "shape_exact": true,
+      "unexpected_cells": 0,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "expected": "Layer Type",
+          "observed": "Layer Type",
+          "passed": true
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "expected": "Complexity per Layer",
+          "observed": "Complexity per Layer",
+          "passed": true
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "expected": "Sequential Operations",
+          "observed": "Sequential\nOperations",
+          "passed": true
+        },
+        {
+          "row": 0,
+          "col": 3,
+          "expected": "Maximum Path Length",
+          "observed": "Maximum Path Length",
+          "passed": true
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "expected": "Self-Attention",
+          "observed": "Self-Attention",
+          "passed": true
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "expected": "O(n2 · d)",
+          "observed": "O(n2 · d)",
+          "passed": true
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "expected": "O(1)",
+          "observed": "O(1)",
+          "passed": true
+        },
+        {
+          "row": 1,
+          "col": 3,
+          "expected": "O(1)",
+          "observed": "O(1)",
+          "passed": true
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "expected": "Recurrent",
+          "observed": "Recurrent",
+          "passed": true
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "expected": "O(n · d2)",
+          "observed": "O(n · d2)",
+          "passed": true
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "expected": "O(n)",
+          "observed": "O(n)",
+          "passed": true
+        },
+        {
+          "row": 2,
+          "col": 3,
+          "expected": "O(n)",
+          "observed": "O(n)",
+          "passed": true
+        },
+        {
+          "row": 3,
+          "col": 0,
+          "expected": "Convolutional",
+          "observed": "Convolutional",
+          "passed": true
+        },
+        {
+          "row": 3,
+          "col": 1,
+          "expected": "O(k · n · d2)",
+          "observed": "O(k · n · d2)",
+          "passed": true
+        },
+        {
+          "row": 3,
+          "col": 2,
+          "expected": "O(1)",
+          "observed": "O(1)",
+          "passed": true
+        },
+        {
+          "row": 3,
+          "col": 3,
+          "expected": "O(logk(n))",
+          "observed": "O(logk(n))",
+          "passed": true
+        },
+        {
+          "row": 4,
+          "col": 0,
+          "expected": "Self-Attention (restricted)",
+          "observed": "Self-Attention (restricted)",
+          "passed": true
+        },
+        {
+          "row": 4,
+          "col": 1,
+          "expected": "O(r · n · d)",
+          "observed": "O(r · n · d)",
+          "passed": true
+        },
+        {
+          "row": 4,
+          "col": 2,
+          "expected": "O(1)",
+          "observed": "O(1)",
+          "passed": true
+        },
+        {
+          "row": 4,
+          "col": 3,
+          "expected": "O(n/r)",
+          "observed": "O(n/r)",
+          "passed": true
+        }
+      ],
+      "note": "Cell comparison accepts NFKC-equivalent typography and ignores whitespace/underscore markup; unexpected cells fail. Raw formula fidelity is separate."
+    },
+    "formulas": {
+      "checked": 4,
+      "found": 4,
+      "mean_raw_character_similarity": 1.0,
+      "numbered_equations_present": 2,
+      "numbered_equations_attached": 2,
+      "details": [
+        {
+          "key": "(1)",
+          "found": true,
+          "number": "(1)",
+          "number_block_id": "p4_b010_s2",
+          "expected": "Attention(Q, K, V ) = softmax(QKT√dk)V",
+          "observed": "Attention(Q, K, V ) = softmax(QKT√dk)V",
+          "raw_character_similarity": 1.0,
+          "latex": null
+        },
+        {
+          "key": "(2)",
+          "found": true,
+          "number": "(2)",
+          "number_block_id": "p5_b020_s2",
+          "expected": "FFN(x) = max(0, xW1 + b1)W2 + b2",
+          "observed": "FFN(x) = max(0, xW1 + b1)W2 + b2",
+          "raw_character_similarity": 1.0,
+          "latex": null
+        },
+        {
+          "key": "PE_even",
+          "found": true,
+          "number": null,
+          "number_block_id": null,
+          "expected": "PE(pos,2i) = sin(pos/100002i/dmodel)",
+          "observed": "PE(pos,2i) = sin(pos/100002i/dmodel)",
+          "raw_character_similarity": 1.0,
+          "latex": null
+        },
+        {
+          "key": "PE_odd",
+          "found": true,
+          "number": null,
+          "number_block_id": null,
+          "expected": "PE(pos,2i+1) = cos(pos/100002i/dmodel)",
+          "observed": "PE(pos,2i+1) = cos(pos/100002i/dmodel)",
+          "raw_character_similarity": 1.0,
+          "latex": null
+        }
+      ],
+      "note": "Raw fidelity removes whitespace only after NFKC; added markup and missing glyphs affect similarity. This is not a semantic formula score."
+    },
+    "contract": {
+      "valid": true,
+      "errors": [],
+      "warnings": [
+        "Empty contract field references has an explicit field note; confirm that absence is valid."
+      ]
+    },
+    "sources": 71
+  },
+  "adverse_and_unmeasured": [
+    "Runtime was not supplied; no efficiency claim is made.",
+    "Reviewed outputs can contain agent corrections; these metrics do not isolate automatic borderless-table detector accuracy.",
+    "Skill formulas retain raw fragments and do not infer LaTeX; baseline normalized formulas can be more readable but less verbatim.",
+    "One run per condition does not estimate variance. Other layouts, disciplines, languages, scans, full documents, and platform fixed cases remain unmeasured."
+  ]
+}

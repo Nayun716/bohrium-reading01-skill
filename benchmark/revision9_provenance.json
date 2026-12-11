@@ -1,0 +1,79 @@
+{
+  "revision": "revision9-release",
+  "recorded_at": "2026-12-11T13:29:37.967674+00:00",
+  "scope": "Development-only synthetic and public-PDF checks; no platform fixed cases or official answers.",
+  "environment": {
+    "python": "3.12.10",
+    "pymupdf": "1.28.2",
+    "platform": "Windows 10.0.26300 x64"
+  },
+  "code": {
+    "scripts/pdf_evidence.py": {"bytes": 131476, "sha256": "eb7ea88f1e1c30c9fc3f6d26aee9c09031d531760a2a6e84a0bebc42fa6fd948"},
+    "scripts/case_io.py": {"bytes": 19439, "sha256": "e1d4e14a10a48607a6c66d6629878d2826cb944d26e13b55be6d366ec5ec2e7e"},
+    "scripts/validate_result.py": {"bytes": 1088, "sha256": "0fb15c401a398d7231a2f6dd5aeeda71465010747cb39c2f551d7b71cd9e04fc"},
+    "scripts/self_test.py": {"bytes": 36874, "sha256": "ad9374312f9613a060a34da36c4012476dcadc489888cedda567d042bfe7cede"}
+  },
+  "public_inputs": {
+    "attention": {"url": "https://arxiv.org/abs/1706.03762", "bytes": 2215244, "sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697"},
+    "bert": {"url": "https://arxiv.org/abs/1810.04805", "bytes": 775166, "sha256": "5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e"}
+  },
+  "deterministic_runs": {
+    "attention_pages_1_6": {
+      "status": "partial", "elapsed_seconds": 1.938, "pages": 6, "characters": 17992, "blocks": 127,
+      "tables": 1, "formula_candidates": 10, "evidence_locator_coverage": 1.0, "contract_errors": 0,
+      "permission_header_blocks_separated": 2,
+      "result_sha256": "7fdaaf955705f2e5879c174ea1bfa5a43d1a7ea1b8cb505e0dc03a95fadf45b5",
+      "annotated_checks": {
+        "title_exact": true, "abstract_exact": true, "authors_exact_order": true,
+        "reading_pairs": "11/11", "table_1_cells": "20/20", "table_1_shape": [5, 4],
+        "formula_mean_raw_character_similarity": 1.0, "numbered_equations_attached": "2/2"
+      }
+    },
+    "attention_pages_1_15": {
+      "status": "partial", "elapsed_seconds": 5.266, "pages": 15, "characters": 38825, "blocks": 683,
+      "tables": 7, "formula_candidates": 19, "cross_page_paragraph_candidates": 5,
+      "numbered_references": 40, "reference_indices": "1-40", "last_reference_parts": 2,
+      "hierarchy_warnings": 0, "contract_errors": 0,
+      "result_sha256": "26adf3e5b1c443b56c906e94ad8f450d44c879ddeee262f43d1f79c869fae857"
+    },
+    "bert_pages_1_16": {
+      "status": "partial", "elapsed_seconds": 8.859, "pages": 16, "characters": 63522, "blocks": 641,
+      "reordered_text_blocks": 130, "tables": 8, "formula_candidates": 2, "references": 56,
+      "authors": 4, "hierarchy_warnings": 0, "contract_errors": 0,
+      "result_sha256": "c09f4f4e3faedad91b24a8099ad6437e179b326632fc7140f3626a081070bafc",
+      "annotation_status": "No field-by-field human answer key; table dimensions and candidates require visual review. Counts are not accuracy scores."
+    }
+  },
+  "agent_trials": {
+    "trial_1": {
+      "elapsed_seconds": 499.550, "status": "success", "validation_errors": 0,
+      "result_sha256": "7aaeef78061b61d0a4e10f68e7ba534d86af19e33718ada3a57cf4a2455e529e",
+      "adverse": "Missed top permission-header separation and incorrectly changed Table 1 caption_relation from below to above."
+    },
+    "trial_2": {
+      "elapsed_seconds": 563.857, "status": "success", "validation_errors": 0,
+      "result_sha256": "4d216df5d6c11fcac474d0adfe9cdfe59ac1e4b7a0e32a17d7c3a28941e3603c",
+      "adverse": "Correctly separated permission text and adjusted formula scripts, but incorrectly changed Table 1 caption_relation from below to above."
+    },
+    "release": {
+      "elapsed_seconds": 382.756, "status": "success", "validation_errors": 0,
+      "reviewed_warnings": 1,
+      "warning_scope": "References are legitimately empty within requested pages 1-6.",
+      "result_sha256": "669bab6dcd1830d65ef4eef3d17cfd2c0816cae13fc0e4762b741dab08b6e2ff",
+      "substantive_changes": "Set Table 1 header_rows=1 and synchronized review notes; retained caption_relation=below and automatic permission separation.",
+      "annotated_checks": {
+        "title_exact": true, "abstract_exact": true, "authors_exact_order": true,
+        "reading_pairs": "11/11", "table_1_cells": "20/20", "formula_mean_raw_character_similarity": 1.0,
+        "sources": 71
+      }
+    },
+    "timing_basis": "Wall-clock values reported by independent subagents; not platform Harness timings and not variance estimates."
+  },
+  "packaged_reports": {
+    "benchmark/self_test_results.json": {"passed_groups": 18, "failed_groups": 0, "sha256": "0369e3170e541862078948bd2f6e935b8af657623ca3611ac13b1362ca2da719"},
+    "benchmark/metrics_revision9.json": {"bytes": 23344, "sha256": "86366f42eda9ba6e9665e7bd442e78d4bfaa7318f7ddc9f4e82988627b5e31a0"},
+    "benchmark/metrics_agent_revision9.json": {"bytes": 23452, "sha256": "535eb29b807509eb1c47bc7b7492e0be43f72d69c7c06eb15f693e7672ba4d96"}
+  },
+  "historical_boundary": "repeat_metrics.json and its two reviewed success runs belong to revision8, not revision9.",
+  "unmeasured": ["Platform fixed cases and per-dimension scores", "Chinese and non-CS real papers", "Real scanned documents", "Agent runtime distribution"]
+}
