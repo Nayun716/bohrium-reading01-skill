@@ -489,31 +489,6 @@ def checkpoint_report(output: Path, work: Path, supplied_elapsed_s: float | None
     return report
 
 
-def annotate_section_response_owners(selected: list[dict[str, Any]]) -> None:
-    """Assign exactly one response owner when a section spans several selected batches.
-
-    The first selected occurrence owns the note so later budget replanning cannot strand
-    the only written response in a deselected companion batch. Other batches remain
-    required evidence inputs but must return an empty section_notes array for that section.
-    """
-    owners: dict[str, str] = {}
-    for batch in selected:
-        for section_id in batch.get("section_ids", []):
-            owners.setdefault(section_id, batch["batch_id"])
-    for batch in selected:
-        section_ids = batch.get("section_ids", [])
-        batch["section_note_owner_batch_ids"] = {section_id: owners[section_id] for section_id in section_ids}
-        batch["section_ids_to_write"] = [section_id for section_id in section_ids
-                                         if owners[section_id] == batch["batch_id"]]
-        batch["evidence_only_section_ids"] = [section_id for section_id in section_ids
-                                              if owners[section_id] != batch["batch_id"]]
-        if batch["evidence_only_section_ids"]:
-            batch["response_policy"] = (
-                "Write one note only for section_ids_to_write, after reading every selected chunk belonging to that section. "
-                "For evidence_only_section_ids, use this batch as source evidence but emit no section note here; the owner "
-                "batch writes the single consolidated note. An empty section_notes array is valid when this batch owns none.")
-
-
 def prepare(args: argparse.Namespace) -> dict[str, Any]:
     started = time.monotonic()
     output = Path(args.output); work = Path(args.work)
@@ -579,7 +554,6 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         selected.append(batch)
         projected += estimate
     selected_ids = {batch["batch_id"] for batch in selected}
-    annotate_section_response_owners(selected)
     for batch in selected:
         write_json(batch_dir / f"{batch['batch_id']}.json", batch)
     selected_chunks = [chunk for batch in selected for chunk in batch["chunks"]]
@@ -979,8 +953,9 @@ def empty_card() -> dict[str, Any]:
     }
 
 
-def assemble_notes(output: Path, notes_work: Path, case: dict[str, Any]) -> dict[str, Any]:
-    """Assemble notes in memory exactly as merge does, without writing output files."""
+def merge(args: argparse.Namespace) -> dict[str, Any]:
+    output = Path(args.output); notes_work = Path(args.work) / "notes"
+    case = load_json(args.case)
     result_path = output / "result.json"
     result = load_json(result_path) if result_path.exists() else initial_result(case)
     plan = load_json(notes_work / "budget_plan.json")
@@ -1019,16 +994,6 @@ def assemble_notes(output: Path, notes_work: Path, case: dict[str, Any]) -> dict
     existing_conflicts = [item for item in result.get("conflicts", []) if isinstance(item, dict)
                           and not str(item.get("id", "")).startswith("conflict_kp_")]
     result["conflicts"] = existing_conflicts + supplied_conflicts + knowledge_conflicts
-    return {"result": result, "plan": plan, "anchors": anchors, "responses": responses,
-            "card_supplied": card_path.exists(), "knowledge_supplied": knowledge_path.exists()}
-
-
-def merge(args: argparse.Namespace) -> dict[str, Any]:
-    output = Path(args.output); notes_work = Path(args.work) / "notes"
-    case = load_json(args.case)
-    result_path = output / "result.json"
-    state = assemble_notes(output, notes_work, case)
-    result = state["result"]; plan = state["plan"]; anchors = state["anchors"]; responses = state["responses"]
     glossary = [{"term_id": item.get("id"), "term": item.get("term"), "aliases": item.get("aliases", []),
                  "type": item.get("type"), "anchors": item.get("anchors", [])}
                 for item in result["knowledge_points"]]
@@ -1044,9 +1009,9 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
         if key not in seen:
             seen.add(key); combined.append(source)
     result["sources"] = combined
-    if not state["card_supplied"]:
+    if not card_path.exists():
         add_uncertainty(result, "Paper card", "No Agent-written paper_card.json was supplied.")
-    if not state["knowledge_supplied"]:
+    if not knowledge_path.exists():
         add_uncertainty(result, "Knowledge points", "No Agent-written knowledge_points.json was supplied.")
     for error in verification["errors"]:
         if error.startswith("Missing Agent response"):
@@ -1091,82 +1056,6 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
     return {"status": result["status"], "verification_errors": len(verification["errors"]),
             "contract_errors": len(contract_errors), "section_notes": len(result["section_notes"]),
             "knowledge_points": len(result["knowledge_points"])}
-
-
-GROUNDING_ERROR_RE = re.compile(
-    r"^(?P<path>.+?): (?P<label>number\+unit|number|citation|formula number) '(?P<token>.+)' is absent from all L1 anchor quotes\.$")
-
-
-def repair_hints(errors: list[str], anchors: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Return concise source-located repair hints for deterministic grounding errors."""
-    hints = []
-    for error in errors:
-        entry: dict[str, Any] = {"error": error, "suggestions": []}
-        match = GROUNDING_ERROR_RE.match(error)
-        if match:
-            token = match.group("token")
-            number = NUMBER_RE.search(token)
-            needle = number.group(0) if number else token
-            for anchor in anchors:
-                quote = str(anchor.get("quote", ""))
-                position = quote.find(needle)
-                if position < 0:
-                    continue
-                entry["suggestions"].append({"anchor_id": anchor.get("anchor_id"),
-                                             "section_id": anchor.get("section_id"), "page": anchor.get("page"),
-                                             "matching_source_text": quote[max(0, position - 70):position + len(needle) + 70]})
-                if len(entry["suggestions"]) >= 3:
-                    break
-            entry["action"] = ("Attach an L1 quote that literally contains the note-side token, or rewrite the note in the "
-                               "source's numeric wording and order. Never delete a real value just to silence the check.")
-        elif "Chinese numeral" in error:
-            entry["action"] = ("For a genuine source quantity, retain the exact source numeric form and attach its L1 quote. "
-                               "For an incidental Chinese count word, rewrite the nonnumeric relation without deleting a real source value.")
-        elif "invalid type" in error:
-            entry["action"] = "Use exactly one precondition type: scope, sample, condition, assumption, control."
-        elif "requires an L1 anchor" in error:
-            entry["action"] = "Add an L1 anchor with bbox and a verbatim source quote for this claim."
-        else:
-            entry["action"] = "Fix the Agent-written response or field file, then rerun precheck once."
-        hints.append(entry)
-    return hints
-
-
-def precheck(args: argparse.Namespace) -> dict[str, Any]:
-    """Verify at the section/finalization boundary without changing final outputs."""
-    output = Path(args.output); notes_work = Path(args.work) / "notes"
-    case = load_json(args.case)
-    stage = getattr(args, "stage", "all")
-    final_paths = [output / "result.json", output / "verification.json"]
-    before = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
-              for path in final_paths}
-    state = assemble_notes(output, notes_work, case)
-    verification, _ = verify_loaded(state["result"], state["anchors"], state["plan"], state["responses"])
-    after = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
-             for path in final_paths}
-    errors = list(verification["errors"])
-    deferred = []
-    if stage == "responses":
-        active = []
-        for error in errors:
-            # This stage runs only after every selected section batch. Missing responses
-            # and section notes remain active errors; only unwritten finalization fields defer.
-            if error.startswith(("paper_card.", "knowledge_points")):
-                deferred.append(error)
-            else:
-                active.append(error)
-        errors = active
-    report = {"schema_version": "notes-precheck/v2", "stage": stage, "valid": not errors,
-              "error_count": len(errors), "errors": errors,
-              "deferred_until_finalization": deferred,
-              "deferred_note": ("Only paper-card/knowledge errors are deferred at stage=responses. Missing selected responses "
-                                "or section notes remain active because this stage runs after all selected batches."),
-              "repair_hints": repair_hints(errors, state["anchors"]),
-              "read_only": "result.json is read as parser state; neither result.json nor verification.json is modified. Merge remains authoritative.",
-              "final_outputs_unchanged": before == after}
-    write_json(notes_work / f"precheck_{stage}.json", report)
-    write_json(notes_work / "precheck_report.json", report)
-    return report
 
 
 def verify(args: argparse.Namespace) -> dict[str, Any]:
@@ -1218,25 +1107,17 @@ def main() -> int:
         sub.add_argument("--case", default="/input/case.json")
         sub.add_argument("--output", default="/app/output")
         sub.add_argument("--work", default="/app/work")
-    precheck_parser = subparsers.add_parser("precheck")
-    precheck_parser.add_argument("--case", default="/input/case.json")
-    precheck_parser.add_argument("--output", default="/app/output")
-    precheck_parser.add_argument("--work", default="/app/work")
-    precheck_parser.add_argument("--stage", choices=("responses", "all"), default="all",
-                                 help="responses: run once after all selected section batches; defer only card/knowledge errors.")
     args = parser.parse_args()
     if args.command == "prepare":
         report = prepare(args)
     elif args.command == "checkpoint":
         report = checkpoint_report(Path(args.output), Path(args.work), args.elapsed_s)
-    elif args.command == "precheck":
-        report = precheck(args)
     elif args.command == "merge":
         report = merge(args)
     else:
         report = verify(args)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if args.command in {"merge", "verify", "precheck"}:
+    if args.command in {"merge", "verify"}:
         errors = report.get("errors", [])
         contract = report.get("contract", {})
         return 1 if errors or contract.get("errors") or report.get("verification_errors") or report.get("contract_errors") else 0

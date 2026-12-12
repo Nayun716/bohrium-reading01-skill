@@ -1,0 +1,46 @@
+{
+  "schema_version": "notes-r12-rejected-variants/v1",
+  "development_only": true,
+  "compact_response_style": {
+    "adopted": false,
+    "paper": "P3",
+    "selected_sections": "12/21",
+    "final_checkpoint_s": 1060.875,
+    "merge_errors": [
+      13,
+      1,
+      0
+    ],
+    "max_quote_chars": 218,
+    "reason": "Quote compactness was followed but did not improve coverage or runtime.",
+    "report": "runs/R12_P3_fresh/agent_report.md"
+  },
+  "parser_only": {
+    "adopted_as_final": false,
+    "paper": "P3",
+    "selected_sections": "15/21",
+    "complete_wall_clock_s": 1014.011,
+    "merge_errors": [
+      29,
+      4,
+      0
+    ],
+    "reason": "Strong content recovery but high repair cost; motivated write-time grounding guidance.",
+    "report": "runs/R12_P3_parser_fresh/agent_report.md"
+  },
+  "visual_three_page_cap": {
+    "adopted": false,
+    "paper": "P1",
+    "selected_sections": "21/25",
+    "final_checkpoint_s": 1545.249,
+    "complete_wall_clock_s": 1722.697,
+    "merge_errors": [
+      8,
+      1,
+      0
+    ],
+    "reason": "No efficiency benefit observed and coverage fell; the run also recorded a post-600s visual-review deviation. Reverted to R3 visual instructions.",
+    "report": "runs/R12_P1_budget_fresh/agent_report.md"
+  },
+  "note": "All adverse variants are preserved. They are not hidden by the final candidate's better P3 run."
+}

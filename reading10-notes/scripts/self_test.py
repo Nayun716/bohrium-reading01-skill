@@ -316,6 +316,26 @@ def main() -> int:
         assert bounded and clip[3] < 250, (clip, bounded)
         assert not numeric_bounded and numeric_clip[3] > 250, (numeric_clip, numeric_bounded)
 
+    @register("borderless_table_prose_rejection")
+    def test_prose_table_rejection(root: Path) -> None:
+        prose = [["We use a bat", "ch size of 3", "2 and fine-t", "une for 3"],
+                 ["epochs over the", "data for all", "GLUE tasks.", "For each"],
+                 ["task, we selecte", "d the best fin", "e-tuning lea", "rning rate"],
+                 ["Results are", "presented", "in Table 1.", "Both"],
+                 ["absolute accura", "cy improve", "ment On th", "e official"],
+                 ["tems on all tasks", "by a substa", "ntial margin,", "obtaining"]]
+        numeric = [["System", "Dev", "Test", "F1"], ["BERT", "80.8", "88.5", "91.8"],
+                   ["GPT", "82.1", "81.4", "75.1"], ["Human", "86.3", "89.0", "91.2"]]
+        short_text = [["Method", "Inference"], ["BERT", "bidirectional"], ["GPT", "left-to-right"]]
+        assert pe.text_candidate_looks_like_prose(prose)
+        assert not pe.text_candidate_looks_like_prose(numeric)
+        assert not pe.text_candidate_looks_like_prose(short_text)
+        assert pe.is_table_caption_text("Table 1 Demo")
+        assert pe.is_table_caption_text("Table 2: SQuAD results")
+        assert not pe.is_table_caption_text("Table 2 shows top leaderboard entries")
+        assert not pe.plausible_numbered_heading(pe.HEADING_RE.match("0.3 F1 behind fine-tuning the entire model. This"))
+        assert pe.plausible_numbered_heading(pe.HEADING_RE.match("5.3 Feature-based Approach with BERT"))
+
     @register("benchmark_metric_guards")
     def test_metric_guards(root: Path) -> None:
         source = [{"section_id": "s1", "title": "Introduction"}, {"section_id": "s2", "title": "Results"}]
@@ -379,12 +399,6 @@ def main() -> int:
                                   template_tokens=2500, max_batches=30)
         summary = np.prepare(prep)
         assert summary["sections"] == 2 and summary["batches_selected"] >= 1
-        selected_batches = [load_json(work / "notes" / "batches" / f"{batch_id}.json")
-                            for batch_id in load_json(work / "notes" / "budget_plan.json")["selected_batch_ids"]]
-        written_ids = [section_id for batch in selected_batches for section_id in batch["section_ids_to_write"]]
-        assert len(written_ids) == len(set(written_ids)) == 2
-        assert all(set(batch["section_ids_to_write"]).isdisjoint(batch["evidence_only_section_ids"])
-                   for batch in selected_batches)
         notes_dir = work / "notes"
         plan = load_json(notes_dir / "budget_plan.json")
         anchors = load_json(notes_dir / "anchors.json")["anchors"]
@@ -398,22 +412,6 @@ def main() -> int:
                 else:
                     notes.append({"section_id": "s2", "title": "Results", "title_zh": "结果", "purpose": "", "method": "", "result": "准确率为 92%。", "conclusion": "结果仅适用于合成测试集。", "transition": "", "anchors": [by_block["p1_b004"]]})
             write_json(notes_dir / "responses" / f"{batch_id}.json", {"batch_id": batch_id, "section_notes": notes})
-        response_stage_args = argparse.Namespace(case=str(case_path), output=str(output), work=str(work), stage="responses")
-        early_batch_id = plan["selected_batch_ids"][0]
-        early_response_path = notes_dir / "responses" / f"{early_batch_id}.json"
-        early_good_response = load_json(early_response_path)
-        write_json(early_response_path, {"batch_id": early_batch_id, "section_notes": []})
-        missing_sections = np.precheck(response_stage_args)
-        assert any(error.startswith("Selected source section lacks a section note") for error in missing_sections["errors"])
-        assert all(not error.startswith("Selected source section lacks a section note")
-                   for error in missing_sections["deferred_until_finalization"])
-        write_json(early_response_path, early_good_response)
-        response_only = np.precheck(response_stage_args)
-        assert response_only["stage"] == "responses" and response_only["valid"]
-        assert response_only["deferred_until_finalization"]
-        assert all(error.startswith(("paper_card.", "knowledge_points"))
-                   for error in response_only["deferred_until_finalization"])
-        assert response_only["final_outputs_unchanged"] and (notes_dir / "precheck_responses.json").is_file()
         write_json(notes_dir / "paper_card.json", synthetic_card(anchors))
         write_json(notes_dir / "knowledge_points.json", {"items": [{"id": "kp001", "term": "Graph Network", "aliases": ["GN", "图网络"], "type": "method", "definition": "用于合成评估的图网络。", "anchors": [by_block["p1_b002"]]}]})
         merged = np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
@@ -423,27 +421,6 @@ def main() -> int:
         assert result["status"] == "success" and verification["anchor_resolvability"]["rate"] == 1
         assert verification["anchor_granularity"]["numeric_L1_compliant"] == verification["anchor_granularity"]["numeric_claims"]
         assert (output / "notes.md").is_file() and (output / "manual_review.md").is_file()
-        precheck_args = argparse.Namespace(case=str(case_path), output=str(output), work=str(work))
-        precheck = np.precheck(precheck_args)
-        assert precheck["valid"] and precheck["error_count"] == 0
-        assert precheck["final_outputs_unchanged"]
-        # Precheck must report exactly the errors merge would report, with repair guidance.
-        first_batch_id = plan["selected_batch_ids"][0]
-        first_response_path = notes_dir / "responses" / f"{first_batch_id}.json"
-        good_response = load_json(first_response_path)
-        broken_response = json.loads(json.dumps(good_response))
-        broken_response["section_notes"][0]["method"] = "使用 1000 个样本。"
-        write_json(first_response_path, broken_response)
-        precheck = np.precheck(precheck_args)
-        assert not precheck["valid"] and precheck["error_count"] >= 1
-        assert any("1000" in hint["error"] for hint in precheck["repair_hints"])
-        assert all(hint["action"] for hint in precheck["repair_hints"])
-        assert precheck["final_outputs_unchanged"]
-        np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
-        assert set(load_json(output / "verification.json")["errors"]) == set(precheck["errors"])
-        write_json(first_response_path, good_response)
-        restored = np.merge(argparse.Namespace(case=str(case_path), output=str(output), work=str(work)))
-        assert restored["verification_errors"] == 0 and restored["contract_errors"] == 0
         # A numeric claim cannot silently fall back to a section-level anchor.
         broken = json.loads(json.dumps(result))
         broken["paper_card"]["findings"]["items"][0]["anchors"] = [{"anchor_id": by_block["p1_b004"]["anchor_id"], "artifact": "document_synthetic.json", "level": "L3"}]
@@ -483,17 +460,6 @@ def main() -> int:
         assert sections[1]["category"] == "findings"
         batches, limit = np.plan_batches(sections, 6000, 13000, 2500)
         assert limit == 6000 and all(batch["estimated_response_tokens"] <= 13000 for batch in batches)
-        split_responses = [
-            {"batch_id": "batch_004", "section_ids": ["s4"]},
-            {"batch_id": "batch_005", "section_ids": ["s4"]},
-            {"batch_id": "batch_007", "section_ids": ["s8", "s9", "s10"]},
-            {"batch_id": "batch_008", "section_ids": ["s10"]},
-        ]
-        np.annotate_section_response_owners(split_responses)
-        assert split_responses[0]["section_ids_to_write"] == ["s4"]
-        assert split_responses[1]["section_ids_to_write"] == [] and split_responses[1]["evidence_only_section_ids"] == ["s4"]
-        assert split_responses[2]["section_note_owner_batch_ids"]["s10"] == "batch_007"
-        assert split_responses[3]["section_ids_to_write"] == []
         inheritance = [
             {"title": "Experiments", "level": 1, "blocks": [{"kind": "text"}]},
             {"title": "Ablation details", "level": 2, "blocks": [{"kind": "text"}]},

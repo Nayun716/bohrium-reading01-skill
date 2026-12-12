@@ -1,0 +1,94 @@
+{
+  "schema_version": "notes-r12-parser-recovery/v1",
+  "development_only": true,
+  "paper_id": "P3",
+  "old_tables": 21,
+  "new_tables": 17,
+  "removed_false_candidates": [
+    "p6_t01",
+    "p6_t02",
+    "p7_t02",
+    "p9_t01"
+  ],
+  "preserved_real_numeric_table": "p7_t01",
+  "sections_before": 21,
+  "sections_after": 21,
+  "recovered_blocks": [
+    {
+      "block_id": "p6_b003",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    },
+    {
+      "block_id": "p6_b004",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    },
+    {
+      "block_id": "p6_b009",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    },
+    {
+      "block_id": "p6_b010",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    },
+    {
+      "block_id": "p6_b012",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    },
+    {
+      "block_id": "p6_b014",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    },
+    {
+      "block_id": "p7_b021",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    },
+    {
+      "block_id": "p7_b022",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    },
+    {
+      "block_id": "p9_b016",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    },
+    {
+      "block_id": "p9_b017",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    },
+    {
+      "block_id": "p9_b018",
+      "old_kind": "table_cell_text",
+      "new_kind": "text",
+      "anchor_present": true
+    }
+  ],
+  "all_recovered_blocks_anchored": true,
+  "guard": "Only unruled text candidates are rejected when prose-like; source blocks remain TEXT and ordered. Numeric tables with stable numeric columns are retained.",
+  "caption_fix": "Prose such as 'Table 2 shows ...' is not a caption.",
+  "heading_guard": "0.x numeric prose and candidates with an internal sentence boundary are not numbered headings.",
+  "synthetic_tests": "19/19",
+  "evidence": [
+    "runs/R12_P3_fresh/output/document_bert.json",
+    "runs/R12_P3_reparse_v2/output/document_bert.json",
+    "runs/R12_P3_reparse_v2/output/anchors.json"
+  ]
+}

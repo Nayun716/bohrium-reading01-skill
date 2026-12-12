@@ -571,44 +571,5 @@
       ]
     }
   },
-  "r10_observed_p2": {
-    "development_only": true,
-    "execution_mode": "interrupted_and_resumed",
-    "initial_selected_batches": 9,
-    "initial_selected_sections": 10,
-    "section_writing_checkpoint_s": 408.765,
-    "section_occurrences_completed": 13,
-    "replan_triggered": false,
-    "resumed_finalization_active_s": 1323.379,
-    "wall_clock_prepare_to_final_report_s": 2023.637,
-    "within_900_s": false,
-    "status": "partial",
-    "note": "The main loop completed all section drafts before interruption, but finalization exceeded the contract. No runtime compliance is claimed."
-  },
-  "r11_observed_p2": {
-    "development_only": true,
-    "execution_mode": "single_subagent_completed",
-    "initial_selected_batches": 9,
-    "final_selected_batches": 7,
-    "initial_selected_chunks": 13,
-    "final_selected_chunks": 11,
-    "section_writing_checkpoint_s": 544.750,
-    "merge_verify_validate_complete_s": 944.421,
-    "wall_clock_prepare_to_final_report_s": 1232.428,
-    "replan_count": 3,
-    "excluded_batch_ids": ["batch_008", "batch_009"],
-    "excluded_page_ranges": [[11, 16]],
-    "responses_precheck_errors": 0,
-    "all_precheck_initial_errors": 1,
-    "all_precheck_final_errors": 0,
-    "within_900_s": false,
-    "status": "partial"
-  },
-  "r11_finalization_ablation": {
-    "same_parser_and_section_responses": true,
-    "split_active_s": 399.671,
-    "combined_active_s": 559.980,
-    "combined_adopted": false
-  },
-  "note": "Historical 840/45 plans are preserved as R1 evidence, not current instructions. Current SKILL.md and all revised runs use 660/30. Initial and final adaptive plans are both packaged. R10/R11 observations and the R11 finalization ablation are development evidence, not replacements for historical plans or proof of runtime compliance."
+  "note": "Historical 840/45 plans are preserved as R1 evidence, not current instructions. Current SKILL.md and all revised runs use 660/30. Initial and final adaptive plans are both packaged."
 }

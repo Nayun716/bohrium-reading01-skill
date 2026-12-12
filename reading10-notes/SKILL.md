@@ -67,43 +67,25 @@ prepare 首次写入 `notes_run.json`；checkpoint 用单调时钟和解析已�
 
 逐批读取批次 JSON，在同一 `section_id` 的多个 chunk 间合并理解，但每节只写一条笔记。将响应写到 `WORK/notes/responses/batch_NNN.json`，格式严格遵循批次中的 `response_schema`。
 
-批次中的 `section_note_owner_batch_ids` 指定每节唯一的笔记所有者；只给 `section_ids_to_write` 写笔记。`evidence_only_section_ids` 仍需阅读和用于综合，但其响应中不得重复写该节；若本批没有所有章节，`section_notes` 应为空数组。写作前先读该节所有已选 chunk，不要等到 merge 再合并重复笔记。重规划后以最新批次的所有者标记为准。
-
 每条 `section_notes` 必须包含：`section_id`、原文 `title`、`title_zh`、`purpose`、`method`、`result`、`conclusion`、`transition`、`anchors`。某节确实没有某类内容时留空并在笔记中说明，不得从其他论文补全。`transition` 只写原文可支持的论证承接，不得虚构作者意图。
 
-锚点从批次的 `anchors` 复制，至少带 `anchor_id`、`artifact`、`level`。数值、单位、公式编号、引用标记、表格值和具体条件使用 L1，并把 `quote` 缩窄为支持该主张的逐字原文子串；普通方法或过程至少 L2。中文笔记必须保留源数值形式，例如 `10 million`、`2050`，不得只写成“一千万”“二〇五〇”而绕过逐字数值核验；未经核验不得添加换算值。数字与单位按源文字符序列核对：源文常把 `28.4` 与 `BLEU` 写成 `BLEU score of 28.4` 或跨行分隔，笔记写成相邻的“28.4 BLEU”可能无法接地；优先沿用源文语序，如“BLEU 分数为 28.4”。版本号、表号、模型编号和 `F1` 等也会触发 token 检查，保留时须给出包含该标识的 L1 引文。规则见 `references/anchor-granularity.md`。
+锚点从批次的 `anchors` 复制，至少带 `anchor_id`、`artifact`、`level`。数值、单位、公式编号、引用标记、表格值和具体条件使用 L1，并把 `quote` 缩窄为支持该主张的逐字原文子串；普通方法或过程至少 L2。**先选定能支持论断的引文，再写中文。**正文一旦出现阿拉伯数字、带数字的版本/模型名、`Table 3` 这类表号或公式编号，同一 L1 `quote` 必须逐字包含相应字符序列；不必要的表号可不写，但不能留下无引文支持的 token。中文笔记必须保留源数值形式，例如 `10 million`、`2050`，不得只写成“一千万”“二〇五〇”而绕过逐字数值核验；未经核验不得添加换算值。非源数值的附带计数也不要写成“两个、三类、四点”等中文数词，可改为“分别、若干、多种”或删去空泛计数，避免触发与源数值相同的核验；不得因此删除真实数值。上述规则同样适用于卡片与知识点。规则见 `references/anchor-granularity.md`。
 
 失败的批次可重试，但计入 64 请求预算。不要把两个章节的 `section_id` 合并，也不要按通用“背景—方法—结果”模板重排原文。
 
 ## 4. 生成论文卡片和可检索知识点
 
-在完成**全部已选章节响应**后，先运行一次 checkpoint；尚未到 `merge_now` 时，再运行一次 `precheck --stage responses`。该阶段只延后尚未生成的卡片/知识点错误，缺失批次或章节笔记仍是必须修复的当前错误。按 `repair_hints` 修正并复检后，再基于已核验章节、原文证据和候选写论文卡片。不要在每个批次后运行此预检，也不要让它触发重规划。
-
-```bash
-python "$SKILL_DIR/scripts/notes_pipeline.py" precheck \
-  --case "$CASE" --output "$OUTPUT" --work "$WORK" --stage responses
-```
-
-论文卡片与知识点文件之间仍各运行一次 checkpoint，若返回 `merge_now` 则停止新增内容并保存当前最佳字段：
+在完成章节响应后，先运行一次 checkpoint；随后基于原文章节笔记、证据和候选写论文卡片。论文卡片与知识点文件之间也各运行一次 checkpoint，若返回 `merge_now` 则停止新增内容并保存当前最佳字段：
 
 - `WORK/notes/paper_card.json`：`research_question`、`data`、`method`、`findings`、`limitations`、`preconditions` 六字段；结构见 `docs/field-dictionary.md` 与 `references/paper-card-template.json`。
 - `WORK/notes/knowledge_points.json`：`items` 数组；每项含稳定 `id`、原文 `term`、`aliases`、`type`、`definition`、`anchors`。中文译名放 `aliases`，不要替换原文术语。逐一核对 `knowledge_candidates.json`：确认有效的缩写—全称对必须在同一条目内同时保留 `term/aliases`；剔除误检时说明理由，不得仅因候选未核实就忽略整组。
 - 可选 `WORK/notes/conflicts.json`：材料内部冲突或同概念不一致定义，保留双方位置。
 
-`preconditions` 必须说明结论或方法成立的范围、样本、条件、假设或对照，并用 `applies_to` 指向相应 `finding_id` 或方法名。每项 `type` 只能取 `scope`、`sample`、`condition`、`assumption`、`control`；内部 ID 只写入 `applies_to`，不要写进科学论断文本。逐一审阅候选块，优先把直接限定发现的候选转写为独立条件并关联发现；不能因为已有若干条目就停止审阅其余候选。候选扫描只是召回辅助，核实后才能写入，不能把未核实候选批量复制为事实。若某字段确属未报告，保留空 `items`，在 `paper_card.field_notes` 写明检索范围和“未报告”，不要为了非空而造条目。
+`preconditions` 必须说明结论或方法成立的范围、样本、条件、假设或对照，并用 `applies_to` 指向相应 `finding_id` 或方法名。逐一审阅候选块，优先把直接限定发现的候选转写为独立条件并关联发现；不能因为已有若干条目就停止审阅其余候选。候选扫描只是召回辅助，核实后才能写入，不能把未核实候选批量复制为事实。若某字段确属未报告，保留空 `items`，在 `paper_card.field_notes` 写明检索范围和“未报告”，不要为了非空而造条目。
 
 ## 5. 合并、独立复核与合同收尾
 
 merge 前再运行 checkpoint；600 秒后不再发起扩展性视觉复核或新的非必要请求，优先保存已核实字段并完成合同收尾。
-
-卡片、知识点和可选冲突文件写完后，再运行**一次**只读 `precheck --stage all`。两个阶段共用的装配和核验函数与 merge 相同，但不修改 `result.json` 或 `verification.json`。无错误就直接 merge；有错误时按 `repair_hints` 修正响应或字段文件后再预检。预检只允许出现在“全部章节完成后”和“最终字段完成后”两个边界，不要在章节批次之间运行，不要因预检重规划预算、扩展候选或打断章节写作。
-
-```bash
-python "$SKILL_DIR/scripts/notes_pipeline.py" precheck \
-  --case "$CASE" --output "$OUTPUT" --work "$WORK" --stage all
-```
-
-merge 仍是最终权威核验。
 
 ```bash
 python "$SKILL_DIR/scripts/notes_pipeline.py" checkpoint --output "$OUTPUT" --work "$WORK"
