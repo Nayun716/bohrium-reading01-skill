@@ -1,0 +1,37 @@
+{
+  "schema_version": "notes-r13-rejected-card-synthesis/v1",
+  "development_only": true,
+  "adopted": false,
+  "reason": "Document-level card expansion improved selected findings but did not preserve other fields reliably and became too slow when full field retention was required. The strategy was stopped after two controlled fresh card experiments and is absent from final R13.",
+  "shared_controls": {
+    "paper": "P3",
+    "parser_budget_section_responses": "preserved R3",
+    "paper_card": "freshly generated without reading the R3 card beforehand",
+    "knowledge_points": "preserved R3 for controlled merge",
+    "new_section_or_knowledge_generations": 0
+  },
+  "run_1": {
+    "path": "runs/R13_P3_card_fresh",
+    "card_generation_s": 247.116,
+    "merge_errors": [1, 0],
+    "paper_card_item_counts_before": "1/7/5/5/2/10",
+    "paper_card_item_counts_after": "1/6/2/8/2/9",
+    "added_main_findings": ["No NSP", "LTR & No NSP", "model size"],
+    "five_original_finding_groups_retained": true,
+    "adverse_result": "data fell 7 to 6, method 5 to 2, preconditions 10 to 9; non-target fields were compressed",
+    "anchors": "196/196",
+    "numeric_claims_L1": "31/31"
+  },
+  "run_2": {
+    "path": "runs/R13_P3_card_fresh_v2",
+    "additional_instruction": "Do not sacrifice any existing data, method, limitation, or precondition detail",
+    "card_generation_s": 649.536,
+    "merge_errors": [23, 0, 0],
+    "paper_card_item_counts_after": "1/9/11/8/5/21",
+    "anchors": "286/286",
+    "numeric_claims_L1": "53/53",
+    "numeric_tokens": "437 checked, 0 ungrounded",
+    "adverse_result": "A single card generation took 649.536 seconds and required 23 initial error repairs; unsuitable for the 900-second end-to-end budget"
+  },
+  "final_decision": "Neither prompt variant is present in R13. R13 instead adds deterministic source-only navigation during merge with no model requests."
+}

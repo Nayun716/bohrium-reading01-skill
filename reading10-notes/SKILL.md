@@ -69,7 +69,7 @@ prepare 首次写入 `notes_run.json`；checkpoint 用单调时钟和解析已�
 
 每条 `section_notes` 必须包含：`section_id`、原文 `title`、`title_zh`、`purpose`、`method`、`result`、`conclusion`、`transition`、`anchors`。某节确实没有某类内容时留空并在笔记中说明，不得从其他论文补全。`transition` 只写原文可支持的论证承接，不得虚构作者意图。
 
-锚点从批次的 `anchors` 复制，至少带 `anchor_id`、`artifact`、`level`。数值、单位、公式编号、引用标记、表格值和具体条件使用 L1，并把 `quote` 缩窄为支持该主张的逐字原文子串；普通方法或过程至少 L2。**先选定能支持论断的引文，再写中文。**正文一旦出现阿拉伯数字、带数字的版本/模型名、`Table 3` 这类表号或公式编号，同一 L1 `quote` 必须逐字包含相应字符序列；不必要的表号可不写，但不能留下无引文支持的 token。中文笔记必须保留源数值形式，例如 `10 million`、`2050`，不得只写成“一千万”“二〇五〇”而绕过逐字数值核验；未经核验不得添加换算值。非源数值的附带计数也不要写成“两个、三类、四点”等中文数词，可改为“分别、若干、多种”或删去空泛计数，避免触发与源数值相同的核验；不得因此删除真实数值。上述规则同样适用于卡片与知识点。规则见 `references/anchor-granularity.md`。
+锚点从批次的 `anchors` 复制，至少带 `anchor_id`、`artifact`、`level`。数值、单位、公式编号、引用标记、表格值和具体条件使用 L1，并把 `quote` 缩窄为支持该主张的逐字原文子串；普通方法或过程至少 L2。中文笔记必须保留源数值形式，例如 `10 million`、`2050`，不得只写成“一千万”“二〇五〇”而绕过逐字数值核验；未经核验不得添加换算值。规则见 `references/anchor-granularity.md`。
 
 失败的批次可重试，但计入 64 请求预算。不要把两个章节的 `section_id` 合并，也不要按通用“背景—方法—结果”模板重排原文。
 
@@ -96,7 +96,7 @@ python "$SKILL_DIR/scripts/notes_pipeline.py" verify \
 python "$SKILL_DIR/scripts/validate_result.py" --case "$CASE" --result "$OUTPUT/result.json"
 ```
 
-`merge` 生成 `notes.md`、`paper_card.json`、`knowledge_points.json`、`glossary.json`、`verification.json`、`manual_review.md` 和完整 `result.json`。它检查锚点解析、L1 引文逐字包含、数值/单位/引用标记、发现锚点等级、字段完备、批次与章节覆盖、术语重复及定义冲突。机器通过不代表语义准确，必须完成 `manual_review.md` 中与实际材料相关的检查。
+`merge` 生成 `notes.md`、`paper_card.json`、`knowledge_points.json`、`glossary.json`、`section_evidence_index.json`、`verification.json`、`manual_review.md` 和完整 `result.json`。其中 `section_evidence_index` 按原章节顺序列出全部章节；未摘要章节只附确定性选择的 L1 原文导航锚点、页码、bbox 和逐字 excerpt，明确标为 `source_anchors_only`，**不计为章节笔记完成，也不生成新的科学论断**。完整锚点仍在 `anchors.json`，不得用该导航冒充模型已阅读全文或把状态改为 `success`。merge 同时检查锚点解析、L1 引文逐字包含、数值/单位/引用标记、发现锚点等级、字段完备、批次与章节覆盖、术语重复及定义冲突。机器通过不代表语义准确，必须完成 `manual_review.md` 中与实际材料相关的检查。
 
 打开涉及关键结论、双栏、表格、公式和 OCR 的 PNG 预览。发现错误时修正 Agent 响应或字段文件并重新 merge/verify；不得直接篡改验证报告。完成当前案例特定的其他 `output_contract` 字段后再次校验。若验证错误、预算排除、OCR 或其他不确定性仍存在，保持 `partial`；仅当实际完成且合同允许时改为 `success`。
 

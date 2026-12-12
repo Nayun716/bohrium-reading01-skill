@@ -23,6 +23,8 @@ python scripts/notes_pipeline.py verify --case /input/case.json --output /app/ou
 python scripts/validate_result.py --case /input/case.json --result /app/output/result.json
 ```
 
+merge 额外生成 `section_evidence_index.json`，并在 `notes.md` 附未摘要章节的原文导航。该索引按原章节顺序保留全部章节；source-only 条目仅复制既有 L1 锚点，不是模型摘要，不增加章节完成数，也不改变 `partial` 状态。
+
 完整字段和异常合同见 `SKILL.md`、`docs/field-dictionary.md`、`references/anchor-granularity.md`。依赖为 Python 3、运行环境已有的 PyMuPDF/Poppler；OCR 使用平台声明工具或已有 Tesseract。评分运行不安装新包，不访问作者个人文件。
 
 ## 来源和维护

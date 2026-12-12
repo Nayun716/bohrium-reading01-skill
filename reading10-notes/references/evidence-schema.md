@@ -80,6 +80,12 @@ Save `page_NNNN.json` under `<ocr-dir>/<document-stem>/`, using the exact stem s
 
 `bbox` in this handoff is `[left, top, right, bottom]` in pixels of the corresponding rendered PNG. The extractor converts it to PDF points and retains both. Omit bbox when unavailable rather than inventing one. Confidence is the OCR engine's mean word confidence on its native 0–100 scale when available.
 
+## Section evidence index
+
+`section_evidence_index.json` follows source section order. Each entry contains `section_id`, original title/number/page, `coverage` (`summarized`, `selected_response_missing`, or `budget_excluded`), `evidence_mode`, and `source_anchor_count`. Summarized sections have empty `navigation_anchors`. Other sections may contain up to four deterministic L1 navigation anchors selected from the first, last, numeric-dense, and result-like source blocks. Each navigation anchor retains `anchor_id`, artifact, page, block, bbox, source tool, and `quote_excerpt`; the excerpt is an exact prefix of the existing source quote, capped at 1200 characters with an explicit truncation flag.
+
+This index is source navigation only. It is not an Agent-written summary, adds no scientific claim, does not increment section completion, and cannot change a partial result to success. Full source anchors remain in `anchors.json`.
+
 ## Change and uncertainty records
 
 A change record has `step`, `detail`, and an actual UTC `time`. An uncertainty has `what` and `why`, plus `page`, `block_id`, `image`, or another locator when applicable. Record only actions that occurred and uncertainties with a concrete basis.

@@ -270,41 +270,6 @@ def infer_spans(rows: list[Any], matrix: list[list[str]]) -> tuple[list[dict[str
     return cells, spans
 
 
-TABLE_CAPTION_START_RE = re.compile(r"^(?:table|表)\s*[A-Za-z]?\d+", re.I)
-TABLE_CAPTION_PROSE_VERB_RE = re.compile(
-    r"^(?:shows?|presents?|summari[sz]es?|compares?|lists?|reports?|demonstrates?|indicates?)\b", re.I)
-NUMERIC_TABLE_CELL_RE = re.compile(
-    r"^[\s+\-–—±]?(?:\d+(?:[.,:/-]\d+)*%?|[-–—])[\s†‡*]*$")
-
-
-def is_table_caption_text(text: str) -> bool:
-    """Distinguish captions from prose such as 'Table 2 shows ...'."""
-    value = normalized(text)
-    match = TABLE_CAPTION_START_RE.match(value)
-    return bool(match and not TABLE_CAPTION_PROSE_VERB_RE.match(value[match.end():].lstrip(" :.\t")))
-
-
-def text_candidate_looks_like_prose(matrix: list[list[str]]) -> bool:
-    """Reject unruled candidates that slice paragraphs into fake columns.
-
-    Rejection is safer than acceptance here: source blocks remain ordinary text
-    instead of being superseded by a table. Numeric tables need a stable numeric
-    column; all-text tables are retained only when their cells remain short.
-    """
-    cells = [str(cell).strip() for row in matrix for cell in row if str(cell).strip()]
-    if len(cells) < 6:
-        return False
-    columns = list(zip(*matrix)) if matrix else []
-    for column in columns:
-        values = [str(cell).strip() for cell in column if str(cell).strip()]
-        numeric = sum(bool(NUMERIC_TABLE_CELL_RE.fullmatch(cell)) for cell in values)
-        if values and numeric >= 2 and numeric / len(values) >= 0.3:
-            return False
-    mean_words = statistics.mean(len(cell.split()) for cell in cells)
-    long_ratio = sum(len(cell.split()) >= 4 for cell in cells) / len(cells)
-    return mean_words >= 1.8 or long_ratio >= 0.08
-
-
 def run_in_heading_boundary(item: dict[str, Any]) -> float | None:
     """Locate a short bold run-in heading followed by ordinary prose.
 
@@ -318,7 +283,7 @@ def run_in_heading_boundary(item: dict[str, Any]) -> float | None:
         text = normalized(line.get("text", ""))
         if not text or len(text) > 80 or len(text.split()) > 8 or line.get("bold_ratio", 0) < 0.8:
             continue
-        if is_table_caption_text(text) or re.fullmatch(r"[\d\W_]+", text):
+        if re.match(r"^(?:table|表)\s*[A-Za-z]?\d+", text, re.I) or re.fullmatch(r"[\d\W_]+", text):
             continue
         following = lines[index + 1:]
         prose = [other for other in following if other.get("bold_ratio", 1) < 0.5
@@ -347,7 +312,7 @@ def table_caption_clips(page: Any) -> list[tuple[list[float], str, bool]]:
         text = normalized(" ".join(line["text"] for line in lines))
         if text and block.get("bbox"):
             items.append({"text": text, "bbox": block["bbox"], "lines": lines})
-    captions = [item for item in items if is_table_caption_text(item["text"])]
+    captions = [item for item in items if re.match(r"^(?:table|表)\s*[A-Za-z]?\d+", item["text"], re.I)]
     clips = []
     for caption in captions:
         cb = caption["bbox"]
@@ -363,7 +328,7 @@ def table_caption_clips(page: Any) -> list[tuple[list[float], str, bool]]:
                 continue
             run_in_y = run_in_heading_boundary(item)
             numbered_heading = HEADING_RE.match(item["text"])
-            if (numbered_heading and plausible_numbered_heading(numbered_heading)) or is_table_caption_text(item["text"]):
+            if (numbered_heading and plausible_numbered_heading(numbered_heading)) or re.match(r"^(?:table|表)\s*[A-Za-z]?\d+", item["text"], re.I):
                 boundaries.append(item["bbox"][1])
             elif run_in_y is not None:
                 boundaries.append(run_in_y)
@@ -429,9 +394,6 @@ def extract_tables(page: Any, page_number: int, deadline: float | None = None) -
         try:
             raw = table.extract()
             matrix = [[cell or "" for cell in row] for row in raw]
-            if source.endswith("candidate") and text_candidate_looks_like_prose(matrix):
-                warnings.append(f"Rejected prose-like text-alignment candidate p{page_number}_t{index:02d}; retained source blocks as ordinary text.")
-                continue
             cells, spans = infer_spans(table.rows, matrix)
             tables.append({
                 "table_id": f"p{page_number}_t{index:02d}", "page": page_number,
@@ -824,10 +786,6 @@ def plausible_numbered_heading(heading: re.Match[str] | None) -> bool:
     number, title = heading.group(1), heading.group(2).strip()
     parts = number.split(".")
     if not parts or not parts[0].isdigit() or int(parts[0]) > 30:
-        return False
-    if len(parts) > 1 and int(parts[0]) == 0:
-        return False
-    if re.search(r"[.!?]\s+\S", title):
         return False
     if not re.search(r"[^\W\d_]", title, re.UNICODE):
         return False
