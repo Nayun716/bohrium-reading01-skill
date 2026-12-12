@@ -316,31 +316,6 @@ def main() -> int:
         assert bounded and clip[3] < 250, (clip, bounded)
         assert not numeric_bounded and numeric_clip[3] > 250, (numeric_clip, numeric_bounded)
 
-    @register("section_evidence_index_source_only")
-    def test_section_evidence_index(root: Path) -> None:
-        order = [{"section_id": "s1", "title": "Method", "page": 1},
-                 {"section_id": "s2", "title": "Ablation", "page": 2}]
-        source_quotes = ["We evaluate the synthetic ablation under controlled conditions.",
-                         "The baseline obtains 80.1 accuracy and 79.9 F1 on the synthetic dev set.",
-                         "Results demonstrate that removing the component reduces accuracy by 2.4 points.",
-                         "The final paragraph states the limit of this synthetic experiment."]
-        anchors = [{"anchor_id": "s1_a", "section_id": "s1", "level": "L1", "quote": "A sufficiently long method paragraph."}]
-        anchors += [{"anchor_id": f"s2_a{i}", "section_id": "s2", "level": "L1", "artifact": "doc.json",
-                     "page": 2, "block_id": f"b{i}", "bbox": [1, 2, 3, 4], "quote": quote}
-                    for i, quote in enumerate(source_quotes)]
-        notes = [{"section_id": "s1", "anchors": [{"anchor_id": "s1_a"}]}]
-        index = np.build_section_evidence_index(order, anchors, {"s1"}, notes)
-        first, second = index["sections"]
-        assert first["coverage"] == "summarized" and first["navigation_anchors"] == []
-        assert second["coverage"] == "budget_excluded" and second["evidence_mode"] == "source_anchors_only"
-        assert len(second["navigation_anchors"]) == 4
-        assert second["navigation_anchors"][0]["quote_excerpt"] == source_quotes[0]
-        assert second["navigation_anchors"][-1]["quote_excerpt"] == source_quotes[-1]
-        assert all(item["excerpt_is_exact_source_prefix"] for item in second["navigation_anchors"])
-        markdown = np.notes_markdown({"section_notes": [], "knowledge_points": [], "section_evidence_index": index})
-        assert "未摘要章节的原文证据导航" in markdown and "80.1" in markdown
-        assert index["claim_status"] == "source_navigation_only_not_agent_summary"
-
     @register("benchmark_metric_guards")
     def test_metric_guards(root: Path) -> None:
         source = [{"section_id": "s1", "title": "Introduction"}, {"section_id": "s2", "title": "Results"}]

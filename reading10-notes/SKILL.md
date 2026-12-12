@@ -96,7 +96,7 @@ python "$SKILL_DIR/scripts/notes_pipeline.py" verify \
 python "$SKILL_DIR/scripts/validate_result.py" --case "$CASE" --result "$OUTPUT/result.json"
 ```
 
-`merge` 生成 `notes.md`、`paper_card.json`、`knowledge_points.json`、`glossary.json`、`section_evidence_index.json`、`verification.json`、`manual_review.md` 和完整 `result.json`。其中 `section_evidence_index` 按原章节顺序列出全部章节；未摘要章节只附确定性选择的 L1 原文导航锚点、页码、bbox 和逐字 excerpt，明确标为 `source_anchors_only`，**不计为章节笔记完成，也不生成新的科学论断**。完整锚点仍在 `anchors.json`，不得用该导航冒充模型已阅读全文或把状态改为 `success`。merge 同时检查锚点解析、L1 引文逐字包含、数值/单位/引用标记、发现锚点等级、字段完备、批次与章节覆盖、术语重复及定义冲突。机器通过不代表语义准确，必须完成 `manual_review.md` 中与实际材料相关的检查。
+`merge` 生成 `notes.md`、`paper_card.json`、`knowledge_points.json`、`glossary.json`、`verification.json`、`manual_review.md` 和完整 `result.json`。它检查锚点解析、L1 引文逐字包含、数值/单位/引用标记、发现锚点等级、字段完备、批次与章节覆盖、术语重复及定义冲突。机器通过不代表语义准确，必须完成 `manual_review.md` 中与实际材料相关的检查。
 
 打开涉及关键结论、双栏、表格、公式和 OCR 的 PNG 预览。发现错误时修正 Agent 响应或字段文件并重新 merge/verify；不得直接篡改验证报告。完成当前案例特定的其他 `output_contract` 字段后再次校验。若验证错误、预算排除、OCR 或其他不确定性仍存在，保持 `partial`；仅当实际完成且合同允许时改为 `success`。
 

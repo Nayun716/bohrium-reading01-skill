@@ -16,12 +16,6 @@
       "anchors": [{"anchor_id": "p1_s2_b004", "artifact": "document_synthetic.json", "level": "L1", "page": 1, "section_id": "s2", "block_id": "p1_b004", "bbox": [1, 50, 240, 70], "quote": "Accuracy was 92% only on the synthetic test set."}]
     }
   ],
-  "section_evidence_index": {
-    "schema_version": "section-evidence-index/v1",
-    "generated_by": "deterministic_merge",
-    "claim_status": "source_navigation_only_not_agent_summary",
-    "sections": [{"section_id": "s2", "title": "Results", "page": 1, "coverage": "summarized", "evidence_mode": "agent_section_note", "source_anchor_count": 1, "note_anchor_ids": ["p1_s2_b004"], "navigation_anchors": []}]
-  },
   "paper_card": {
     "research_question": {"text": "示意研究问题", "anchors": [{"anchor_id": "p1_s1_b002", "artifact": "document_synthetic.json", "level": "L2"}]},
     "data": {"items": [{"name": "合成测试集", "description": "仅用于演示", "size": 100, "anchors": [{"anchor_id": "p1_s1_b002", "artifact": "document_synthetic.json", "level": "L1", "quote": "100 samples"}]}]},

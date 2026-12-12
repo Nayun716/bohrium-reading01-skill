@@ -834,8 +834,6 @@ def verify_loaded(result: dict[str, Any], anchors: list[dict[str, Any]], plan: d
     knowledge = result.get("knowledge_points", [])
     normalized = [normalized_term(knowledge_term(item)) for item in knowledge if isinstance(item, dict) and knowledge_term(item)]
     duplicate_count = sum(count - 1 for count in Counter(normalized).values() if count > 1)
-    indexed_sections = result.get("section_evidence_index", {}).get("sections", [])
-    source_only_sections = [section for section in indexed_sections if section.get("coverage") != "summarized"]
     verification = {
         "schema_version": "notes-verification/v1", "checked_at": utc_now(),
         "valid": not errors, "errors": errors, "warnings": warnings,
@@ -851,11 +849,7 @@ def verify_loaded(result: dict[str, Any], anchors: list[dict[str, Any]], plan: d
         "source_coverage": {"selected_batches": len(expected_batches), "responses": len(expected_batches & set(responses)),
                             "missing_batches": missing_batches,
                             "selected_sections": len(expected_sections), "section_notes_for_selected": len(expected_sections & observed_sections),
-                            "budget_excluded_batches": plan.get("excluded_batch_ids", []),
-                            "evidence_indexed_sections": len(indexed_sections),
-                            "source_only_sections": len(source_only_sections),
-                            "source_only_navigation_anchors": sum(len(section.get("navigation_anchors", []))
-                                                                  for section in source_only_sections)},
+                            "budget_excluded_batches": plan.get("excluded_batch_ids", [])},
         "knowledge_points": {"count": len(knowledge), "normalized_duplicate_count": duplicate_count,
                              "duplicate_rate": duplicate_count / len(knowledge) if knowledge else None},
         "conflict_candidates": len(result.get("conflicts", [])),
@@ -921,64 +915,6 @@ def merge_knowledge(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], 
     return merged, conflicts
 
 
-def build_section_evidence_index(order: list[dict[str, Any]], anchors: list[dict[str, Any]],
-                                 selected_section_ids: set[str], section_notes: list[dict[str, Any]]) -> dict[str, Any]:
-    """Expose source-only navigation for sections without an Agent-written note.
-
-    This index adds no scientific claims and never counts as section coverage.
-    Excerpts are exact prefixes of existing L1 anchors chosen deterministically.
-    """
-    by_section: dict[str, list[tuple[int, dict[str, Any]]]] = defaultdict(list)
-    for position, anchor in enumerate(anchors):
-        by_section[str(anchor.get("section_id", ""))].append((position, anchor))
-    notes_by_section = {note.get("section_id"): note for note in section_notes if isinstance(note, dict)}
-    entries = []
-    for section in order:
-        section_id = str(section.get("section_id", ""))
-        summarized = section_id in notes_by_section
-        selected = section_id in selected_section_ids
-        coverage = "summarized" if summarized else ("selected_response_missing" if selected else "budget_excluded")
-        available = [(position, anchor) for position, anchor in by_section.get(section_id, [])
-                     if len(compact(str(anchor.get("quote", "")))) >= 20]
-        chosen: dict[int, dict[str, Any]] = {}
-        if not summarized and available:
-            result_words = re.compile(r"\b(?:results?|outperform\w*|improv\w*|demonstrat\w*|show\w*|effects?|ablat\w*|accuracy|F1)\b", re.I)
-            candidates = [available[0], available[-1],
-                          max(available, key=lambda item: (len(token_set(NUMBER_RE, str(item[1].get("quote", "")))),
-                                                          len(str(item[1].get("quote", ""))), -item[0])),
-                          max(available, key=lambda item: (len(result_words.findall(str(item[1].get("quote", "")))),
-                                                          len(str(item[1].get("quote", ""))), -item[0]))]
-            for position, anchor in candidates:
-                chosen[position] = anchor
-        navigation = []
-        for position in sorted(chosen):
-            anchor = chosen[position]
-            quote = str(anchor.get("quote", ""))
-            navigation.append({
-                "anchor_id": anchor.get("anchor_id"), "level": "L1", "artifact": anchor.get("artifact"),
-                "page": anchor.get("page"), "section_id": section_id, "block_id": anchor.get("block_id"),
-                "bbox": anchor.get("bbox"), "source_tool": anchor.get("source_tool"),
-                "quote_excerpt": quote[:1200], "excerpt_truncated": len(quote) > 1200,
-                "excerpt_is_exact_source_prefix": True,
-            })
-        note = notes_by_section.get(section_id, {})
-        entries.append({
-            "section_id": section_id, "artifact": section.get("artifact"), "number": section.get("number"),
-            "title": section.get("title"), "level": section.get("level"), "page": section.get("page"),
-            "coverage": coverage, "evidence_mode": "agent_section_note" if summarized else "source_anchors_only",
-            "source_anchor_count": len(by_section.get(section_id, [])),
-            "note_anchor_ids": [anchor.get("anchor_id") for anchor in note.get("anchors", [])
-                                if isinstance(anchor, dict)] if summarized else [],
-            "navigation_anchors": navigation,
-        })
-    return {
-        "schema_version": "section-evidence-index/v1", "generated_by": "deterministic_merge",
-        "claim_status": "source_navigation_only_not_agent_summary",
-        "note_zh": "未摘要章节仅提供原文证据导航，不计为章节笔记完成，不生成新的科学论断；完整锚点仍见 anchors.json。",
-        "sections": entries,
-    }
-
-
 def notes_markdown(result: dict[str, Any]) -> str:
     lines = ["# 文献结构化笔记", "", "> 本文件由当前案例证据与 Agent 响应生成；语义与图表仍须按 `manual_review.md` 复核。", ""]
     for note in result.get("section_notes", []):
@@ -988,19 +924,6 @@ def notes_markdown(result: dict[str, Any]) -> str:
                       f"- 方法：{note.get('method', '')}", f"- 结果：{note.get('result', '')}",
                       f"- 结论：{note.get('conclusion', '')}", f"- 与下一节的承接：{note.get('transition', '')}",
                       f"- 锚点：{', '.join(str(a.get('anchor_id')) for a in note.get('anchors', []) if isinstance(a, dict))}", ""])
-    pending_evidence = [section for section in result.get("section_evidence_index", {}).get("sections", [])
-                        if section.get("coverage") != "summarized"]
-    if pending_evidence:
-        lines.extend(["## 未摘要章节的原文证据导航", "",
-                      "> 以下内容是确定性复制的 L1 原文定位，不是模型摘要，不计为章节笔记完成；完整原文与几何见 `section_evidence_index.json` 和 `anchors.json`。", ""])
-        for section in pending_evidence:
-            heading = " ".join(str(value) for value in (section.get("number"), section.get("title")) if value)
-            lines.extend([f"### {heading or section.get('section_id', 'Untitled section')}", "",
-                          f"- 覆盖状态：{section.get('coverage')}；证据模式：{section.get('evidence_mode')}；源锚点数：{section.get('source_anchor_count')}"])
-            for anchor in section.get("navigation_anchors", []):
-                excerpt = json.dumps(str(anchor.get("quote_excerpt", ""))[:350], ensure_ascii=False)
-                lines.append(f"- `{anchor.get('anchor_id')}` · 页 {anchor.get('page')} · `{anchor.get('block_id')}` · {excerpt}")
-            lines.append("")
     lines.extend(["## 可检索知识点", ""])
     for item in result.get("knowledge_points", []):
         lines.extend([f"### {item.get('id', '')} {item.get('term', '')}", "",
@@ -1061,9 +984,6 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
     selected_section_ids = {chunk["section_id"] for batch in batches.values() for chunk in batch["chunks"]}
     result["section_notes"] = [section_by_id[section["section_id"]] for section in order
                                if section["section_id"] in selected_section_ids and section["section_id"] in section_by_id]
-    result["section_evidence_index"] = build_section_evidence_index(
-        order, anchors, selected_section_ids, result["section_notes"])
-    write_json(output / "section_evidence_index.json", result["section_evidence_index"])
     card_path = notes_work / "paper_card.json"
     result["paper_card"] = load_json(card_path) if card_path.exists() else empty_card()
     knowledge_path = notes_work / "knowledge_points.json"
@@ -1107,9 +1027,7 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
     add_change(result, "notes_merge", f"Merged {len(result['section_notes'])} section notes and {len(result['knowledge_points'])} deduplicated knowledge points.")
     result["metrics"] = dict(result.get("metrics", {}), notes_anchor_count=verification["anchor_resolvability"]["total"],
                              notes_verification_errors=len(verification["errors"]),
-                             notes_preconditions=len(result["paper_card"].get("preconditions", {}).get("items", [])),
-                             source_only_sections=sum(section["coverage"] != "summarized"
-                                                      for section in result["section_evidence_index"]["sections"]))
+                             notes_preconditions=len(result["paper_card"].get("preconditions", {}).get("items", [])))
     (output / "notes.md").write_text(notes_markdown(result), encoding="utf-8", newline="\n")
     (output / "manual_review.md").write_text(manual_markdown(verification), encoding="utf-8", newline="\n")
     write_json(output / "paper_card.json", result["paper_card"])
@@ -1124,8 +1042,6 @@ def merge(args: argparse.Namespace) -> dict[str, Any]:
         mapping = {"sectionnotes": result["section_notes"], "notes": result["section_notes"],
                    "papercard": result["paper_card"], "knowledgepoints": result["knowledge_points"],
                    "glossary": glossary, "verification": verification,
-                   "sectionevidenceindex": result["section_evidence_index"],
-                   "evidenceindex": result["section_evidence_index"],
                    "markdown": notes_markdown(result), "notesmarkdown": notes_markdown(result)}
         if key in mapping:
             result[name] = mapping[key]
