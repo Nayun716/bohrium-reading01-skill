@@ -689,6 +689,115 @@ def recover_system_table_header(table: dict[str, Any], page: Any, blocks: list[d
     return work
 
 
+def recover_single_group_table_header(table: dict[str, Any], page: Any,
+                                      blocks: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Recover one visible Dev/Test/Validation Set group above a cropped table."""
+    if (table.get("caption_relation") != "above" or table.get("n_cols", 0) < 3
+            or not table.get("matrix") or any(normalized(cell).casefold() in {"dev set", "test set", "validation set"}
+                                             for cell in table["matrix"][0])):
+        return None
+    x0, y0, x1, _ = table["bbox"]
+    words = [word for word in page.get_text("words", clip=[x0 - 10, y0 - 20, x1 + 10, y0 - 1])
+             if normalized(word[4])]
+    lines = []
+    for word in sorted(words, key=lambda item: (item[1], item[0])):
+        if not lines or abs(word[1] - statistics.median(item[1] for item in lines[-1])) > 2:
+            lines.append([word])
+        else:
+            lines[-1].append(word)
+    candidates = []
+    for line in lines:
+        label = normalized(" ".join(word[4] for word in sorted(line, key=lambda item: item[0]))).casefold()
+        if label in {"dev", "dev set", "test", "test set", "validation", "validation set"}:
+            candidates.append(line)
+    if len(candidates) != 1:
+        return None
+    header = sorted(candidates[0], key=lambda word: word[0])
+    column_centers = []
+    for col in range(table["n_cols"]):
+        boxes = [cell["bbox"] for cell in table.get("cells", []) if cell.get("col") == col and cell.get("bbox")
+                 and not cell.get("covered")]
+        if not boxes:
+            return None
+        column_centers.append(statistics.median((box[0] + box[2]) / 2 for box in boxes))
+    spacings = [right - left for left, right in zip(column_centers, column_centers[1:]) if right > left]
+    tolerance = max(6.0, statistics.median(spacings) * 0.35 if spacings else 6.0)
+    header_center = statistics.median((word[0] + word[2]) / 2 for word in header)
+    sequences = []
+    for start in range(table["n_cols"]):
+        for end in range(start + 1, table["n_cols"]):
+            midpoint = (column_centers[start] + column_centers[end]) / 2
+            distance = abs(midpoint - header_center)
+            if distance <= tolerance:
+                sequences.append((start, end, distance))
+    if not sequences:
+        return None
+    max_length = max(end - start + 1 for start, end, _ in sequences)
+    sequences = [item for item in sequences if item[1] - item[0] + 1 == max_length]
+    if len(sequences) != 1:
+        return None
+    start, end, _ = sequences[0]
+    first_label = normalized(table["matrix"][0][0]).casefold() if table["matrix"][0] else ""
+    if start == 0 and first_label in {"tasks", "system", "model", "architecture"}:
+        return None
+    original_block_map: dict[int, list[str]] = defaultdict(list)
+    for block in blocks:
+        if block.get("original_block_index") is not None:
+            original_block_map[block["original_block_index"]].append(block["block_id"])
+    work = json.loads(json.dumps(table))
+    for cell in work.get("cells", []):
+        cell["row"] += 1
+        for token in cell.get("numeric_tokens", []):
+            if token.get("source_cell"):
+                token["source_cell"]["row"] += 1
+    for span in work.get("spans", []):
+        span["row"] += 1
+    for key in ("numeric_row_gaps", "numeric_token_conflicts", "numeric_multi_value_cells"):
+        for item in work.get(key, []):
+            item["row"] += 1
+            if item.get("source_cell"):
+                item["source_cell"]["row"] += 1
+            for token in item.get("tokens", []):
+                if token.get("source_cell"):
+                    token["source_cell"]["row"] += 1
+    boxes = [[float(word[0]), float(word[1]), float(word[2]), float(word[3])] for word in header]
+    header_box = clean_bbox(union_bbox(boxes))
+    text = " ".join(word[4] for word in header)
+    block_by_id = {block["block_id"]: block for block in blocks}
+    precise_source_ids = set()
+    for word in header:
+        candidates = original_block_map.get(word[5], [])
+        center = ((word[0] + word[2]) / 2, (word[1] + word[3]) / 2)
+        exact = [block_id for block_id in candidates
+                 if (block_by_id[block_id].get("bbox")
+                     and block_by_id[block_id]["bbox"][0] - 0.5 <= center[0] <= block_by_id[block_id]["bbox"][2] + 0.5
+                     and block_by_id[block_id]["bbox"][1] - 0.5 <= center[1] <= block_by_id[block_id]["bbox"][3] + 0.5)]
+        precise_source_ids.update(exact or candidates)
+    source_ids = sorted(precise_source_ids)
+    values = [""] * work["n_cols"]
+    values[start] = text
+    cells = []
+    for col in range(work["n_cols"]):
+        cells.append({"row": 0, "col": col, "bbox": header_box if col == start else None,
+                      "text": values[col], "covered": start < col <= end,
+                      "source_block_ids": source_ids if col == start else [], "numeric_tokens": [], "value_kind": "text"})
+    span = {"row": 0, "col": start, "rowspan": 1, "colspan": end - start + 1,
+            "bbox": header_box, "text": text, "source_block_ids": source_ids,
+            "source_tool": "pymupdf-header-recovery"}
+    work["matrix"] = [values] + work["matrix"]
+    work["cells"] = cells + work["cells"]
+    work["spans"] = [span] + work.get("spans", [])
+    work["n_rows"] += 1
+    work["bbox"] = clean_bbox(union_bbox([work["bbox"]] + boxes))
+    work["evidence"] = {"page": work["page"], "bbox": work["bbox"]}
+    work["markdown"] = markdown_table(work["matrix"])
+    work["html"] = html_table(work["matrix"])
+    work["header_recovery"] = {"source_tool": "pymupdf-header-recovery", "row": 0,
+                               "text": text, "kind": "single_group", "requires_visual_verification": True}
+    work["note"] = work.get("note", "") + " Recovered one visible group label immediately above the crop; the span is a geometric candidate."
+    return work
+
+
 def source_supported_multi_value(table: dict[str, Any], row: int, col: int,
                                  members: list[Any], numeric_assignments: dict[int, Any]) -> dict[str, Any] | None:
     """Accept multiple values only when one original cell explicitly contains all of them."""
@@ -1198,6 +1307,18 @@ def extract_fitz_page(page: Any, page_number: int, deadline: float | None = None
             tables[index] = recovered
             table = recovered
             table_warnings.append(f"Table {table['table_id']} recovered a System/Dev/Test header row above its crop; verify its spans visually.")
+        recovered_single = recover_single_group_table_header(table, page, retained)
+        if recovered_single:
+            tables[index] = recovered_single
+            table = recovered_single
+            table_warnings.append(f"Table {table['table_id']} recovered one group header above its crop; verify its span visually.")
+        recovered_source_ids = {block_id for span in table.get("spans", []) if span.get("row") == 0
+                                and span.get("source_tool") == "pymupdf-header-recovery"
+                                for block_id in span.get("source_block_ids", [])}
+        for block in retained:
+            if block["block_id"] in recovered_source_ids:
+                block["kind"] = "table_cell_text"
+                block["superseded_by"] = table["table_id"]
         refined = None if table.get("caption_relation") == "above" else refine_borderless_table(table, retained)
         if refined:
             raw_cells = table.get("n_rows", 0) * table.get("n_cols", 0)
@@ -1693,7 +1814,250 @@ def link_cross_page_tables(document: dict[str, Any]) -> None:
     document["table_groups"] = groups
 
 
+def split_numbered_headings(page: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], set[str]]:
+    """Join a number/title pair only when both came from the same PDF block."""
+    blocks = [block for block in page["blocks"] if block.get("kind") == TEXT and block.get("bbox")]
+    combined: dict[str, dict[str, Any]] = {}
+    consumed: set[str] = set()
+    for number_block in blocks:
+        source_id = number_block.get("split_from")
+        number = normalized(number_block.get("text", ""))
+        if not source_id or not re.fullmatch(r"\d+(?:\.\d+)*", number):
+            continue
+        candidates = [block for block in blocks if block is not number_block
+                      and block.get("split_from") == source_id and block["block_id"] not in consumed]
+        if len(candidates) != 1:
+            continue
+        title_block = candidates[0]
+        title = normalized(title_block.get("text", ""))
+        a = number_block["bbox"]; b = title_block["bbox"]
+        adjacent = (number_block.get("reading_order") is not None and title_block.get("reading_order") is not None
+                    and title_block["reading_order"] - number_block["reading_order"] == 1)
+        vertical_overlap = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+        if (not adjacent or not title or len(number) + len(title) >= 140 or CAPTION_RE.match(title)
+                or b[0] < a[2] - 1 or b[0] - a[2] > 40
+                or vertical_overlap < 0.7 * min(a[3] - a[1], b[3] - b[1])):
+            continue
+        merged = dict(number_block)
+        merged["text"] = number + "\n" + title
+        merged["lines"] = list(number_block.get("lines", [])) + list(title_block.get("lines", []))
+        merged["bbox"] = [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+        merged["bold_ratio"] = max(number_block.get("bold_ratio", 0), title_block.get("bold_ratio", 0))
+        merged["_heading_block_ids"] = [number_block["block_id"], title_block["block_id"]]
+        combined[number_block["block_id"]] = merged
+        consumed.add(title_block["block_id"])
+    return combined, consumed
+
+
+def extend_unbalanced_appendix_heading(page: dict[str, Any], block: dict[str, Any]) -> tuple[str, list[str]]:
+    """Complete a quoted Appendix heading only when its closing line is typographically proven."""
+    text = normalized(block.get("text", ""))
+    original_ids = [block["block_id"]]
+    if not re.match(r"^appendix\b", text, re.I) or text.count("“") <= text.count("”"):
+        return text, original_ids
+    by_id = {item["block_id"]: item for item in page["blocks"]}
+    ordered = page.get("ordered_block_ids", [])
+    try:
+        position = ordered.index(block["block_id"])
+    except ValueError:
+        return text, original_ids
+    parts = [text]
+    ids = original_ids.copy()
+    previous = block
+    for next_id in ordered[position + 1:position + 4]:
+        candidate = by_id[next_id]
+        if candidate.get("kind") != TEXT or not candidate.get("bbox") or len(candidate.get("lines", [])) != 1:
+            break
+        value = normalized(candidate.get("text", ""))
+        a = previous["bbox"]; b = candidate["bbox"]
+        same_size = abs((candidate.get("font_size") or 0) - (block.get("font_size") or 0)) <= 0.2
+        centered = abs((a[0] + a[2]) / 2 - (b[0] + b[2]) / 2) <= 4
+        if (not value or len(value) >= 140 or not same_size or not centered
+                or candidate.get("bold_ratio", 0) < 0.45 or not 0 <= b[1] - a[3] <= 4
+                or HEADING_RE.match(value) or CAPTION_RE.match(value)):
+            break
+        parts.append(value)
+        ids.append(next_id)
+        previous = candidate
+        combined = "\n".join(parts)
+        if combined.count("“") <= combined.count("”"):
+            return combined, ids
+    return text, original_ids
+
+
+def group_page_figures(page: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str]]:
+    """Group captioned image components and retain figure text outside narrative order."""
+    images = [block for block in page["blocks"] if block.get("kind") == "image" and block.get("bbox")]
+    by_id = {block["block_id"]: block for block in page["blocks"]}
+    grouped: dict[str, dict[str, Any]] = {}
+    for image in images:
+        caption = nearest_caption(page["blocks"], image)
+        key = caption["block_id"] if caption else image["block_id"]
+        group = grouped.setdefault(key, {"images": [], "caption": caption})
+        group["images"].append(image)
+    captioned_keys = [key for key, group in grouped.items() if group["caption"] and group["caption"].get("bbox")]
+    if len(captioned_keys) == 1:
+        target_key = captioned_keys[0]
+        target = grouped[target_key]
+        caption = target["caption"]
+        target_boxes = [image["bbox"] for image in target["images"]]
+        target_left = min(box[0] for box in target_boxes)
+        target_right = max(box[2] for box in target_boxes)
+        for key, candidate in list(grouped.items()):
+            if key == target_key or candidate["caption"]:
+                continue
+            image = candidate["images"][0]
+            box = image["bbox"]
+            overlap = max(0.0, min(box[2], target_right) - max(box[0], target_left))
+            if (box[3] > caption["bbox"][1] + 2 or overlap < 0.5 * max(1.0, box[2] - box[0])
+                    or min(abs(box[1] - target_box[3]) for target_box in target_boxes) > 400):
+                continue
+            blocked = False
+            for text_block in page["blocks"]:
+                if text_block.get("kind") != TEXT or not text_block.get("bbox"):
+                    continue
+                text_box = text_block["bbox"]
+                if not (box[3] - 2 <= text_box[1] and text_box[3] <= caption["bbox"][1] + 2):
+                    continue
+                if len(normalized(text_block.get("text", ""))) > 180 and len(text_block.get("lines", [])) > 3:
+                    blocked = True
+                    break
+            if not blocked:
+                target["images"].extend(candidate["images"])
+                del grouped[key]
+    figures: list[dict[str, Any]] = []
+    excluded: set[str] = set()
+    for key, group in grouped.items():
+        members = sorted(group["images"], key=lambda block: (
+            block.get("reading_order") if block.get("reading_order") is not None else 10**9,
+            block.get("original_block_index", 10**9), block["block_id"]))
+        caption = group["caption"]
+        representative = members[0]
+        figure_id = f"figure_{key}" if caption else f"figure_{representative['block_id']}"
+        text_members: list[dict[str, Any]] = []
+        if caption and caption.get("bbox"):
+            image_boxes = [image["bbox"] for image in members]
+            left = min(box[0] for box in image_boxes) - 3
+            right = max(box[2] for box in image_boxes) + 3
+            top = min(box[1] for box in image_boxes) - 25
+            caption_top = caption["bbox"][1]
+            for block in page["blocks"]:
+                if (block.get("kind") != TEXT or not block.get("bbox") or block["block_id"] == caption["block_id"]):
+                    continue
+                text = normalized(block.get("text", ""))
+                box = block["bbox"]
+                center_x = (box[0] + box[2]) / 2
+                if not (top <= box[1] and box[3] <= caption_top + 2 and left <= center_x <= right):
+                    continue
+                if (not text or len(text) > 180 or (len(block.get("lines", [])) > 4 and box[3] - box[1] > 35)
+                        or CAPTION_RE.match(text)
+                        or (HEADING_RE.match(text) and block.get("bold_ratio", 0) >= 0.45)
+                        or text.casefold().rstrip(":：") in COMMON_HEADINGS):
+                    continue
+                text_members.append(block)
+        for position, image in enumerate(members):
+            image["figure_id"] = figure_id
+            image["element_type"] = "figure" if position == 0 else "figure_component"
+            if position:
+                excluded.add(image["block_id"])
+        for block in text_members:
+            block["figure_id"] = figure_id
+            block["element_type"] = "figure_text"
+            excluded.add(block["block_id"])
+        all_members = members + text_members
+        boxes = [block["bbox"] for block in all_members]
+        figures.append({"figure_id": figure_id, "page": page["page"],
+            "block_id": representative["block_id"], "bbox": [min(box[0] for box in boxes),
+            min(box[1] for box in boxes), max(box[2] for box in boxes), max(box[3] for box in boxes)],
+            "caption": caption["text"] if caption else None,
+            "caption_block_id": caption["block_id"] if caption else None,
+            "caption_verification": "required" if caption else None,
+            "source_tool": representative["source_tool"],
+            "component_block_ids": [block["block_id"] for block in members],
+            "text_block_ids": [block["block_id"] for block in text_members],
+            "component_count": len(members),
+            "text_preservation": "Figure-internal text remains in page blocks with locators but is excluded from narrative reading order and section content."})
+    captioned_ids = {figure["caption_block_id"] for figure in figures if figure.get("caption_block_id")}
+    for caption in page["blocks"]:
+        text = normalized(caption.get("text", ""))
+        if (caption.get("kind") != TEXT or not caption.get("bbox") or caption["block_id"] in captioned_ids
+                or not re.match(r"^(?:figure|fig\.?)\s*[A-Za-z]?\d+\s*:", text, re.I)):
+            continue
+        caption_box = caption["bbox"]
+        candidates = []
+        for block in page["blocks"]:
+            if (block.get("kind") not in {TEXT, "footnote", "margin_note"} or not block.get("bbox")
+                    or block["block_id"] == caption["block_id"] or (block.get("font_size") or 99) > 10.05):
+                continue
+            value = normalized(block.get("text", ""))
+            box = block["bbox"]
+            center_x = (box[0] + box[2]) / 2
+            if not (caption_box[1] - 300 <= box[3] <= caption_box[1] + 2
+                    and caption_box[0] - 20 <= center_x <= caption_box[2] + 20):
+                continue
+            if (not value or len(value) > 180 or CAPTION_RE.match(value)
+                    or (HEADING_RE.match(value) and block.get("bold_ratio", 0) >= 0.45)
+                    or value.casefold().rstrip(":：") in COMMON_HEADINGS):
+                continue
+            candidates.append(block)
+        nearby = [block for block in candidates if block["bbox"][3] >= caption_box[1] - 160]
+        blocked = any(block.get("kind") == TEXT and block["block_id"] != caption["block_id"] and block.get("bbox")
+                      and caption_box[1] - 160 <= block["bbox"][3] <= caption_box[1] + 2
+                      and caption_box[0] - 20 <= (block["bbox"][0] + block["bbox"][2]) / 2 <= caption_box[2] + 20
+                      and len(normalized(block.get("text", ""))) > 180
+                      for block in page["blocks"])
+        if blocked:
+            continue
+        numeric_ticks = [block for block in nearby
+                         if re.fullmatch(r"[\d\s.,%]+", normalized(block.get("text", "")))
+                         and re.search(r"\d", normalized(block.get("text", "")))]
+        lengths = [len(normalized(block.get("text", ""))) for block in nearby]
+        if nearby:
+            horizontal_coverage = ((max(block["bbox"][2] for block in nearby) - min(block["bbox"][0] for block in nearby))
+                                   / max(1.0, caption_box[2] - caption_box[0]))
+            nearest_gap = min(caption_box[1] - block["bbox"][3] for block in nearby)
+        else:
+            horizontal_coverage = 0.0
+            nearest_gap = 999.0
+        diagram_evidence = bool(len(nearby) >= 4 and statistics.median(lengths) <= 45
+                                and horizontal_coverage >= 0.25 and -2 <= nearest_gap <= 70)
+        if len(numeric_ticks) < 2 and not diagram_evidence:
+            continue
+        candidates = nearby
+        figure_id = f"figure_{caption['block_id']}"
+        for block in candidates:
+            if block["kind"] != TEXT:
+                block["recovered_from"] = block["kind"]
+                block["kind"] = TEXT
+            block["figure_id"] = figure_id
+            block["element_type"] = "figure_text"
+            excluded.add(block["block_id"])
+        boxes = [block["bbox"] for block in candidates]
+        figures.append({"figure_id": figure_id, "page": page["page"], "block_id": caption["block_id"],
+            "bbox": [min(box[0] for box in boxes), min(box[1] for box in boxes),
+                     max(box[2] for box in boxes), max(box[3] for box in boxes)],
+            "caption": caption["text"], "caption_block_id": caption["block_id"],
+            "caption_verification": "required", "source_tool": candidates[0]["source_tool"],
+            "component_block_ids": [], "text_block_ids": [block["block_id"] for block in candidates],
+            "component_count": 0, "vector": True,
+            "detection": ("same-column small-text vector figure with at least two numeric tick blocks"
+                          if len(numeric_ticks) >= 2 else
+                          "caption-adjacent short-label vector diagram with horizontal coverage and no long-prose barrier"),
+            "text_preservation": "Vector-axis and legend text remains in page blocks with locators but is excluded from narrative reading order, running matter and section content."})
+    figures.sort(key=lambda figure: figure["block_id"])
+    ordered = [block_id for block_id in page.get("ordered_block_ids", []) if block_id not in excluded]
+    return figures, ordered
+
+
 def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
+    for page in pages:
+        for block in page["blocks"]:
+            text = normalized(block.get("text", ""))
+            if (block.get("kind") in {"footnote", "header", "footer"}
+                    and re.match(r"^(?:figure|fig\.?)\s*[A-Za-z]?\d+\s*:", text, re.I)):
+                block["recovered_from"] = block["kind"]
+                block["kind"] = TEXT
+                block["detection"] = "explicit figure caption recovered from running-matter classification"
     all_sizes = [b["font_size"] for p in pages for b in p["blocks"] if b["kind"] == TEXT and b.get("font_size")]
     median_size = statistics.median(all_sizes) if all_sizes else 0
     title_candidates = []
@@ -1765,9 +2129,15 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
     reference_column_origins: dict[str, float] = {}
     for page in pages:
         by_id = {b["block_id"]: b for b in page["blocks"]}
+        page_figures, narrative_order = group_page_figures(page)
+        page["ordered_block_ids"] = narrative_order
+        figures_by_representative = {figure["block_id"]: figure for figure in page_figures}
+        split_headings, split_heading_titles = split_numbered_headings(page)
         formula_clusters, formula_fragments = page_formula_clusters(page)
         for block_id in page.get("ordered_block_ids", []):
-            block = by_id[block_id]
+            if block_id in split_heading_titles:
+                continue
+            block = split_headings.get(block_id, by_id[block_id])
             kind = block["kind"]
             if kind in {"header", "footer"}:
                 document["headers_footers"].append({"page": page["page"], "region": kind,
@@ -1787,17 +2157,24 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                 document["tables"].append(table)
                 continue
             if kind == "image":
-                caption = nearest_caption(page["blocks"], block)
-                document["figures"].append({"figure_id": f"figure_{block_id}", "page": page["page"],
-                    "block_id": block_id, "bbox": block["bbox"], "caption": caption["text"] if caption else None,
-                    "caption_block_id": caption["block_id"] if caption else None,
-                    "caption_verification": "required" if caption else None,
-                    "source_tool": block["source_tool"]})
+                figure = figures_by_representative.get(block_id)
+                if figure:
+                    document["figures"].append(figure)
                 continue
             if kind != TEXT:
                 continue
             text = normalized(block["text"])
             if not text:
+                continue
+            is_caption = bool(CAPTION_RE.match(text) and (
+                not re.match(r"^(?:table|表)\s*[A-Za-z]?\d+", text, re.I) or is_table_caption_text(text)))
+            if is_caption:
+                block["element_type"] = "caption"
+                vector_figure = figures_by_representative.get(block_id)
+                if vector_figure and vector_figure.get("vector"):
+                    document["figures"].append(vector_figure)
+                if in_references:
+                    in_references = False
                 continue
             abstract_match = ABSTRACT_RE.match(text)
             if abstract_match:
@@ -1846,9 +2223,17 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                 number = heading.group(1) if heading else None
                 heading_text = heading.group(2) if heading else text.rstrip(":：")
                 level = number.count(".") + 1 if number else common_level or 1
+                heading_block_ids = list(block.get("_heading_block_ids", [block_id]))
+                if number is None:
+                    heading_text, appendix_ids = extend_unbalanced_appendix_heading(page, block)
+                    if len(appendix_ids) > 1:
+                        heading_block_ids = appendix_ids
+                        split_heading_titles.update(appendix_ids[1:])
                 section = {"section_id": f"s{len(document['sections']) + 1}", "level": level,
                            "number": number, "title": heading_text, "page": page["page"],
-                           "block_id": block_id, "block_ids": [block_id]}
+                           "block_id": block_id, "block_ids": heading_block_ids}
+                for heading_id in heading_block_ids:
+                    by_id[heading_id]["element_type"] = "heading"
                 append_section(section)
                 in_keywords = section["title"].casefold() == "keywords"
                 if in_keywords:
@@ -1962,6 +2347,9 @@ def classify_document(pages: list[dict[str, Any]]) -> dict[str, Any]:
                     document["continuations"].append(continuation)
             previous_body = block
         document["tables"].extend(t for t in page["tables"] if t["table_id"] not in {x["table_id"] for x in document["tables"]})
+    figure_text_ids = {block_id for figure in document["figures"] for block_id in figure.get("text_block_ids", [])}
+    document["footnotes"] = [item for item in document["footnotes"] if item.get("block_id") not in figure_text_ids]
+    document["margin_notes"] = [item for item in document["margin_notes"] if item.get("block_id") not in figure_text_ids]
     first_page_blocks = {block["block_id"]: block for block in pages[0]["blocks"]} if pages else {}
     document["authors"].sort(key=lambda item: (
         first_page_blocks.get(item["block_id"], {}).get("original_block_index", 0),
@@ -2000,6 +2388,9 @@ def document_diagnostics(document: dict[str, Any]) -> dict[str, Any]:
         "reordered_block_ids": moved[:100],
         "running_matter_blocks_separated": len(document["headers_footers"]),
         "footnotes_separated": len(document["footnotes"]),
+        "logical_figures": len(document["figures"]),
+        "figure_components": sum(figure.get("component_count", 1) for figure in document["figures"]),
+        "figure_text_blocks_separated": sum(len(figure.get("text_block_ids", [])) for figure in document["figures"]),
         "table_cells": sum(len(t["cells"]) for t in document["tables"]),
         "formula_candidates": len(document["formulas"]),
         "evidence_locator_coverage": round(len(located) / max(1, len(blocks)), 4),
@@ -2045,20 +2436,57 @@ def write_document_artifacts(document: dict[str, Any], prefix: Path) -> None:
 def write_review_packet(document: dict[str, Any], prefix: Path, result: dict[str, Any]) -> None:
     """Write a compact agent-facing review view without duplicating all text spans."""
     packet = {key: document.get(key) for key in (
-        "title", "title_evidence", "authors", "affiliations", "emails", "abstract", "keywords",
-        "sections", "section_tree", "hierarchy_warnings", "figures", "tables", "table_groups", "formulas", "references", "headers_footers", "footnotes",
+        "title", "title_evidence", "title_block_ids", "authors", "affiliations", "emails", "abstract", "keywords",
+        "hierarchy_warnings", "figures", "table_groups", "formulas", "headers_footers", "footnotes",
         "margin_notes", "continuations", "diagnostics", "rendered_previews", "selected_pages",
         "source_page_count", "page_count", "scanned_pages")}
+    packet["sections"] = [{key: value for key, value in section.items() if key != "block_ids"} | {
+        "content_block_count": max(0, len(section.get("block_ids", [])) - 1)} for section in document["sections"]]
+    def section_review(section: dict[str, Any]) -> dict[str, Any]:
+        return {key: section.get(key) for key in (
+            "section_id", "level", "number", "title", "page", "parent_section_id")} | {
+            "children": [section_review(child) for child in section.get("children", [])]}
+    packet["section_tree"] = [section_review(section) for section in document["section_tree"]]
+    table_keys = ("table_id", "page", "bbox", "caption", "caption_block_id", "caption_relation", "source_tool",
+                  "n_rows", "n_cols", "matrix", "spans", "header_rows", "numeric_row_gaps",
+                  "numeric_multi_value_cells", "note", "warnings")
+    packet["tables"] = [{key: table[key] for key in table_keys if key in table} for table in document["tables"]]
+    packet["references"] = []
+    for reference in document["references"]:
+        summary = {key: reference[key] for key in (
+            "index", "page", "block_id", "source_tool", "style", "continued") if key in reference}
+        summary["text_preview"] = normalized(reference.get("text", ""))[:160]
+        summary["text_characters"] = len(reference.get("text", ""))
+        summary["parts"] = [{key: part[key] for key in ("page", "block_id") if key in part}
+                            for part in reference.get("parts", [])]
+        packet["references"].append(summary)
+    formula_keys = ("formula_id", "page", "block_id", "bbox", "text", "number", "number_block_id",
+                    "fragment_block_ids", "source_tool", "note")
+    packet["formulas"] = [{key: formula[key] for key in formula_keys if key in formula}
+                          for formula in document["formulas"]]
+    packet["table_groups"] = [{key: group[key] for key in (
+        "logical_table_id", "part_table_ids", "pages", "parts", "header_rows_removed_from_continuations", "note")
+        if key in group} for group in document["table_groups"]]
+    packet["continuations"] = [{key: item.get(key) for key in (
+        "from", "to", "from_page", "to_page", "from_column_path", "to_column_path", "relation")}
+        for item in document["continuations"]]
+    diagnostic_notes = [item for item in result.get("uncertainty", [])
+                        if "rejected table" in item.get("why", "").casefold()]
+    actionable = [item for item in result.get("uncertainty", []) if item not in diagnostic_notes]
     packet.update({
-        "schema_version": "pdf-evidence-review/v1",
+        "schema_version": "pdf-evidence-review/v2",
         "full_document": artifact_file(prefix, ".json").name,
         "evidence_index": prefix.name + "_evidence.jsonl",
+        "review_scope": "Review fields required by the current contract and actionable uncertainties. Consult full-document cells, formula spans, ordered IDs or exact reference text only for a specific check or correction; benign rejected-candidate diagnostics do not require exhaustive visual review.",
         "field_notes": result.get("field_notes", {}),
-        "uncertainty": result.get("uncertainty", []),
+        "uncertainty": actionable,
+        "diagnostic_notes": diagnostic_notes,
         "pages": [{"page": page["page"], "width": page["width"], "height": page["height"],
-                   "ordered_block_ids": page.get("ordered_block_ids", []),
+                   "ordered_block_count": len(page.get("ordered_block_ids", [])),
+                   "first_block_id": page.get("ordered_block_ids", [None])[0] if page.get("ordered_block_ids") else None,
+                   "last_block_id": page.get("ordered_block_ids", [None])[-1] if page.get("ordered_block_ids") else None,
                    "ordering_warnings": page.get("ordering_warnings", []),
-                   "table_warnings": page.get("table_warnings", [])} for page in document["pages"]],
+                   "table_warning_count": len(page.get("table_warnings", []))} for page in document["pages"]],
     })
     packet_path = artifact_file(prefix, ".review.json")
     write_json(packet_path, packet)
@@ -2071,15 +2499,16 @@ def write_review_packet(document: dict[str, Any], prefix: Path, result: dict[str
              f"- Running matter: {len(document['headers_footers'])}; footnotes: {len(document['footnotes'])}; margin notes: {len(document['margin_notes'])}",
              f"- Pages selected: {document.get('selected_pages')}; previews already rendered: {len(document.get('rendered_previews', []))}", "",
              "## Required checks", "",
-             "- Confirm title, author-name membership, abstract boundaries, and section hierarchy against page 1 and relevant headings.",
-             "- Confirm each table matrix against its rendered page; do not infer a semantic header from Markdown formatting.",
+             "- Confirm title, author-name membership, abstract boundaries, and section hierarchy against page 1 and relevant numbered headings.",
+             "- Confirm each requested table matrix against its rendered page; do not infer a semantic header from Markdown formatting.",
+             "- Confirm figure grouping and captions; figure-internal text must remain located but must not enter narrative order or section content.",
              "- Confirm equation-number links and formula fragments against rendered pages; leave LaTeX null unless independently verified.",
              "- Confirm that headers, footers, footnotes, and vertical margin notes are absent from body prose but retained in their categories.",
              "- Confirm every empty requested category against the selected-page scope and retain its field note.",
-             "- Resolve every item in uncertainty, or preserve an honest partial status.", ""]
+             "- Resolve or retain each actionable uncertainty; rejected-candidate diagnostics do not require exhaustive whole-document visual review.", ""]
     for table in document["tables"]:
         lines.append(f"- Table {table['table_id']} on page {table['page']}: inspect shape {table['n_rows']}x{table['n_cols']} and all spans.")
-    for item in result.get("uncertainty", []):
+    for item in actionable:
         lines.append(f"- Resolve or retain: {item.get('what')} — {item.get('why')}")
     artifact_file(prefix, ".review.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 

@@ -1,16 +1,16 @@
-# 已评分版本复核与 revision9–10 改进依据
+# 已评分版本复核与 revision9–11 改进依据
 
 ## 可验证的评分记录
 
-| 项目 | Attempt 145458 | Attempt 147644 | Attempt 154972 | Attempt 155527 |
-|---|---:|---:|---:|---:|
-| 精确得分 | 68.6667 | 72.0000 | 71.6667 | 72.6667 |
-| 官方结果 | `partial` | `partial` | `partial` | `partial` |
-| Harness / 模型元数据 | `opencode` / `unknown` | `SciMaster` / `kimi-k3.1-pro` | `SciMaster` / `kimi-k3.1-pro` | `SciMaster` / `kimi-k3.1-pro` |
-| 内容版本 | 早期 7 文件版 | 34 文件版 | revision8 | revision9 |
-| GitHub 链接 | 未包含 | 已包含 | 已包含 | 已包含 |
+| 项目 | Attempt 145458 | Attempt 147644 | Attempt 154972 | Attempt 155527 | Attempt 155977 |
+|---|---:|---:|---:|---:|---:|
+| 精确得分 | 68.6667 | 72.0000 | 71.6667 | 72.6667 | 72.6667 |
+| 官方结果 | `partial` | `partial` | `partial` | `partial` | `partial` |
+| Harness / 模型元数据 | `opencode` / `unknown` | `SciMaster` / `kimi-k3.1-pro` | `SciMaster` / `kimi-k3.1-pro` | `SciMaster` / `kimi-k3.1-pro` | `SciMaster` / `kimi-k3.1-pro` |
+| 内容版本 | 早期 7 文件版 | 34 文件版 | revision8 | revision9 | revision10 |
+| GitHub 链接 | 未包含 | 已包含 | 已包含 | 已包含 | 已包含 |
 
-四个已评分 Attempt 均只返回总分及相同通用评语：`Received and graded in full. Solid — refine for a more complete and rigorous solution.` 题目作者侧详细评分日志对本提交账号不可读。因此，72.0000 与 71.6667 的 0.3333 分差不能唯一归因于某项代码改动，也不能据此声称 revision8 相比 72 分版有提升。revision9 的 72.6667 较 72.0000 增加 0.6667、较 71.6667 增加 1.0000；界面约 1 分的提升支持继续修复真实结构错误，但不构成某一规则的单独因果证据。平台选择最高分或最新分的策略未确认。
+五个已评分 Attempt 均只返回总分及相同通用评语：`Received and graded in full. Solid — refine for a more complete and rigorous solution.` 题目作者侧详细评分日志对本提交账号不可读。因此，72.0000 与 71.6667 的 0.3333 分差不能唯一归因于某项代码改动，也不能据此声称 revision8 相比 72 分版有提升。revision9 的 72.6667 较 72.0000 增加 0.6667、较 71.6667 增加 1.0000；revision10 的 155977 精确总分仍为 72.666667，与 revision9 相同。该零增量与 revision10 本地 Agent 超时且保持 `partial` 同时出现，但不能据此建立因果；它否定了“表格规则增加必然带来分数提升”的假设。平台选择最高分或最新分的策略未确认。
 
 `153533`、`153599`、`153874`、`154258`、`154687` 均为 `JudgeUnavailable` 平台故障，无内容分数，不与上述评分混列。
 
@@ -50,9 +50,17 @@ revision8 的两次独立 Skill Agent 运行分别为 396.600 和 346.769 秒，
 4. 数值 token 不去重。多个 token 映射到同一派生单元格时，若来自不同原单元格、位置重叠或原文不能逐一对应，则放弃重建；只有同一原单元格的文本与不同位置完整支持时，才输出 `value_kind=multi_value`、逐 token 来源和 `numeric_multi_value_cells`。
 5. 首个非数据题头行可按 PDF 原始块/行号生成两组跨列候选，后续列标题行不参与该合并。Table 6 的 `Hyperparams`/`Dev Set Accuracy` 为 4+3 列，Table 8 的 `Masking Rates`/`Dev Set Results` 为 3+3 列；普通 `#L…SST-2` 行保持 7 个独立列。
 
+## revision11 已执行的图区、章节与审核改进
+
+6. 共享题注的图像组件合成一个逻辑图；同页多行子图按水平相容与正文阻隔合并。图内文字保留全部原始块和定位，但从正文顺序、章节内容及运行要素中排除，题注不进入章节正文。
+7. 对无 image block 的图，先用明确 `Figure N:` 恢复底部图注，再以数值刻度或短标签联合证据建立矢量图候选。BERT Figure 1–5 均有逻辑记录；Figure 5 的 7 个伪脚注全部恢复为图区文字。
+8. 同一源块的分裂编号/标题合并为章节标题，恢复 BERT 2.1 和 2.3；引号未闭合的 Appendix 标题按同字号、同中心和闭合行恢复三行全文。
+9. review packet v2 删除重复 cell/span/part/ordered-ID 负载，保留矩阵、来源和按需查阅入口；伪表格拒绝记录与行动项分离。两次 BERT Agent 均从 revision10 的 `partial` 转为定向审核后的 `success`，但最终验证仍晚于内部 600 秒目标。
+10. 首次 Agent 发现 Table 5 漏 `Dev Set` 行和 Appendix 截断后，分别增加单组题头与多行标题确定性规则。Table 5 现为 7×6，其余七表矩阵/跨度保持；Table 7 括号/下标差异仍只由视觉审核修正。
+
 ## 当前证据与未证明事项
 
-- 18 个合成回归组全部通过；真实 HTML 夹具覆盖上下标几何，反向测试覆盖独立新表、数字表格行、正文式 Table 句和公式样散文。
+- 19 个合成回归组全部通过；新增共享题注/多行图组、矢量刻度与短标签图、图内文字不丢且不串正文、同栏正文阻隔、分裂编号标题、Appendix 闭合行和单组表头正反例。
 - 公开 Attention 第 1–6 页的确定性 `partial` 输出：题名和摘要精确、8 位作者及顺序一致、阅读顺序 11/11、Table 1 为 5×4 且 20/20、4 组公式原文相似度 1.0、2/2 编号独立块挂接，合同 0 错误。
 - 同一公开论文 15 页全文：15/15 页，40 条编号参考文献且索引连续，末条仅含两个合法续块，5 个跨页正文候选，无章节层级警告，合同 0 错误。
 - 第二篇公开论文 BERT 16 页全文：完整两行题名、4 位作者、1 个单位与组合邮箱、56 条无伪造编号的作者—年份文献、8 个带真实题注的表格，无章节层级警告，合同 0 错误。revision10 的 Table 1–8 形状为 7×10、15×5、11×5、8×3、6×6、8×7、14×3、9×6；Table 2/3 的首行、Table 7 的左缘与首行、Table 3/6/8 的关键单元格、空列与分组题头已对照原页检查。该文仍没有逐字段人工答案，不能把形状与候选数称为全文准确率。
@@ -61,4 +69,8 @@ revision8 的两次独立 Skill Agent 运行分别为 396.600 和 346.769 秒，
 - revision10 首次独立 BERT Agent 为 807.02 秒、`partial`、0 错误、0 警告，超过内部审核时限；发现 Table 3 缺首行、Table 8 缺 `NER` 跨度及 Table 7 左缘截断。当前代码已用坐标规则修复这些实例，并额外恢复 Table 2 首行。
 - 最终聚焦 Agent 为 872.177 秒、`partial`、0 错误、0 警告，首次验证 693.974 秒，仍超过内部节点。当前确定性结果为避免括号改写而保留该多行差异；Table 2/3/6/8 matrix 与 Agent 一致，五表 spans 一致，Table 7 的该格仍需人工修正；语义 `header_rows` 不自动推断。长文档可选复核/验证节点调整为 480/600 秒，但该调整尚无新的 Agent 按时完成证据。
 
-历史 Agent 对照和复现资源见 `docs/benchmark.md`、`benchmark/repeat_metrics.json`；revision9 与 revision10 的确定性指标和代码哈希分别见对应 `benchmark/revision*_provenance.json`。Attempt 155527 评估的是 revision9，revision10 尚无平台分数。
+- revision11 的 BERT 确定性结果含 21 个章节节点、5 个逻辑图（14+24 个图像组件及三组矢量图）、8 张表和 56 条文献；Table 5 为 7×6。所有图内文字 ID 均保留在原页，正文/章节中无这些 ID。其余七表与 revision10 逐值一致，Attention 公开指标保持。
+- 首次 revision11 Agent 总耗时 644.3 秒，首次验证 545.8 秒、最终验证 614.7 秒，`success`、0 错误、0 警告；最终 Agent 总耗时 658.615 秒，唯一验证 617.7 秒，`success`、0 错误、0 警告。两次都低于 900 秒，但最终验证超过内部 600 秒目标。最终确定性输出与 Agent 的五图、章节、文献和八表 spans 一致；矩阵仅 Table 7 一格需人工修正，语义 `header_rows` 由 Agent 设置。
+- Attempt 155527 评估 revision9，155977 评估 revision10，两者精确得分均为 72.6667。revision11 尚无平台分数；本地 Agent 的 `success` 不代表固定案例得分提高。
+
+历史 Agent 对照和复现资源见 `docs/benchmark.md`、`benchmark/repeat_metrics.json`；revision9–11 的确定性指标和代码哈希分别见对应 `benchmark/revision*_provenance.json`。

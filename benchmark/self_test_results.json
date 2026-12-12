@@ -1,12 +1,13 @@
 {
   "valid": true,
-  "recorded_at": "2026-12-11T17:11:54.903900+00:00",
+  "recorded_at": "2026-12-12T01:58:27.636668+00:00",
   "python": "3.12.10",
   "pymupdf": "1.28.2",
   "passed": [
     "contract_preservation_and_validation",
     "schema_wrappers_and_partial_type_safety",
     "section_tree_cross_page_paragraph_and_references",
+    "figure_grouping_and_split_heading_controls",
     "formula_subscript_geometry",
     "cross_page_table_group_and_negative_control",
     "two_column_running_matter_and_table",

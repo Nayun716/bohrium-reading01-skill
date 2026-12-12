@@ -286,6 +286,123 @@ def main() -> int:
         pe.mark_running_matter([permission_page])
         assert [b["kind"] for b in permission_page["blocks"]] == ["header", "header", pe.TEXT]
 
+    @register("figure_grouping_and_split_heading_controls")
+    def test_figure_and_heading_boundaries(root: Path) -> None:
+        def text(block_id: str, value: str, box: list[float], order: int, **extra):
+            return {"kind": pe.TEXT, "page": 1, "block_id": block_id, "text": value, "bbox": box,
+                    "lines": value.splitlines(), "font_size": 10, "bold_ratio": 0,
+                    "orientation": "horizontal", "source_tool": "synthetic", "reading_order": order, **extra}
+        blocks = [
+            text("hn", "2.1", [50, 50, 70, 62], 1, split_from="h", bold_ratio=1),
+            text("ht", "Feature-based Approaches", [85, 50, 260, 62], 2, split_from="h", bold_ratio=1),
+            text("ft1", "Mask LM", [105, 125, 150, 137], 3),
+            {"kind": "image", "page": 1, "block_id": "i1", "text": "", "bbox": [100, 150, 140, 180],
+             "source_tool": "synthetic", "reading_order": 4},
+            {"kind": "image", "page": 1, "block_id": "i2", "text": "", "bbox": [200, 150, 240, 180],
+             "source_tool": "synthetic", "reading_order": 5},
+            text("ft2", "Tok 1\nTok 2\nTok 3\nTok 4\nTok 5", [105, 184, 170, 196], 6),
+            text("ft3", "1\n [SEP]\n...\nTok ", [175, 184, 220, 196], 6.5),
+            text("cap", "Figure 1: Synthetic architecture.", [50, 200, 400, 214], 7),
+            text("body", "Narrative paragraph.", [50, 240, 300, 255], 8),
+            text("other_n", "2.2", [50, 270, 70, 282], 9, split_from="other-a", bold_ratio=1),
+            text("other_t", "Must Not Merge", [85, 270, 200, 282], 10, split_from="other-b", bold_ratio=1),
+        ]
+        page = {"page": 1, "width": 600, "height": 800, "source_tool": "synthetic", "tables": [],
+                "blocks": blocks, "ordered_block_ids": [block["block_id"] for block in blocks]}
+        doc = pe.classify_document([page])
+        assert len(doc["figures"]) == 1
+        figure = doc["figures"][0]
+        assert figure["component_block_ids"] == ["i1", "i2"]
+        assert set(figure["text_block_ids"]) == {"ft1", "ft2", "ft3"} and figure["caption_block_id"] == "cap"
+        assert not {"ft1", "ft2", "ft3"} & set(page["ordered_block_ids"])
+        assert "i2" not in page["ordered_block_ids"] and "i1" in page["ordered_block_ids"]
+        assert {block["block_id"] for block in page["blocks"]} == {block["block_id"] for block in blocks}
+        section = next(item for item in doc["sections"] if item.get("number") == "2.1")
+        assert section["title"] == "Feature-based Approaches" and section["block_ids"][:2] == ["hn", "ht"]
+        assert "body" in section["block_ids"]
+        assert not {"ft1", "ft2", "ft3", "cap", "i1", "i2"} & set(section["block_ids"])
+        assert not any(item.get("number") == "2.2" for item in doc["sections"])
+        uncaptioned = {"page": 1, "width": 600, "height": 800, "tables": [], "blocks": [
+            {"kind": "image", "page": 1, "block_id": "single", "text": "", "bbox": [50, 50, 100, 100],
+             "source_tool": "synthetic", "reading_order": 1},
+            text("nearby", "Independent prose", [50, 105, 200, 118], 2)],
+            "ordered_block_ids": ["single", "nearby"]}
+        figures, order = pe.group_page_figures(uncaptioned)
+        assert len(figures) == 1 and not figures[0]["text_block_ids"] and order == ["single", "nearby"]
+        multi_blocks = [
+            {"kind": "image", "page": 1, "block_id": "top", "text": "", "bbox": [100, 50, 140, 90],
+             "source_tool": "synthetic", "reading_order": 1},
+            {"kind": "image", "page": 1, "block_id": "bottom", "text": "", "bbox": [100, 200, 140, 230],
+             "source_tool": "synthetic", "reading_order": 2},
+            text("multi_cap", "Figure 2: Two vertically separated components.", [50, 300, 400, 320], 3)]
+        multi_page = {"page": 1, "width": 600, "height": 800, "tables": [], "blocks": multi_blocks,
+                      "ordered_block_ids": ["top", "bottom", "multi_cap"]}
+        multi_figures, multi_order = pe.group_page_figures(multi_page)
+        assert len(multi_figures) == 1 and multi_figures[0]["component_count"] == 2
+        assert multi_order == ["top", "multi_cap"]
+        blocked_page = json.loads(json.dumps(multi_page))
+        blocked_page["blocks"].append(text("barrier", "Independent body paragraph. " * 8, [50, 240, 400, 285], 4,
+                                           lines=["Independent body paragraph."] * 4))
+        blocked_page["ordered_block_ids"].append("barrier")
+        blocked_figures, _ = pe.group_page_figures(blocked_page)
+        assert len(blocked_figures) == 2
+        first_page = {"page": 1, "width": 600, "height": 800, "source_tool": "synthetic", "tables": [],
+                      "blocks": [text("from", "A sentence that continues", [50, 700, 300, 715], 1)],
+                      "ordered_block_ids": ["from"]}
+        second_page = {"page": 2, "width": 600, "height": 800, "source_tool": "synthetic", "tables": [],
+                       "blocks": [text("intervening_cap", "Figure 3: Intervening caption.", [50, 50, 300, 65], 1),
+                                  text("to", "after the caption.", [50, 80, 300, 95], 2)],
+                       "ordered_block_ids": ["intervening_cap", "to"]}
+        continued = pe.classify_document([first_page, second_page])
+        assert [(item["from"], item["to"]) for item in continued["continuations"]] == [("from", "to")]
+        appendix_blocks = [
+            text("refs", "References", [50, 20, 150, 35], 1, font_size=12, bold_ratio=1),
+            text("ref", "A. Author.", [50, 45, 250, 58], 2, font_size=9),
+            text("a1", "Appendix for “Paper", [100, 100, 300, 114], 3, font_size=14, bold_ratio=1),
+            text("a2", "Deep Bidirectional", [110, 116, 290, 130], 4, font_size=14, bold_ratio=1),
+            text("a3", "Language Understanding”", [120, 132, 280, 146], 5, font_size=14, bold_ratio=1),
+            text("appendix_body", "Appendix body.", [50, 160, 300, 175], 6, font_size=10)]
+        appendix_page = {"page": 1, "width": 600, "height": 800, "source_tool": "synthetic", "tables": [],
+                         "blocks": appendix_blocks, "ordered_block_ids": [block["block_id"] for block in appendix_blocks]}
+        appendix_doc = pe.classify_document([appendix_page])
+        appendix = next(section for section in appendix_doc["sections"] if section["title"].startswith("Appendix"))
+        assert appendix["title"] == "Appendix for “Paper\nDeep Bidirectional\nLanguage Understanding”"
+        assert appendix["block_ids"][:3] == ["a1", "a2", "a3"] and "appendix_body" in appendix["block_ids"]
+        unclosed_page = json.loads(json.dumps(appendix_page))
+        unclosed_page["blocks"][4]["text"] = "Language Understanding"
+        value, ids = pe.extend_unbalanced_appendix_heading(unclosed_page, unclosed_page["blocks"][2])
+        assert value == "Appendix for “Paper" and ids == ["a1"]
+        vector_blocks = [
+            text("vbody", "Body text before the plot.", [50, 400, 300, 420], 1, font_size=10.9),
+            text("tick1", "76", [60, 500, 75, 508], 2, font_size=7, kind="footnote"),
+            text("tick2", "78", [60, 520, 75, 528], 3, font_size=7, kind="footnote"),
+            text("axis", "Pre-training Steps", [100, 550, 220, 560], 4, font_size=7, kind="footnote"),
+            text("legend", "BERTBASE (Masked LM)", [120, 570, 260, 580], 5, font_size=8),
+            text("vector_cap", "Figure 5: Synthetic vector plot.", [50, 600, 290, 625], 6,
+                 font_size=9, kind="footnote")]
+        vector_page = {"page": 1, "width": 600, "height": 800, "source_tool": "synthetic", "tables": [],
+                       "blocks": vector_blocks, "ordered_block_ids": [block["block_id"] for block in vector_blocks]}
+        vector_doc = pe.classify_document([vector_page])
+        assert len(vector_doc["figures"]) == 1 and vector_doc["figures"][0]["vector"]
+        assert set(vector_doc["figures"][0]["text_block_ids"]) == {"tick1", "tick2", "axis", "legend"}
+        assert not vector_doc["footnotes"] and "vector_cap" in vector_page["ordered_block_ids"]
+        assert not {"tick1", "tick2", "axis", "legend"} & set(vector_page["ordered_block_ids"])
+        negative_page = json.loads(json.dumps(vector_page))
+        negative_page["blocks"][2]["text"] = "not numeric"
+        negative_page["blocks"].append(text("vector_barrier", "Independent prose barrier. " * 10,
+                                            [50, 580, 290, 598], 7, font_size=9))
+        negative_page["ordered_block_ids"].append("vector_barrier")
+        negative_doc = pe.classify_document([negative_page])
+        assert not negative_doc["figures"]
+        diagram_blocks = [text(f"label{index}", value, [50 + index * 80, 540, 110 + index * 80, 550], index + 1,
+                               font_size=8) for index, value in enumerate(("Token", "Segment", "Position", "Embedding"))]
+        diagram_blocks.append(text("diagram_cap", "Figure 2: Input representation.", [50, 600, 350, 625], 9, font_size=9))
+        diagram_page = {"page": 1, "width": 600, "height": 800, "source_tool": "synthetic", "tables": [],
+                        "blocks": diagram_blocks, "ordered_block_ids": [block["block_id"] for block in diagram_blocks]}
+        diagram_doc = pe.classify_document([diagram_page])
+        assert len(diagram_doc["figures"]) == 1 and diagram_doc["figures"][0]["vector"]
+        assert len(diagram_doc["figures"][0]["text_block_ids"]) == 4
+
     @register("formula_subscript_geometry")
     def test_script_geometry(root: Path) -> None:
         path = root / "scripts.pdf"
@@ -567,6 +684,25 @@ def main() -> int:
         wrong_parenthesis["matrix"][0][0] = "ature-based approach (BET )\nBASE"
         wrong_parenthesis["cells"][0]["text"] = wrong_parenthesis["matrix"][0][0]
         assert pe.repair_left_clipped_cells(wrong_parenthesis, header_page) is None
+        single_page = header_doc.new_page(width=400, height=160)
+        single_page.insert_text((190, 35), "Dev Set", fontsize=9)
+        centers = [60, 120, 160, 200, 240, 280]
+        matrix = [["Tasks", "MNLI-m", "QNLI", "MRPC", "SST-2", "SQuAD"],
+                  ["", "(Acc)", "(Acc)", "(Acc)", "(Acc)", "(F1)"],
+                  ["BERT", "84.4", "88.4", "86.7", "92.7", "88.5"]]
+        cells = [{"row": row, "col": col, "bbox": [center - 10, 50 + row * 20, center + 10, 60 + row * 20],
+                  "text": matrix[row][col], "covered": False}
+                 for row in range(3) for col, center in enumerate(centers)]
+        single_table = {"caption_relation": "above", "source_tool": "pymupdf-text-above-candidate", "page": 1,
+                        "bbox": [50, 45, 350, 120], "n_rows": 3, "n_cols": 6, "matrix": matrix,
+                        "cells": cells, "spans": [], "note": ""}
+        single_recovered = pe.recover_single_group_table_header(single_table, single_page, [])
+        assert single_recovered and single_recovered["n_rows"] == 4
+        assert single_recovered["matrix"][0] == ["", "Dev Set", "", "", "", ""]
+        assert single_recovered["spans"][0]["col"] == 1 and single_recovered["spans"][0]["colspan"] == 5
+        random_page = header_doc.new_page(width=400, height=160)
+        random_page.insert_text((190, 35), "Random Set", fontsize=9)
+        assert pe.recover_single_group_table_header(single_table, random_page, []) is None
         header_doc.close()
         fragment_doc = fitz.open()
         fragment_page = fragment_doc.new_page(width=300, height=150)
